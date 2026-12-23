@@ -1,32 +1,102 @@
 {
   "_source": "Written by scripts/body-data.mjs from the PMD sprites: PMD shadow size (0–2), the Idle animation's average opaque width in sprite px (all frames, all 8 directions), and the sprite box round the feet in sprite px (as the game measures it).",
-  "eevee": {
+  "bidoof": {
     "shadow": 1,
-    "widthPx": 18.38,
+    "widthPx": 20.25,
     "box": {
-      "left": -9,
-      "right": 10,
-      "top": -19,
-      "bottom": 4
-    }
-  },
-  "zigzagoon": {
-    "shadow": 1,
-    "widthPx": 22.13,
-    "box": {
-      "left": -9,
-      "right": 8,
-      "top": -17,
+      "left": -8,
+      "right": 9,
+      "top": -18,
       "bottom": 7
     }
   },
-  "snorlax": {
+  "bibarel": {
     "shadow": 2,
-    "widthPx": 23.88,
+    "widthPx": 24.04,
+    "box": {
+      "left": -11,
+      "right": 10,
+      "top": -24,
+      "bottom": 7
+    }
+  },
+  "skwovet": {
+    "shadow": 1,
+    "widthPx": 21.42,
+    "box": {
+      "left": -12,
+      "right": 6,
+      "top": -21,
+      "bottom": 3
+    }
+  },
+  "greedent": {
+    "shadow": 1,
+    "widthPx": 25.13,
+    "box": {
+      "left": -12,
+      "right": 9,
+      "top": -26,
+      "bottom": 4
+    }
+  },
+  "aipom": {
+    "shadow": 1,
+    "widthPx": 20.75,
+    "box": {
+      "left": -19,
+      "right": 12,
+      "top": -23,
+      "bottom": 4
+    }
+  },
+  "ambipom": {
+    "shadow": 1,
+    "widthPx": 24.48,
+    "box": {
+      "left": -15,
+      "right": 15,
+      "top": -27,
+      "bottom": 4
+    }
+  },
+  "bunnelby": {
+    "shadow": 1,
+    "widthPx": 15.43,
+    "box": {
+      "left": -8,
+      "right": 9,
+      "top": -22,
+      "bottom": 4
+    }
+  },
+  "diggersby": {
+    "shadow": 2,
+    "widthPx": 25.07,
     "box": {
       "left": -14,
-      "right": 14,
+      "right": 13,
       "top": -25,
+      "bottom": 4
+    }
+  },
+  "tandemaus": {
+    "shadow": 2,
+    "widthPx": 22.69,
+    "box": {
+      "left": -14,
+      "right": 15,
+      "top": -16,
+      "bottom": 4
+    }
+  },
+  "maushold": {
+    "shadow": 2,
+    "widthPx": 29.59,
+    "box": {
+      "left": -20,
+      "right": 19,
+      "top": -18,
       "bottom": 4
     }
   },
@@ -40,6 +110,166 @@
       "bottom": 3
     }
   },
+  "snorlax": {
+    "shadow": 2,
+    "widthPx": 23.88,
+    "box": {
+      "left": -14,
+      "right": 14,
+      "top": -25,
+      "bottom": 4
+    }
+  },
+  "wooloo": {
+    "shadow": 1,
+    "widthPx": 20.67,
+    "box": {
+      "left": -9,
+      "right": 8,
+      "top": -15,
+      "bottom": 5
+    }
+  },
+  "dubwool": {
+    "shadow": 1,
+    "widthPx": 28,
+    "box": {
+      "left": -11,
+      "right": 12,
+      "top": -24,
+      "bottom": 5
+    }
+  },
+  "teddiursa": {
+    "shadow": 1,
+    "widthPx": 16.42,
+    "box": {
+      "left": -10,
+      "right": 9,
+      "top": -17,
+      "bottom": 4
+    }
+  },
+  "ursaring": {
+    "shadow": 2,
+    "widthPx": 25.38,
+    "box": {
+      "left": -14,
+      "right": 13,
+      "top": -25,
+      "bottom": 5
+    }
+  },
+  "ursaluna": {
+    "shadow": 2,
+    "widthPx": 36.19,
+    "box": {
+      "left": -15,
+      "right": 16,
+      "top": -25,
+      "bottom": 7
+    }
+  },
+  "kangaskhan": {
+    "shadow": 2,
+    "widthPx": 27.6,
+    "box": {
+      "left": -15,
+      "right": 15,
+      "top": -24,
+      "bottom": 4
+    }
+  },
+  "kangaskhanMega": {
+    "shadow": 2,
+    "widthPx": 27.6,
+    "box": {
+      "left": -15,
+      "right": 15,
+      "top": -24,
+      "bottom": 4
+    }
+  },
+  "whismur": {
+    "shadow": 1,
+    "widthPx": 18.96,
+    "box": {
+      "left": -11,
+      "right": 10,
+      "top": -18,
+      "bottom": 4
+    }
+  },
+  "loudred": {
+    "shadow": 1,
+    "widthPx": 21.43,
+    "box": {
+      "left": -12,
+      "right": 12,
+      "top": -23,
+      "bottom": 4
+    }
+  },
+  "exploud": {
+    "shadow": 2,
+    "widthPx": 28.38,
+    "box": {
+      "left": -14,
+      "right": 13,
+      "top": -21,
+      "bottom": 5
+    }
+  },
+  "zangoose": {
+    "shadow": 1,
+    "widthPx": 26.46,
+    "box": {
+      "left": -12,
+      "right": 12,
+      "top": -24,
+      "bottom": 7
+    }
+  },
+  "happiny": {
+    "shadow": 1,
+    "widthPx": 17.65,
+    "box": {
+      "left": -9,
+      "right": 8,
+      "top": -21,
+      "bottom": 3
+    }
+  },
+  "chansey": {
+    "shadow": 2,
+    "widthPx": 22.58,
+    "box": {
+      "left": -12,
+      "right": 12,
+      "top": -19,
+      "bottom": 4
+    }
+  },
+  "blissey": {
+    "shadow": 2,
+    "widthPx": 23.75,
+    "box": {
+      "left": -13,
+      "right": 13,
+      "top": -22,
+      "bottom": 4
+    }
+  },
+  "audino": {
+    "shadow": 1,
+    "widthPx": 25,
+    "box": {
+      "left": -15,
+      "right": 15,
+      "top": -23,
+      "bottom": 4
+    }
+  },
   "porygon": {
     "shadow": 1,
     "widthPx": 21.25,
@@ -48,6 +278,116 @@
       "right": 9,
       "top": -19,
       "bottom": 4
+    }
+  },
+  "porygon2": {
+    "shadow": 1,
+    "widthPx": 21.75,
+    "box": {
+      "left": -9,
+      "right": 9,
+      "top": -20,
+      "bottom": 4
+    }
+  },
+  "porygonZ": {
+    "shadow": 0,
+    "widthPx": 16.78,
+    "box": {
+      "left": -9,
+      "right": 12,
+      "top": -31,
+      "bottom": -1
+    }
+  },
+  "castform": {
+    "shadow": 0,
+    "widthPx": 11,
+    "box": {
+      "left": -6,
+      "right": 5,
+      "top": -19,
+      "bottom": 0
+    }
+  },
+  "castformSunny": {
+    "shadow": 1,
+    "widthPx": 17.75,
+    "box": {
+      "left": -10,
+      "right": 11,
+      "top": -22,
+      "bottom": 1
+    }
+  },
+  "castformRainy": {
+    "shadow": 1,
+    "widthPx": 15,
+    "box": {
+      "left": -8,
+      "right": 7,
+      "top": -25,
+      "bottom": 1
+    }
+  },
+  "castformSnowy": {
+    "shadow": 1,
+    "widthPx": 19,
+    "box": {
+      "left": -10,
+      "right": 9,
+      "top": -26,
+      "bottom": 0
+    }
+  },
+  "zigzagoon": {
+    "shadow": 1,
+    "widthPx": 22.13,
+    "box": {
+      "left": -9,
+      "right": 8,
+      "top": -17,
+      "bottom": 7
+    }
+  },
+  "linoone": {
+    "shadow": 1,
+    "widthPx": 23.13,
+    "box": {
+      "left": -8,
+      "right": 7,
+      "top": -19,
+      "bottom": 10
+    }
+  },
+  "buneary": {
+    "shadow": 1,
+    "widthPx": 17.11,
+    "box": {
+      "left": -10,
+      "right": 11,
+      "top": -23,
+      "bottom": 4
+    }
+  },
+  "lopunny": {
+    "shadow": 1,
+    "widthPx": 23.54,
+    "box": {
+      "left": -13,
+      "right": 14,
+      "top": -23,
+      "bottom": 5
+    }
+  },
+  "lopunnyMega": {
+    "shadow": 1,
+    "widthPx": 27.68,
+    "box": {
+      "left": -16,
+      "right": 17,
+      "top": -24,
+      "bottom": 6
     }
   },
   "rattata": {
@@ -60,21 +400,151 @@
       "bottom": 5
     }
   },
-  "bidoof": {
+  "raticate": {
     "shadow": 1,
-    "widthPx": 20.25,
+    "widthPx": 20.46,
+    "box": {
+      "left": -8,
+      "right": 8,
+      "top": -18,
+      "bottom": 4
+    }
+  },
+  "eevee": {
+    "shadow": 1,
+    "widthPx": 18.38,
+    "box": {
+      "left": -9,
+      "right": 10,
+      "top": -19,
+      "bottom": 4
+    }
+  },
+  "vaporeon": {
+    "shadow": 1,
+    "widthPx": 26.25,
+    "box": {
+      "left": -14,
+      "right": 13,
+      "top": -24,
+      "bottom": 6
+    }
+  },
+  "jolteon": {
+    "shadow": 1,
+    "widthPx": 23.25,
+    "box": {
+      "left": -11,
+      "right": 10,
+      "top": -21,
+      "bottom": 6
+    }
+  },
+  "flareon": {
+    "shadow": 1,
+    "widthPx": 22.69,
+    "box": {
+      "left": -11,
+      "right": 10,
+      "top": -21,
+      "bottom": 5
+    }
+  },
+  "espeon": {
+    "shadow": 1,
+    "widthPx": 23.06,
+    "box": {
+      "left": -12,
+      "right": 13,
+      "top": -24,
+      "bottom": 5
+    }
+  },
+  "umbreon": {
+    "shadow": 1,
+    "widthPx": 17.64,
     "box": {
       "left": -8,
       "right": 9,
-      "top": -18,
-      "bottom": 7
+      "top": -22,
+      "bottom": 6
     }
   },
-  "kangaskhan": {
+  "leafeon": {
+    "shadow": 1,
+    "widthPx": 21.38,
+    "box": {
+      "left": -10,
+      "right": 11,
+      "top": -25,
+      "bottom": 5
+    }
+  },
+  "glaceon": {
+    "shadow": 1,
+    "widthPx": 21.75,
+    "box": {
+      "left": -11,
+      "right": 12,
+      "top": -20,
+      "bottom": 5
+    }
+  },
+  "sylveon": {
+    "shadow": 1,
+    "widthPx": 25.53,
+    "box": {
+      "left": -9,
+      "right": 11,
+      "top": -30,
+      "bottom": 4
+    }
+  },
+  "regigigas": {
     "shadow": 2,
-    "widthPx": 27.6,
+    "widthPx": 42.69,
+    "box": {
+      "left": -23,
+      "right": 24,
+      "top": -37,
+      "bottom": 6
+    }
+  },
+  "arceus": {
+    "shadow": 2,
+    "widthPx": 35.42,
     "box": {
       "left": -15,
+      "right": 15,
+      "top": -44,
+      "bottom": 4
+    }
+  },
+  "regirock": {
+    "shadow": 2,
+    "widthPx": 26.25,
+    "box": {
+      "left": -16,
+      "right": 16,
+      "top": -25,
+      "bottom": 5
+    }
+  },
+  "regice": {
+    "shadow": 2,
+    "widthPx": 25.25,
+    "box": {
+      "left": -16,
+      "right": 15,
+      "top": -27,
+      "bottom": 4
+    }
+  },
+  "registeel": {
+    "shadow": 2,
+    "widthPx": 29.25,
+    "box": {
+      "left": -16,
       "right": 15,
       "top": -24,
       "bottom": 4

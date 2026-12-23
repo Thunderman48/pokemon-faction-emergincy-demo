@@ -6,25 +6,45 @@ import { writeAnimData } from './lib/anim-data.mjs';
 
 const BASE = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master';
 const SPECIES = [
-  { key: 'eevee', name: 'Eevee', id: '0133' },
-  { key: 'zigzagoon', name: 'Zigzagoon', id: '0263' },
-  { key: 'snorlax', name: 'Snorlax', id: '0143' },
-  { key: 'munchlax', name: 'Munchlax', id: '0446' },
-  { key: 'porygon', name: 'Porygon', id: '0137' },
-  { key: 'rattata', name: 'Rattata', id: '0019' },
-  { key: 'bidoof', name: 'Bidoof', id: '0399' },
-  { key: 'kangaskhan', name: 'Kangaskhan', id: '0115' },
+  { key: 'bidoof', name: 'Bidoof', id: '0399' }, { key: 'bibarel', name: 'Bibarel', id: '0400' },
+  { key: 'skwovet', name: 'Skwovet', id: '0819' }, { key: 'greedent', name: 'Greedent', id: '0820' },
+  { key: 'aipom', name: 'Aipom', id: '0190' }, { key: 'ambipom', name: 'Ambipom', id: '0424' },
+  { key: 'bunnelby', name: 'Bunnelby', id: '0659' }, { key: 'diggersby', name: 'Diggersby', id: '0660' },
+  { key: 'tandemaus', name: 'Tandemaus', id: '0924' }, { key: 'maushold', name: 'Maushold', id: '0925' },
+  { key: 'munchlax', name: 'Munchlax', id: '0446' }, { key: 'snorlax', name: 'Snorlax', id: '0143' },
+  { key: 'wooloo', name: 'Wooloo', id: '0831' }, { key: 'dubwool', name: 'Dubwool', id: '0832' },
+  { key: 'teddiursa', name: 'Teddiursa', id: '0216' }, { key: 'ursaring', name: 'Ursaring', id: '0217' }, { key: 'ursaluna', name: 'Ursaluna', id: '0901' },
+  { key: 'kangaskhan', name: 'Kangaskhan', id: '0115' }, { key: 'kangaskhanMega', name: 'Mega Kangaskhan', id: '0115/0001', portraitId: '0115' },
+  { key: 'whismur', name: 'Whismur', id: '0293' }, { key: 'loudred', name: 'Loudred', id: '0294' }, { key: 'exploud', name: 'Exploud', id: '0295' },
+  { key: 'zangoose', name: 'Zangoose', id: '0335' },
+  { key: 'happiny', name: 'Happiny', id: '0440' }, { key: 'chansey', name: 'Chansey', id: '0113' }, { key: 'blissey', name: 'Blissey', id: '0242' },
+  { key: 'audino', name: 'Audino', id: '0531' },
+  { key: 'porygon', name: 'Porygon', id: '0137' }, { key: 'porygon2', name: 'Porygon2', id: '0233' }, { key: 'porygonZ', name: 'Porygon-Z', id: '0474' },
+  { key: 'castform', name: 'Castform', id: '0351' }, { key: 'castformSunny', name: 'Sunny Castform', id: '0351/0001' },
+  { key: 'castformRainy', name: 'Rainy Castform', id: '0351/0002' }, { key: 'castformSnowy', name: 'Snowy Castform', id: '0351/0003' },
+  { key: 'zigzagoon', name: 'Zigzagoon', id: '0263' }, { key: 'linoone', name: 'Linoone', id: '0264' },
+  { key: 'buneary', name: 'Buneary', id: '0427' }, { key: 'lopunny', name: 'Lopunny', id: '0428' }, { key: 'lopunnyMega', name: 'Mega Lopunny', id: '0428/0001' },
+  { key: 'rattata', name: 'Rattata', id: '0019' }, { key: 'raticate', name: 'Raticate', id: '0020' },
+  { key: 'eevee', name: 'Eevee', id: '0133' }, { key: 'vaporeon', name: 'Vaporeon', id: '0134' }, { key: 'jolteon', name: 'Jolteon', id: '0135' },
+  { key: 'flareon', name: 'Flareon', id: '0136' }, { key: 'espeon', name: 'Espeon', id: '0196' }, { key: 'umbreon', name: 'Umbreon', id: '0197' },
+  { key: 'leafeon', name: 'Leafeon', id: '0470' }, { key: 'glaceon', name: 'Glaceon', id: '0471' }, { key: 'sylveon', name: 'Sylveon', id: '0700' },
+  { key: 'regigigas', name: 'Regigigas', id: '0486' }, { key: 'arceus', name: 'Arceus', id: '0493' },
+  { key: 'regirock', name: 'Regirock', id: '0377' }, { key: 'regice', name: 'Regice', id: '0378' }, { key: 'registeel', name: 'Registeel', id: '0379' },
 ];
 const WANT = ['Walk', 'Idle', 'Attack'];
 // used when they exist (Faint is missing for some species; the game then plays Hurt instead)
-const OPTIONAL = ['Hurt', 'Faint'];
-// extra animations only some species use (Porygon's ranged attack plays Shoot: owner, 2026-12-07)
-const EXTRA = { porygon: ['Shoot'] };
+// (Shoot also plays when a Pokémon uses a skill; Sleep when it rests: emergency demo, 2026-12-23)
+const OPTIONAL = ['Hurt', 'Faint', 'Shoot', 'Sleep'];
+const EXTRA = {};
 
 async function get(url, binary = false) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return binary ? Buffer.from(await r.arrayBuffer()) : r.text();
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${r.status} ${url}`);
+      return binary ? Buffer.from(await r.arrayBuffer()) : await r.text();
+    } catch (e) { if (k >= 3) throw e; await new Promise((f) => setTimeout(f, 1000 * 2 ** k)); }
+  }
 }
 
 function parseAnims(xml) {
@@ -73,10 +93,10 @@ for (const s of SPECIES) {
     entry.anims[want.toLowerCase()] = { file, shadowFile, fw: a.fw, fh: a.fh, hit: a.hit, durations: a.durations };
   }
   // portrait (the HUD's selection panel): Normal emotion, 40×40
-  await writeFile(`${dir}/portrait.png`, await get(`${BASE}/portrait/${s.id}/Normal.png`, true));
+  await writeFile(`${dir}/portrait.png`, await get(`${BASE}/portrait/${s.portraitId ?? s.id}/Normal.png`, true));
   entry.portrait = 'portrait.png';
   manifest[s.key] = entry;
-  const prow = (await get(`${BASE}/portrait/${s.id}/credits.txt`)).trim().split('\n').map((l) => l.split('\t'));
+  const prow = (await get(`${BASE}/portrait/${s.portraitId ?? s.id}/credits.txt`)).trim().split('\n').map((l) => l.split('\t'));
   let portrait = { author: 'unknown', license: 'unknown' };
   for (const r of prow) if (r[2] === 'CUR' && (r[4] || '').split(',').includes('Normal')) portrait = { author: r[1], license: r[3] };
   // credits.txt: date \t author \t CUR|OLD \t license \t anims
