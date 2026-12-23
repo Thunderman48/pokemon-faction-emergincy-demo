@@ -997,6 +997,12 @@ All terrain, props, buildings and UI art is original and generated in code for t
 
 Some buildings carry a Poké Ball emblem (flags, the Pokémon Center door sign, banners, the gate plaques) at the owner's request. The Poké Ball is a trademark of Nintendo / The Pokémon Company, fine for a personal fan project; swap it before any public release (see the IP note in the wiki's Open Questions).
 
+Mega Audino has no sheet of its own here: it borrows Audino's sprites and portraits (credited above).
+
+## Sounds and libraries
+
+All sounds are original and made in code (`src/client/audio.ts`); no recordings are used. Multiplayer room codes use [PeerJS](https://peerjs.com) (MIT License) and its free public server.
+
 ## Fonts
 
 - **Galmuri 9** (Korean text): by Lee Minseo (quiple), [github.com/quiple/galmuri](https://github.com/quiple/galmuri), SIL Open Font License 1.1. Bundled in `public/fonts/galmuri/` with its license (`OFL.txt`).

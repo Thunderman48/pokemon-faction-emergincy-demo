@@ -307,6 +307,7 @@ export const gameEn = {
     manual: 'NO SERVER? COPY-PASTE CODES', manualHost: 'I START', manualJoin: 'I JOIN', step1: '1. Send this code to your friend:', step2: '2. Paste your friend\'s answer here:', step1j: '1. Paste your friend\'s code here:', step2j: '2. Send this answer back:', ok: 'OK', copy: 'COPY', bad: 'That code doesn\'t work. Copy all of it.',
     opponent: 'Opponent',
   },
+  cancel: 'Cancel',
   net: { waiting: 'Waiting for the other player…', lost: 'The other player left the match.', desync: 'The two games no longer match (desync). The report was saved: Settings → Test → Copy report.', ping: (ms: number) => `${ms} ms`, paused: 'Paused by the other player', copyReport: 'COPY REPORT' },
   surrender: 'SURRENDER', surrenderSure: 'Give up this match?', yes: 'YES', no: 'NO', pause: 'PAUSED',
   results: { win: 'VICTORY', lose: 'DEFEAT', winSub: 'Every enemy Command Center is gone.', loseSub: 'Your last Command Center has fallen.', winLeft: 'Your opponent gave up.', loseLeft: 'You surrendered.', time: 'Time', you: 'You', them: 'Opponent', again: 'PLAY AGAIN', title: 'TITLE', watch: 'KEEP WATCHING', rows: ['Berries gathered', 'Stones gathered', 'Mega Stones gathered', 'Squads trained', 'Squads lost', 'Pokémon defeated', 'Buildings built', 'Buildings razed'] },

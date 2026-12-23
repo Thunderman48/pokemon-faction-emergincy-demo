@@ -106,7 +106,8 @@ export class DynArt {
   }
 
   update(time: number) {
-    const g = this.ctx.world.game!, map = this.ctx.world.map;
+    const g = this.ctx.world.game, map = this.ctx.world.map;
+    if (!g) return; // (a frame drawn while a scene without a match loads)
     // ---- bushes, rocks, trees
     if (g.changed.length) {
       for (const k of new Set(g.changed.splice(0))) this.tile(k);
@@ -144,7 +145,8 @@ export class DynArt {
   }
 
   private tile(k: number) {
-    const g = this.ctx.world.game!, map = this.ctx.world.map, v = map.variant[k] % 4;
+    const g = this.ctx.world.game, map = this.ctx.world.map, v = map.variant[k] % 4;
+    if (!g) return;
     if (map.prop[k] === Prop.None) {
       this.stream?.setTile(k, null);
       (this.stage.get(k) === -1 || g.rocks.has(k) ? this.gone : this.fell).push(k);

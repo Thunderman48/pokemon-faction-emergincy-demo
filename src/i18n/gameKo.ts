@@ -232,6 +232,7 @@ export const gameKo: GameStrings = {
     host: '방 만들기', join: '참가', code: '방 코드', codeHint: '친구에게 이 코드를 알려 주세요', enter: '방 코드를 입력하세요', connecting: '연결 중…', waiting: '친구를 기다리는 중…', connected: '연결됨! 시작합니다…', failed: '연결하지 못했습니다. 코드와 인터넷을 확인하거나 복사 코드를 쓰세요.', noServer: '무료 방 서비스에 연결할 수 없습니다. 아래의 복사 코드를 쓰세요.',
     manual: '서버 없이: 복사 코드', manualHost: '내가 시작', manualJoin: '내가 참가', step1: '1. 이 코드를 친구에게 보내세요:', step2: '2. 친구의 답을 여기에 붙여 넣으세요:', step1j: '1. 친구의 코드를 여기에 붙여 넣으세요:', step2j: '2. 이 답을 보내 주세요:', ok: '확인', copy: '복사', bad: '코드가 맞지 않습니다. 전부 복사했는지 확인하세요.', opponent: '상대',
   },
+  cancel: '취소',
   net: { waiting: '상대를 기다리는 중…', lost: '상대가 경기를 떠났습니다.', desync: '두 게임이 서로 달라졌습니다 (동기화 오류). 보고서가 저장되었습니다: 설정 → 테스트 → 보고서 복사.', ping: (ms) => `${ms} ms`, paused: '상대가 일시정지함', copyReport: '보고서 복사' },
   surrender: '항복', surrenderSure: '이 경기를 포기할까요?', yes: '예', no: '아니요', pause: '일시정지',
   results: { win: '승리', lose: '패배', winSub: '적의 커맨드 센터를 모두 파괴했습니다.', loseSub: '마지막 커맨드 센터가 무너졌습니다.', winLeft: '상대가 기권했습니다.', loseLeft: '기권했습니다.', time: '시간', you: '나', them: '상대', again: '다시 하기', title: '타이틀', watch: '계속 보기', rows: ['모은 열매', '모은 돌', '모은 메가스톤', '훈련한 부대', '잃은 부대', '쓰러뜨린 포켓몬', '지은 건물', '부순 건물'] },

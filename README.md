@@ -10,6 +10,10 @@ A competitive real-time strategy web game with small squads of Pokémon, for PC 
   - Report on view styles: [REPORT.md](REPORT.md)
   - Sprite credits: [CREDITS.md](CREDITS.md)
 
+## The demo
+
+Normal vs Normal, on one 1v1 map: against the computer (Easy, Normal, Hard), against a friend over the internet (room code, or copy-and-paste codes), or in the sandbox. What was built, every decision made for it, and what's missing: [plans/Emergency-Demo.md](plans/Emergency-Demo.md).
+
 ## Run it
 
 ```sh

@@ -374,4 +374,5 @@ body.targeting #game { cursor: crosshair; }
 body[data-layout="sc1"] .top-center { display: flex; position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t, 0px) + 8px); }
 body[data-layout="sc1"] .idle-btn { display: flex; position: absolute; right: calc(var(--safe-r, 0px) + 10px); bottom: calc(var(--inset, 180px) + 10px); padding: 2px 6px; gap: 4px; align-items: center; cursor: pointer; }
 body[data-layout="sc1"] .idle-btn.none { display: none; } .idle-icon { width: 34px; height: 34px; image-rendering: pixelated; }
+@media (min-width: 721px) { body[data-layout="sc1"] .top-center.tight { left: var(--tight-left); transform: none; gap: 8px; padding: 4px 8px; } }
 @media (max-width: 720px) { body[data-layout="sc1"] .top-center { top: 44px; left: auto; right: 8px; transform: none; font-size: 11px; padding: 2px 8px; } .slot .slot-price { font-size: 10px; line-height: 10px; } }

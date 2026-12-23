@@ -565,7 +565,11 @@ export class Controls {
       if (!g || !G) return;
       const [w, h] = G.foot(this.placing);
       if (p && g.x >= p.x - 0.5 && g.y >= p.y - 0.5 && g.x <= p.x + w + 0.5 && g.y <= p.y + h + 0.5) this.confirmPlace(false);
-      else { this.movePlace(g.x, g.y); this.ctx.say?.('placeHint'); }
+      else {
+        this.movePlace(g.x, g.y);
+        const q = this.ctx.placing;
+        this.ctx.say?.((q && G.placeProblem(this.ctx.localTeam, q.key, q.x, q.y)) || 'placeHint');
+      }
       return;
     }
     if (this.casting) { this.castAt(sx, sy); return; }

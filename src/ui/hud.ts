@@ -52,6 +52,7 @@ export class Hud {
   private cardSig = '';
   private panelSig = '';
   private clock = 0;
+  private fitTop = () => {};
   private frames = 0;
   private fpsAcc = 0;
   private slowAcc = 1;
@@ -97,6 +98,13 @@ export class Hud {
     this.clockEl = el('span', 'clock-val', '00:00');
     clock.append(img(icon('clock'), 'res-icon'), this.clockEl);
     topCenter.append(this.tierEl, clock);
+    // (a narrow screen, or the sandbox panel open: beside the menu buttons, so the resources never cover it)
+    this.fitTop = () => {
+      const W = root.clientWidth, r = topRight.getBoundingClientRect(), l = topLeft.getBoundingClientRect(), at = root.getBoundingClientRect().left;
+      const tight = r.width > 0 && W / 2 + topCenter.offsetWidth / 2 + 8 > r.left - at;
+      topCenter.classList.toggle('tight', tight);
+      topCenter.style.setProperty('--tight-left', `${Math.round(l.right - at + 8)}px`);
+    };
 
     // ---------- resources, upkeep, points, help ----------
     const res = el('div', 'box resources');
@@ -203,8 +211,9 @@ export class Hud {
     }
     this.console.append(mm, this.selPanel, this.portraitBox, this.cardEl);
 
+    root.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') controls.touchUsed = true; }, { capture: true, signal: this.ac.signal });
     this.deselect = el('button', 'box deselect', TEXT.deselect);
-    this.deselect.addEventListener('click', () => this.clearSelection());
+    this.deselect.addEventListener('click', () => { if (this.aiming()) this.controls.setTargeting(null); else this.clearSelection(); });
 
     this.toast = el('div', 'match-toast');
     this.guide = el('div', 'box guide');
@@ -283,6 +292,8 @@ export class Hud {
     this.ro.disconnect();
     this.root.innerHTML = '';
   }
+
+  private aiming() { const c = this.controls; return !!(c.targeting || c.placing || c.casting); }
 
   /** Match clock, kept across a rebuild. */
   get clockSeconds() { return this.clock; }
@@ -448,8 +459,11 @@ export class Hud {
       this.selSig = selSig;
       this.subs = [];
       this.tooltip.hide();
-      this.deselect.style.display = sel.kind !== 'none' && this.controls.touchUsed ? 'block' : 'none';
     }
+    // touch has no Esc or right click: the same button backs out of an order first, then clears the selection
+    const back = this.aiming(), show = this.controls.touchUsed && (back || sel.kind !== 'none') ? 'block' : 'none', label = back ? TEXT.g.cancel : TEXT.deselect;
+    if (this.deselect.style.display !== show) this.deselect.style.display = show;
+    if (this.deselect.textContent !== label) this.deselect.textContent = label;
     const sub = this.subs[this.subs.length - 1] ?? null;
     const lead = sel.kind === 'squads' ? sel.squads[0].species : sel.kind === 'building' ? `${sel.building.id}` : '';
     const inMatch = !!this.ctx.world.game;
@@ -472,7 +486,8 @@ export class Hud {
       if (b.dataset.cmd === 'reinforce') b.classList.toggle('healing', healing);
     }
     const cst = this.controls.casting, plc = this.controls.placing;
-    const hint = t === 'gather' ? TEXT.g.gatherHint : t === 'rally' ? TEXT.g.rallyHint : t ? TEXT.targetHint[t] ?? '' : cst ? TEXT.g.castHint((TEXT.g.skills[cst.id] ?? [cst.id])[0]) : plc ? `${TEXT.buildings[plc]}: ${TEXT.g.placeHint}` : '';
+    let hint = t === 'gather' ? TEXT.g.gatherHint : t === 'rally' ? TEXT.g.rallyHint : t ? TEXT.targetHint[t] ?? '' : cst ? TEXT.g.castHint((TEXT.g.skills[cst.id] ?? [cst.id])[0]) : plc ? `${TEXT.buildings[plc]}: ${TEXT.g.placeHint}` : '';
+    if (this.controls.touchUsed) hint = hint.replace(/\s*[(][^)]*Esc[^)]*[)]/, '');
     this.hint.style.display = hint ? 'block' : 'none';
     if (hint && this.hint.textContent !== hint) this.hint.textContent = hint;
 
@@ -481,6 +496,7 @@ export class Hud {
       this.slowAcc = 0;
       this.drawPanel(sel);
       this.updateTop();
+      this.fitTop();
       this.updateGroups();
       const res = this.ctx.world.teams[this.ctx.localTeam]?.res;
       const G = this.ctx.world.game;

@@ -1,5 +1,7 @@
 # Pokémon Factions view test
 
+> **2026-12-23:** the game is now playable (solo vs AI, multiplayer, sandbox with the real economy). Parts of this page describe the test page from before that; [plans/Emergency-Demo.md](plans/Emergency-Demo.md) describes the game. For checks, links can also use `?play&mode=solo&ai=0..2` (difficulty), `&speed=N`, and `&auto=0..2` (the computer plays your side too).
+
 A test page for Pokémon Factions' look: an **isometric view with height** (chosen on 2026-12-02; see `REPORT.md` for the original comparison of view styles) on a 64 × 64 test map, with six switchable **art styles** (2.4 added **Miniature**, a clay toy diorama), every wiki building in a rustic fantasy village style (stone and timber, round towers, domes, thatch), shrines copied from the games, and a **gallery** to review designs side by side.
 
 The map sits inside a Warcraft III-style boundary of hills, rock cliffs and forest that fades to black. The page opens on a **title screen**, then a **main menu** and a **lobby**. In the game, the HUD can use nine whole-screen **layouts** copied from real RTS and Pokémon games, in two Pokémon **UI styles**. Squads and buildings can be clicked, and each shows its own panel and command card.
@@ -20,9 +22,9 @@ Links can skip or preset things (handy for testing): `?play` goes straight into 
 | --- | --- | --- |
 | **Title** | FireRed / Diamond / Black title screens: logo, blinking PRESS START, a scene behind | An original "Pokémon Factions" pixel wordmark drawn in code (not the Pokémon logo) over the test map, which pans slowly. Loading runs underneath and shows its progress. "TAP TO START" on touch screens. A small **DEV** button at the bottom right opens Dev Mode. |
 | **Main menu** | The Pokémon start-menu list (▶ cursor) with StarCraft / Warcraft III's menu items | SOLO VS AI · MULTIPLAYER · SANDBOX · SETTINGS · CREDITS, with a help line for the chosen item. Arrow keys, Enter and Esc work. Credits lists the PMD Collab artists from `CREDITS.md`. |
-| **Lobby** | Warcraft III / StarCraft II custom-game lobbies: player slots on the left, map preview on the right, Start at the bottom | You: faction Normal (Fire and Bug shown locked), team colour. Player 2: Computer with a difficulty choice ("AI not built yet"), Open in Multiplayer, none in Sandbox. Map preview and description. Layout, UI style and art style choices. PARTY (locked: the party menu comes later). START. |
+| **Lobby** | Warcraft III / StarCraft II custom-game lobbies: player slots on the left, map preview on the right, Start at the bottom | You: faction Normal (Fire and Bug shown locked), team colour. Player 2: Computer with a difficulty choice (Easy, Normal, Hard), Open in Multiplayer, none in Sandbox. Map preview and description. Layout, UI style and art style choices. PARTY (locked: the party menu comes later). START. |
 
-**Solo vs AI** and **Sandbox** both open the test map; Sandbox adds the sandbox panel (below). **Multiplayer** opens its lobby with START disabled: it needs the peer-to-peer or server decision first.
+**Solo vs AI** and **Sandbox** both open the test map; Sandbox adds the sandbox panel (below). **Multiplayer** opens its lobby with START disabled: the match starts by itself once a friend joins with the room code or the copy-and-paste codes.
 
 ## Settings
 
