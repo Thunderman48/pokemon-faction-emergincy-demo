@@ -227,7 +227,7 @@ export const DOT = { burn: 0.012, poison: 0.01, sleepGuardWorker: 0.25 };
 /** Small numbers used by special steps and passives. */
 export const TUNE_SKILLS = {
   dashSpeed: 13, backSpeed: 10, coneCos: 0.6, lineWidth: 1, iceShardEvery: 3, iceShardMax: 5, regigigasRegenMax: 0.012, regigigasRegenPerHit: 0.0006,
-  regigigasFlat: 6, gutsPower: 0.3, toxicPower: 0.3, critHoneMul: 1.5, auraTiles: 6, zapSpeed: 7, plateSwitchSec: 1, plateCd: 10, plateAll: 0.2,
+  regigigasFlat: 6, gutsPower: 0.3, toxicPower: 0.3, critHoneMul: 1.5, auraTiles: 6, zapSpeed: 7, plateSwitchSec: 1, plateCd: 10, skyRange: 1.5, plateAll: 0.2,
 };
 /** Statuses that count as debuffs (Guts, Quick Feet, Clear Amulet, cleansing). */
 export const DEBUFFS = new Set<StatusKind>(['slow', 'atkSlow', 'weak', 'vuln', 'defDown', 'stun', 'sleep', 'freeze', 'root', 'taunt', 'burn', 'poison', 'leech', 'miss', 'silence', 'noItem', 'confuse', 'drowsy', 'buildSlow']);

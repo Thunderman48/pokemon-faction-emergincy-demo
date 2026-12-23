@@ -2,6 +2,7 @@
 import { devChoice } from '../dev/devChoices';
 import { CONFIG } from '../config';
 import { EXPLORED, VISIBLE } from '../sim/fog';
+import { Prop } from '../sim/map';
 import { SELECTED_COLOR, TEAM_COLORS } from '../views/rings';
 import type { View, ViewCtx } from '../views/View';
 
@@ -80,8 +81,10 @@ export class Minimap {
       }
       g.drawImage(this.fogLayer, p.x0, p.y0, pw, p.y1 - p.y0, 0, 0, size, size);
     } else this.fogFrom.enabled = false;
-    for (const b of world.map.buildings) {
-      // enemy buildings show once any of their tiles has been explored
+    this.drawMatch(g, X, Y, s);
+    const known = this.ctx.known ? [...this.ctx.known.values()].map((q) => q.b) : world.map.buildings;
+    for (const b of known) {
+      // (matches: as the player last saw them) enemy buildings show once any of their tiles has been explored
       if (b.team !== this.ctx.localTeam && fog.enabled && !anyExplored(fog.state, n, b.x, b.y, b.w, b.h)) continue;
       g.fillStyle = hex(TEAM_COLORS[b.team] ?? TEAM_COLORS[0]);
       g.fillRect(X(b.x), Y(b.y), b.w * s, b.h * s);
@@ -103,6 +106,29 @@ export class Minimap {
       g.stroke();
     }
   }
+
+  /** Matches: resource deposits and capture points. A deposit shows while it is in sight; with Prospecting it stays
+   *  on the map once found (wiki, Economy). */
+  private drawMatch(g: CanvasRenderingContext2D, X: (x: number) => number, Y: (y: number) => number, s: number) {
+    const { world, fog, localTeam } = this.ctx, G = world.game, map = world.map, n = map.n;
+    if (!G) return;
+    const keep = !fog.enabled || G.has(localTeam, 'prospecting');
+    for (let k = 0; k < n * n; k++) {
+      const kind = map.prop[k];
+      if (kind === Prop.Rock ? !G.rocks.has(k) : kind !== Prop.Bush || !G.bushes.has(k)) continue;
+      const i = k % n, j = (k / n) | 0;
+      if (keep ? fog.enabled && fog.state[k] === 0 : !fog.visibleAt(i + 0.5, j + 0.5)) continue;
+      g.fillStyle = kind === Prop.Rock ? '#d0d0dc' : '#78b0f8';
+      g.fillRect(X(i), Y(j), Math.max(1.5, s), Math.max(1.5, s));
+    }
+    for (const p of G.points) {
+      if (fog.enabled && fog.state[p.y * n + p.x] === 0) continue;
+      const x = X(p.x + 0.5), y = Y(p.y + 0.5);
+      g.fillStyle = '#181828'; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = p.team >= 0 ? hex(TEAM_COLORS[p.team]) : '#d890f8'; g.beginPath(); g.arc(x, y, 2.8, 0, Math.PI * 2); g.fill();
+    }
+  }
+
   /** Alert pings (owner, 2026-12-23): red, the look chosen in Dev Mode (rings closing in as in StarCraft II, rings
    *  opening out, or a flashing dot), fading over the ping time. */
   private drawPings(g: CanvasRenderingContext2D, X: (x: number) => number, Y: (y: number) => number, now: number, pingTime: number) {

@@ -612,6 +612,9 @@ export class SkillFx {
     }
   }
 
+  /** How far a skill reaches for this squad (the Sky Plate's Judgment reaches farther). */
+  rangeOf(sq: Squad, id: string): number { const r = SKILLS[id]?.range ?? 0; return id === 'judgment' && this.plateOf(sq) === 'sky' ? r * T.skyRange : r; }
+
   plateOf(sq: Squad): string { const k = sq.g!.n.plate ?? 0; return k > 0 ? DATA.research.plates[k - 1] : 'blank'; }
   changePlate(sq: Squad, plate: string) {
     const g = sq.g, k = DATA.research.plates.indexOf(plate);
@@ -699,7 +702,7 @@ export class SkillFx {
     const w = this.w, g = sq.g!, s = SKILLS[g.skills[o.slot]], aim = o.target ? w.squadById.get(o.target) : undefined;
     const end = () => { sq.order = o.prev; if (!sq.order) { sq.path = []; if (!g.act) w.goalsHere(sq); } };
     if (!s || (o.target && !aim) || this.locked(sq, o.slot) || g.cd[o.slot] > w.tick) { end(); return !!g.act; }
-    const x = aim ? aim.x : o.x, y = aim ? aim.y : o.y, range = (s.range ?? 0) + (s.range! < 2 ? 0.4 : 0);
+    const x = aim ? aim.x : o.x, y = aim ? aim.y : o.y, reach = this.rangeOf(sq, g.skills[o.slot]), range = reach + (reach < 2 ? 0.4 : 0);
     const d = aim && aim !== sq ? this.gap(sq, aim) : len(x - sq.x, y - sq.y);
     if (s.t === 'self' || d <= range || aim === sq) { sq.engaged = 0; end(); this.cast(sq, o.slot, aim ?? null, x, y); if (!g.act) this.resume(sq); return true; }
     sq.engaged = 0;
@@ -792,7 +795,7 @@ export class SkillFx {
 
   private autoAim(sq: Squad, s: Skill, id: string): { aim: Squad | null; x: number; y: number } | null {
     const g = sq.g!, w = this.w, t = w.tick, me = { aim: null as Squad | null, x: sq.x, y: sq.y };
-    const foe = w.squadById.get(sq.engaged), near = foe && this.targetable(foe) ? this.gap(sq, foe) : Infinity, range = s.range ?? 0;
+    const foe = w.squadById.get(sq.engaged), near = foe && this.targetable(foe) ? this.gap(sq, foe) : Infinity, range = this.rangeOf(sq, id);
     // what is right beside it, when it isn't the one it goes for
     const at = (q: Squad) => ({ aim: s.t === 'enemy' ? q : null, x: q.x, y: q.y });
     const frac = sq.hp / sq.maxHp, fighting = !!foe && near < Math.max(range, 5) + 1;

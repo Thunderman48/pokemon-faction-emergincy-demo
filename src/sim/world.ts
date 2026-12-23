@@ -1630,7 +1630,7 @@ export class World {
   /** Matches: the ground changed on these tiles (a building went up or came down, a rock ran out, a tree fell): what was
    *  worked out from the map there is forgotten. */
   mapChanged(x0: number, y0: number, x1: number, y1: number, walls: boolean) {
-    if (walls) { this.map.navVersion++; forgetAreas(this.map); }
+    if (walls) { this.map.bump(x0, y0, x1, y1); forgetAreas(this.map); }
     const near = (f: SightField) => f.ci + f.r >= x0 && f.ci - f.r <= x1 && f.cj + f.r >= y0 && f.cj - f.r <= y1;
     for (const [k, f] of this.sightFields) if (near(f)) this.sightFields.delete(k);
     for (const [k, f] of this.fieldCache) if (near(f)) this.fieldCache.delete(k);

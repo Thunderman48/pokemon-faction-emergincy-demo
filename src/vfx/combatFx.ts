@@ -92,6 +92,21 @@ export class CombatFx {
   private zoom = 1;
   /** More effects drawn in the same pass (matches: skills, src/vfx/skillFx.ts). */
   extra: ((p: Painter) => void) | null = null;
+  /** Matches: resource gains to write over drop-offs, in world px (src/vfx/skillFx.ts). */
+  gains: (() => { x: number; y: number; text: string; c: number; a: number }[]) | null = null;
+  private gainText: Text[] = [];
+
+  private drawGains(fr: { screenOf: (x: number, y: number) => [number, number] }) {
+    const list = this.gains?.() ?? [];
+    list.forEach((q, k) => {
+      let t = this.gainText[k];
+      if (!t || t.destroyed) { t = new Text({ text: '', style: { fontFamily: 'Pixelify Sans, monospace', fontSize: 14, fontWeight: '600', fill: 0xffffff, stroke: { color: T.dmgOutline, width: 3 } } }); t.anchor.set(0.5, 1); this.screen.addChild(t); this.gainText[k] = t; }
+      if (t.text !== q.text) t.text = q.text;
+      const [x, y] = fr.screenOf(q.x, q.y);
+      t.tint = q.c; t.alpha = q.a; t.visible = true; t.position.set(Math.round(x), Math.round(y));
+    });
+    for (let k = list.length; k < this.gainText.length; k++) if (!this.gainText[k].destroyed) this.gainText[k].visible = false;
+  }
 
   constructor() {
     this.glowSprite.blendMode = 'add';
@@ -304,6 +319,7 @@ export class CombatFx {
     p.end();
     this.present(style, fr);
     this.drawNumbers(time, fr);
+    this.drawGains(fr);
   }
 
   private drawProjectiles(p: Painter, time: number, fr: FxFrame) {

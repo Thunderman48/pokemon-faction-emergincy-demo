@@ -89,7 +89,7 @@ export class Ai {
     const have = { stone: jobs('stone'), mega: jobs('mega'), berry: jobs('berry') };
     const send = (s: Squad, r: 'berry' | 'stone' | 'mega') => {
       const at = r === 'mega' && mines.length ? mines[have.mega % mines.length] : null, near = this.closest(bases, s);
-      const node = at ? at.id : this.g.findNode(r, near.x + near.w / 2, near.y + near.h / 2, 22, this.team);
+      const node = at ? at.id : this.g.findNode(r, near.x + near.w / 2, near.y + near.h / 2, r === 'stone' ? 40 : 24, this.team);
       if (node < 0) return false;
       this.issue({ t: 'work', squads: [s.id], ...(r === 'mega' ? { b: node } : r === 'stone' ? { rock: node } : { bush: node }) });
       have[r]++;
@@ -229,7 +229,7 @@ export class Ai {
 
   // ---------------------------------------------------------------- production
 
-  private spare(c: Cost3) { const s = this.saving, r = this.res; return !s || (r[0] - c[0] >= s[0] && r[1] - c[1] >= s[1] && r[2] - c[2] >= s[2]); }
+  private spare(c: Cost3) { const s = this.saving, r = this.res; return !s || (c as readonly number[]).every((v, k) => v === 0 || r[k] - v >= s[k] || r[k] > 3 * (s[k] + v)); }
 
   private production(ws: Squad[], bases: Struct[]) {
     const party = this.g.rules.parties[this.team].slots, wants = Math.min(this.lv.workersMax, bases.length * this.lv.workersPerBase);

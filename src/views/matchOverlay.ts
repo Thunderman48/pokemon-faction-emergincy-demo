@@ -196,7 +196,7 @@ export class MatchOverlay {
     const aim = ctx.aiming;
     if (aim) {
       const s = SKILLS[aim.id];
-      for (const q of ctx.sel.squads(w)) if (q.g?.skills.includes(aim.id) && s?.range) ellipse(g, q.x, q.y, s.range + 0.4).stroke({ color: 0xffffff, width: 1.5 * Math.max(1, px), alpha: 0.4 });
+      for (const q of ctx.sel.squads(w)) if (q.g?.skills.includes(aim.id) && s?.range) ellipse(g, q.x, q.y, G.fx.rangeOf(q, aim.id) + 0.4).stroke({ color: 0xffffff, width: 1.5 * Math.max(1, px), alpha: 0.4 });
       if (aim.at) ellipse(g, aim.at.x, aim.at.y, s?.area ?? 0.6).fill({ color: s?.c ?? 0xffffff, alpha: 0.25 }).stroke({ color: 0xffffff, width: 2, alpha: 0.85 });
     }
     for (let k = this.used; k < this.pool.length; k++) if (!this.pool[k].destroyed) this.pool[k].visible = false;

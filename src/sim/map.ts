@@ -82,6 +82,10 @@ export class GameMap {
   readonly buildings: Building[] = [];
   /** Bumped whenever walkable ground changes (a building, a ramp), so the navigation mesh is rebuilt. */
   navVersion = 0;
+  /** What changed with each version (tiles), so caches of the walkable ground only redo that part. Null: everything. */
+  readonly changes: ([number, number, number, number] | null)[] = [];
+  /** Marks walkable ground on these tiles as changed. */
+  bump(x0: number, y0: number, x1: number, y1: number) { this.navVersion++; this.changes[this.navVersion] = [x0, y0, x1, y1]; }
   /** Cached cliff cuts (see freezeCuts); null while the map is still being edited. */
   private cuts: Int8Array | null = null;
 
@@ -332,7 +336,7 @@ export class GameMap {
   }
 
   addBuilding(b: Omit<Building, 'id'>): Building {
-    this.navVersion++;
+    this.bump(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1);
     const nb: Building = { ...b, id: Math.max(this.nextBuilding, this.buildings.length) };
     this.nextBuilding = nb.id + 1;
     for (let j = b.y; j < b.y + b.h; j++)
@@ -367,7 +371,7 @@ export class GameMap {
     const b = this.buildings[at];
     for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) if (this.building[this.idx(i, j)] === id) this.building[this.idx(i, j)] = -1;
     this.buildings.splice(at, 1);
-    this.navVersion++;
+    this.bump(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1);
   }
 
   addRamp(r: Ramp) {

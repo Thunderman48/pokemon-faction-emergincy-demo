@@ -21,7 +21,7 @@
 // Everything here is lockstep-safe: integer field costs, fmath only, fixed iteration orders.
 import { DATA } from '../data';
 import { cos, dist2, len, PI, sin, SQRT2, TAU } from './fmath';
-import type { GameMap } from './map';
+import { Prop, type GameMap } from './map';
 import { Heap, lineWalkable } from './path';
 import { avoid, type Obstacle } from './steer';
 import { spriteRadius, type Motion } from './collide';
@@ -75,27 +75,51 @@ const clearCache = new WeakMap<GameMap, { v: number; c: Uint8Array }>();
 function clearance(map: GameMap): Uint8Array {
   const got = clearCache.get(map);
   if (got && got.v === map.navVersion) return got.c;
-  const N = map.n * H;
-  const dist = new Int16Array(N * N).fill(99);
-  const q: number[] = [];
-  for (let j = 0; j < N; j++)
-    for (let i = 0; i < N; i++) {
-      const ti = Math.floor(i / H), tj = Math.floor(j / H);
-      if (!map.walkable(ti, tj) || i === 0 || j === 0 || i === N - 1 || j === N - 1) { dist[j * N + i] = 0; q.push(j * N + i); }
+  const N = map.n * H, region = got ? changedSince(map, got.v) : null;
+  const c = region ? got!.c : new Uint8Array(N * N);
+  // (only round what changed: a wall reaches two cells)
+  const I0 = region ? Math.max(0, region[0] * H - 3) : 0, J0 = region ? Math.max(0, region[1] * H - 3) : 0, I1 = region ? Math.min(N - 1, region[2] * H + H + 2) : N - 1, J1 = region ? Math.min(N - 1, region[3] * H + H + 2) : N - 1;
+  const wall = (i: number, j: number) => i <= 0 || j <= 0 || i >= N - 1 || j >= N - 1 || !map.walkable(Math.floor(i / H), Math.floor(j / H));
+  for (let j = J0; j <= J1; j++)
+    for (let i = I0; i <= I1; i++) {
+      let d = 3;
+      if (wall(i, j)) d = 0;
+      else {
+        for (let b = -1; b <= 1 && d > 1; b++) for (let a = -1; a <= 1; a++) if ((a || b) && wall(i + a, j + b)) { d = 1; break; }
+        for (let b = -2; b <= 2 && d > 2; b++) for (let a = -2; a <= 2; a++) if (wall(i + a, j + b)) { d = 2; break; }
+      }
+      c[j * N + i] = d === 1 ? L.wallCost1 : d === 2 ? L.wallCost2 : 0;
     }
-  for (let k = 0; k < q.length; k++) {
-    const c0 = q[k], i = c0 % N, j = (c0 - i) / N, d = dist[c0];
-    if (d >= 2) continue;
-    for (const [di, dj] of NB) {
-      const ni = i + di, nj = j + dj;
-      if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue;
-      const nk = nj * N + ni;
-      if (dist[nk] > d + 1) { dist[nk] = d + 1; q.push(nk); }
-    }
-  }
-  const c = new Uint8Array(N * N);
-  for (let k = 0; k < N * N; k++) c[k] = dist[k] === 1 ? L.wallCost1 : dist[k] === 2 ? L.wallCost2 : 0;
   clearCache.set(map, { v: map.navVersion, c });
+  return c;
+}
+
+/** The tiles that changed since a version, as one box; null when it isn't known (then everything is worked out again). */
+function changedSince(map: GameMap, v: number): [number, number, number, number] | null {
+  let b: [number, number, number, number] | null = null;
+  for (let k = v + 1; k <= map.navVersion; k++) {
+    const q = map.changes[k];
+    if (!q) return null;
+    b = b ? [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])] : [...q];
+  }
+  return b;
+}
+
+/** Which of the 8 neighbours (in NB's order) a Pokémon can step to from each cell, by cellStep's rules: worked out once
+ *  and kept up where the ground changes, since every field asks it for every cell. */
+const stepCache = [new WeakMap<GameMap, { v: number; c: Uint8Array }>(), new WeakMap<GameMap, { v: number; c: Uint8Array }>()];
+function stepMasks(map: GameMap, exact: boolean): Uint8Array {
+  const cache = stepCache[exact ? 1 : 0], got = cache.get(map);
+  if (got && got.v === map.navVersion) return got.c;
+  const N = map.n * H, region = got ? changedSince(map, got.v) : null, c = region ? got!.c : new Uint8Array(N * N), M = 2 * H + 1;
+  const I0 = region ? Math.max(0, region[0] * H - M) : 0, J0 = region ? Math.max(0, region[1] * H - M) : 0, I1 = region ? Math.min(N - 1, region[2] * H + H + M) : N - 1, J1 = region ? Math.min(N - 1, region[3] * H + H + M) : N - 1;
+  for (let j = J0; j <= J1; j++)
+    for (let i = I0; i <= I1; i++) {
+      let m = 0;
+      for (let q = 0; q < 8; q++) { const ni = i + NB[q][0], nj = j + NB[q][1]; if (ni >= 0 && nj >= 0 && ni < N && nj < N && cellStep(map, i, j, ni, nj, exact)) m |= 1 << q; }
+      c[j * N + i] = m;
+    }
+  cache.set(map, { v: map.navVersion, c });
   return c;
 }
 
@@ -143,6 +167,7 @@ const cellOpen = (map: GameMap, i: number, j: number, exact = false) => {
   return map.inside(ti, tj) && map.walkable(ti, tj);
 };
 
+const EMPTY: number[] = [];
 /** A field of walking costs (tenths of a half-tile cell) to the nearest of its sources; -1: unreachable. */
 export class FlowField {
   readonly N: number;
@@ -150,12 +175,14 @@ export class FlowField {
   /** With sources that carry an id (the attack field: the enemy each free place is beside), the id of the source
    *  each cell leads to. */
   readonly owner: Int32Array | null;
-  constructor(readonly map: GameMap, sources: readonly (readonly [number, number, number?])[], treeCost: number, extra?: Int32Array, walls?: Uint8Array, maxCost = Infinity, readonly exact = false) {
-    const N = (this.N = map.n * H);
+  constructor(readonly map: GameMap, sources: readonly (readonly [number, number, number?])[], treeCost: number, extra?: Int32Array, walls?: Uint8Array, maxCost = Infinity, readonly exact = false,
+    /** Matches: the field is done once it has reached all of these points and `slack` more cost beyond the farthest. */
+    until?: readonly (readonly [number, number])[], slack = 0) {
+    const N = (this.N = map.n * H), n = map.n;
     const cost = (this.cost = new Int32Array(N * N).fill(-1));
     const owner = (this.owner = sources.some((p) => p[2] !== undefined) ? new Int32Array(N * N) : null);
-    const clear = clearance(map);
-    const heap = new Heap();
+    const clear = clearance(map), steps = stepMasks(map, exact), prop = map.prop;
+    const start: number[] = [];
     for (const [x, y, id] of sources) {
       const i = Math.floor(x * H), j = Math.floor(y * H);
       if (i < 0 || j < 0 || i >= N || j >= N || !cellOpen(map, i, j, exact)) continue;
@@ -163,25 +190,59 @@ export class FlowField {
       if (cost[k] === 0) continue;
       cost[k] = 0;
       if (owner) owner[k] = id ?? 0;
-      heap.push(k, 0);
+      start.push(k);
     }
+    const off = [1, -1, N, -N, N + 1, -N + 1, N - 1, -N - 1];
+    if (!owner) {
+      // plain fields (no owner to carry): buckets by cost instead of a heap (Dial's algorithm), the same costs, faster
+      const buckets: number[][] = [start];
+      let want: Set<number> | null = null;
+      if (until) { want = new Set(); for (const [x, y] of until) { const i = Math.floor(x * H), j = Math.floor(y * H); if (i >= 0 && j >= 0 && i < N && j < N) want.add(j * N + i); } }
+      let last = maxCost;
+      for (let c = 0; c < buckets.length; c++) {
+        if (c > last) break;
+        const q = buckets[c];
+        if (!q) continue;
+        for (let a = 0; a < q.length; a++) {
+          const k = q[a];
+          if (cost[k] !== c) continue; // reached more cheaply already
+          if (want && want.delete(k) && !want.size) { last = Math.min(last, c + slack); want = null; }
+          const mask = steps[k];
+          for (let d = 0; d < 8; d++) {
+            if (!(mask & (1 << d))) continue;
+            const nk = k + off[d];
+            if (walls && walls[nk]) continue;
+            let s = (d < 4 ? STRAIGHT : DIAG) + clear[nk] + (extra ? extra[nk] : 0);
+            const ci = nk % N;
+            if (prop[(((nk - ci) / N) >> 1) * n + (ci >> 1)] === Prop.Tree) s = Math.round(s * treeCost);
+            const nc = c + s, had = cost[nk];
+            if (had >= 0 && had <= nc) continue;
+            cost[nk] = nc;
+            (buckets[nc] ??= []).push(nk);
+          }
+        }
+        buckets[c] = EMPTY;
+      }
+      return;
+    }
+    const heap = new Heap();
+    for (const k of start) heap.push(k, 0);
     while (heap.size) {
       const k = heap.pop();
-      const i = k % N, j = (k - i) / N, c = cost[k];
+      const c = cost[k];
       if (c > maxCost) break;
-      for (const [di, dj, step] of NB) {
-        const ni = i + di, nj = j + dj;
-        if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue;
-        const nk = nj * N + ni;
+      const mask = steps[k];
+      for (let d = 0; d < 8; d++) {
+        if (!(mask & (1 << d))) continue;
+        const nk = k + off[d];
         if (walls && walls[nk]) continue;
-        let s = step + clear[nk] + (extra ? extra[nk] : 0);
-        const ti = Math.floor(ni / H), tj = Math.floor(nj / H);
-        if (map.isTree(ti, tj)) s = Math.round(s * treeCost);
+        let s = (d < 4 ? STRAIGHT : DIAG) + clear[nk] + (extra ? extra[nk] : 0);
+        const ci = nk % N;
+        if (prop[(((nk - ci) / N) >> 1) * n + (ci >> 1)] === Prop.Tree) s = Math.round(s * treeCost);
         const nc = c + s;
         if (cost[nk] >= 0 && cost[nk] <= nc) continue;
-        if (!cellStep(map, i, j, ni, nj, exact)) continue;
         cost[nk] = nc;
-        if (owner) owner[nk] = owner[k];
+        owner[nk] = owner[k];
         heap.push(nk, nc);
       }
     }
@@ -269,6 +330,10 @@ export class FlowField {
   }
 }
 
+/** Matches: how much farther than its farthest walker an order's field reaches (field cost: 12 tiles), for those pushed
+ *  or fighting off its way. */
+const MATCH_SLACK = 12 * STRAIGHT * H;
+
 /** One order's walking: its field, and the slowest pace of its squads (LAB2 row "group pace"). */
 interface FlowOrder { id: number; field: FlowField; pace: number; squads: number[]; arrived: number;
   /** Its destination points, and the tick its field was last worked out (version 3 rebuilds it with crowd costs). */
@@ -317,7 +382,7 @@ export class Lab2 {
       for (const sq of squads) for (const m of sq.members) far = Math.max(far, len(m.gx - m.x, m.gy - m.y));
       reach = (far * L3.fieldReach + slack) * STRAIGHT * H;
     }
-    const field = new FlowField(w.map, pts, 1 / w.dev.treeSpeed, undefined, undefined, reach, w.dev.lab2Version >= 3);
+    const field = new FlowField(w.map, pts, 1 / w.dev.treeSpeed, undefined, undefined, reach, w.dev.lab2Version >= 3, w.game ? squads.flatMap((q) => q.members.map((m) => [m.x, m.y] as const)) : undefined, MATCH_SLACK);
     this.orders.set(id, { id, field, pace, squads: squads.map((q) => q.id), arrived: 0, pts, built: w.tick, reach, base: field, prev: null, dens: null, extra: null, mv: w.map.navVersion });
     for (const sq of squads) { sq.flow = id; this.lastOrder.set(sq.id, id); }
     // drop orders no squad follows any more (old ones first)
@@ -328,13 +393,15 @@ export class Lab2 {
       }
   }
 
+  private walkersOf(o: FlowOrder): [number, number][] { const out: [number, number][] = []; for (const m of this.w.members) if (m.squad.flow === o.id && m.goal && !m.stopped) out.push([m.x, m.y]); return out; }
+
   /** Matches: the ground changed under an order that is still walking: its field again, one order a tick at most. */
   private freshTick = -1;
   private refresh(order: FlowOrder) {
     const w = this.w;
     this.freshTick = w.tick;
     order.mv = w.map.navVersion;
-    order.base = order.field = new FlowField(w.map, order.pts, 1 / w.dev.treeSpeed, undefined, undefined, order.reach, true);
+    order.base = order.field = new FlowField(w.map, order.pts, 1 / w.dev.treeSpeed, undefined, undefined, order.reach, true, this.walkersOf(order), MATCH_SLACK);
     order.prev = null; order.extra = null; order.dens = null;
     this.sight.clear();
   }
@@ -489,7 +556,7 @@ export class Lab2 {
           }
         }
       }
-    } else if (m.goal && !m.stopped && w.dev.lab2Version >= 3 && !(sq.flow && this.orders.get(sq.flow)) && !lineWalkable(w.map, m.x, m.y, m.gx, m.gy, Math.max(0.05, r * L.core))) {
+    } else if (m.goal && !m.stopped && w.dev.lab2Version >= 3 && !(sq.flow && this.orders.get(sq.flow)) && (!w.game || (w.tick + m.id) % 8 === 0) && !lineWalkable(w.map, m.x, m.y, m.gx, m.gy, Math.max(0.05, r * L.core))) {
       // version 3 (audit 2026-12-23): walking to its place with no order's field to lead it round, and the way there
       // blocked (a cliff, a wall): it stops where it is rather than press against it for ever
       m.stopped = true; m.gx = m.x; m.gy = m.y;
@@ -733,7 +800,7 @@ export class Lab2 {
     for (let k = 0; k < dens.length; k++) if (dens[k] >= L3.crowdMinDens) extra[k] = Math.round(L3.crowdCost * dens[k]);
     order.prev = order.field;
     order.extra = extra;
-    order.field = new FlowField(w.map, order.pts, 1 / w.dev.treeSpeed, extra, undefined, order.reach, true);
+    order.field = new FlowField(w.map, order.pts, 1 / w.dev.treeSpeed, extra, undefined, order.reach, true, w.game ? this.walkersOf(order) : undefined, MATCH_SLACK);
     this.routes.clear();
   }
 

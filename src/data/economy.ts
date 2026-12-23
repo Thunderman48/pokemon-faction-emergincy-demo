@@ -25,19 +25,19 @@ export const ECON = {
   /** Almost none, like StarCraft (wiki): 50 Berries is one worker squad; Stones for the first Campfire. */
   start: { res: [50, 60, 0] as Cost3, workers: 4 },
   /** Berry bushes: capacity, Berries regrown a minute, and the share an emptied bush needs before it is picked again. */
-  bush: { max: 420, regrowPerMin: 22, readyShare: 0.08 },
+  bush: { max: 520, regrowPerMin: 26, readyShare: 0.08 },
   /** Stones in a rock by its size (small, middle, big). */
-  rock: [350, 600, 900],
+  rock: [450, 800, 1300],
   /** A full squad of 4's load and the seconds to gather it. */
-  load: { berry: 11, stone: 9, mega: 6 },
-  gatherSec: { berry: 6, stone: 7, mega: 14 },
+  load: { berry: 15, stone: 11, mega: 9 },
+  gatherSec: { berry: 6, stone: 7, mega: 11 },
   /** Squads at once per bush, rock and Mega Stone Mine (wiki). */
   crowd: { berry: 1, stone: 2, mega: 3 },
   /** Stamina out of 100 (wiki: about 20 trips a squad). */
   stamina: { max: 100, perTrip: 4.2, perTile: 0.035, perTree: 2, perBuildPct: 0.22, restCampfire: 3.4, restCenter: 9, restGround: 0.9 },
   chopSec: 2.6,
   /** Upkeep: each squad's Berries a minute (stats.ts) × (1 + step × (squads − 1)), wiki: rises a little with each squad. */
-  upkeepStep: 0.012,
+  upkeepStep: 0.015,
   /** The Reinforce button: a full heal costs this share of the squad's worth in Berries (Dawn of War: per lost model). */
   reinforceShare: 0.5,
   /** Free reinforcing near your buildings: tiles, seconds out of combat, share of max HP a second. */
@@ -50,7 +50,7 @@ export const ECON = {
   /** Emergency Shelter: seconds to get in (wiki 15, Shelter Drills 10), Safe House places. */
   shelterSec: 15,
   shelterDrillSec: 10,
-  tower: { damage: 34, range: 7.5, interval: 1.1, longRange: 1.5, lookoutVision: 4 },
+  tower: { damage: 52, range: 8, interval: 1.1, longRange: 1.5, lookoutVision: 4 },
   converter: { stones: 60, mega: 10, sec: 24, better: 1.5 },
   /** Cancelling gives back this share (StarCraft: 75 % of a building; queues give everything back). */
   cancelBuild: 0.75,
@@ -65,18 +65,18 @@ export const ECON = {
 };
 
 export const BUILDINGS: Record<BuildKey, BuildingStats> = {
-  command: { cost: [150, 300, 0], time: 75, hp: 3200, armor: 60, wood: 5, vision: 10, shelter: 1, tier: 1 },
-  center: { cost: [60, 120, 0], time: 32, hp: 1200, armor: 40, wood: 3, vision: 8, shelter: 3, tier: 1 },
-  storehouse: { cost: [0, 70, 0], time: 18, hp: 800, armor: 40, wood: 2, vision: 7, shelter: 1, tier: 1 },
-  training: { cost: [0, 110, 0], time: 30, hp: 1500, armor: 50, wood: 3, vision: 8, shelter: 1, tier: 1 },
-  lab: { cost: [40, 120, 0], time: 32, hp: 1200, armor: 45, wood: 3, vision: 8, shelter: 1, tier: 1 },
-  altar0: { cost: [150, 300, 100], time: 55, hp: 2200, armor: 60, wood: 4, vision: 9, shelter: 0, tier: 4 },
-  altar1: { cost: [250, 400, 200], time: 65, hp: 2500, armor: 60, wood: 4, vision: 9, shelter: 0, tier: 5 },
-  mine: { cost: [0, 80, 0], time: 22, hp: 1400, armor: 50, wood: 2, vision: 8, shelter: 0, tier: 1 },
-  watchtower: { cost: [30, 90, 0], time: 22, hp: 900, armor: 45, wood: 2, vision: 11, shelter: 1, tier: 1 },
-  safehouse: { cost: [50, 160, 0], time: 28, hp: 2400, armor: 70, wood: 3, vision: 7, shelter: 5, tier: 2 },
-  campfire: { cost: [0, 30, 0], time: 9, hp: 350, armor: 10, wood: 1, vision: 6, shelter: 0, tier: 1 },
-  converter: { cost: [100, 220, 50], time: 38, hp: 1000, armor: 45, wood: 3, vision: 7, shelter: 1, tier: 4 },
+  command: { cost: [150, 300, 0], time: 75, hp: 7000, armor: 60, wood: 5, vision: 10, shelter: 1, tier: 1 },
+  center: { cost: [60, 120, 0], time: 32, hp: 2160, armor: 40, wood: 3, vision: 8, shelter: 3, tier: 1 },
+  storehouse: { cost: [0, 70, 0], time: 18, hp: 1440, armor: 40, wood: 2, vision: 7, shelter: 1, tier: 1 },
+  training: { cost: [0, 110, 0], time: 30, hp: 2700, armor: 50, wood: 3, vision: 8, shelter: 1, tier: 1 },
+  lab: { cost: [40, 120, 0], time: 32, hp: 2160, armor: 45, wood: 3, vision: 8, shelter: 1, tier: 1 },
+  altar0: { cost: [150, 300, 100], time: 55, hp: 3960, armor: 60, wood: 4, vision: 9, shelter: 0, tier: 4 },
+  altar1: { cost: [250, 400, 200], time: 65, hp: 4500, armor: 60, wood: 4, vision: 9, shelter: 0, tier: 5 },
+  mine: { cost: [0, 80, 0], time: 22, hp: 2520, armor: 50, wood: 2, vision: 8, shelter: 0, tier: 1 },
+  watchtower: { cost: [30, 90, 0], time: 22, hp: 1620, armor: 45, wood: 2, vision: 11, shelter: 1, tier: 1 },
+  safehouse: { cost: [50, 160, 0], time: 28, hp: 4320, armor: 70, wood: 3, vision: 7, shelter: 5, tier: 2 },
+  campfire: { cost: [0, 30, 0], time: 9, hp: 630, armor: 10, wood: 1, vision: 6, shelter: 0, tier: 1 },
+  converter: { cost: [100, 220, 50], time: 38, hp: 1800, armor: 45, wood: 3, vision: 7, shelter: 1, tier: 4 },
 };
 
 /** Command Center upgrades: the cost and time to reach tier 2, 3, 4, 5 (Warcraft III's Keep and Castle as the guide). */

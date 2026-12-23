@@ -22,17 +22,17 @@ export interface UnitStats {
 }
 
 export const STAGE_POWER = {
-  first: { hp: 1, atk: 1, upkeep: 3 },
-  middle: { hp: 1.6, atk: 1.45, upkeep: 4 },
-  final: { hp: 2.4, atk: 2, upkeep: 6 },
-  single: { hp: 1.8, atk: 1.55, upkeep: 6 },
-  mega: { hp: 8, atk: 5, upkeep: 24 },
-  sub: { hp: 13, atk: 6, upkeep: 40 },
-  legend: { hp: 13, atk: 6, upkeep: 60 },
+  first: { hp: 1, atk: 1, upkeep: 5 },
+  middle: { hp: 1.6, atk: 1.45, upkeep: 7 },
+  final: { hp: 2.4, atk: 2, upkeep: 10 },
+  single: { hp: 1.8, atk: 1.55, upkeep: 10 },
+  mega: { hp: 8, atk: 5, upkeep: 40 },
+  sub: { hp: 13, atk: 6, upkeep: 60 },
+  legend: { hp: 13, atk: 6, upkeep: 90 },
   summon: { hp: 4, atk: 2.5, upkeep: 0 },
 } as const;
 /** Upkeep of a worker squad (Berries a minute), whatever its stage. */
-export const WORKER_UPKEEP = 1;
+export const WORKER_UPKEEP = 2;
 
 export const STATS: Record<string, UnitStats> = {
   // workers

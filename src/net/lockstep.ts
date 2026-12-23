@@ -10,6 +10,8 @@ import type { Match } from '../sim/match';
 import type { Link } from './link';
 
 /** Ticks in a turn (0.1 s), the least and most turns a command waits, and ticks between two hash checks. */
+/** A side that hasn't been heard from for this long (pings come every second) has left. */
+const GONE_MS = 30000;
 const TURN = 2, MIN_DELAY = 2, MAX_DELAY = 8, CHECK = 100;
 /** Both sides must run the same rules: raised when the simulation or its numbers change. */
 export const PROTOCOL = 1;
@@ -25,7 +27,8 @@ type Msg =
 export interface NetStart { seed: number; parties: Party[]; team: number; net: NetGame }
 
 /** The other side may only send what a player can order: no sandbox tools. */
-const fair = (c: Cmd) => !!c && typeof c === 'object' && typeof c.t === 'string' && !c.t.startsWith('sb') && c.t !== 'spawnMany' && (!('squads' in c) || (Array.isArray(c.squads) && c.squads.every(Number.isInteger)));
+const fair = (c: Cmd) => !!c && typeof c === 'object' && typeof c.t === 'string' && !c.t.startsWith('sb') && c.t !== 'spawnMany' && (!('squads' in c) || (Array.isArray(c.squads) && c.squads.every(Number.isInteger)))
+  && (['x', 'y'] as const).every((k) => !(k in c) || Number.isFinite((c as unknown as Record<string, unknown>)[k]));
 
 /** Swaps parties and agrees on the seed; the host decides. */
 export function handshake(link: Link, host: boolean, party: Party): Promise<NetStart> {
@@ -38,7 +41,7 @@ export function handshake(link: Link, host: boolean, party: Party): Promise<NetS
       if (!m || typeof m !== 'object') return;
       if (host && m.k === 'hello') {
         if (m.v !== PROTOCOL) { rej(new Error('version')); return; }
-        const seed = crypto.getRandomValues(new Uint32Array(1))[0], parties = [party, cleanParty(m.party)];
+        const seed = crypto.getRandomValues(new Uint32Array(1))[0], parties = [party, m.party].map(cleanParty);
         link.send({ k: 'start', v: PROTOCOL, seed, parties } satisfies Msg);
         go(seed, parties);
       } else if (!host && m.k === 'start') { if (m.v !== PROTOCOL) { rej(new Error('version')); return; } go(m.seed, m.parties.map(cleanParty)); }
@@ -66,12 +69,23 @@ export class NetGame {
   closed = false;
   desync: string | null = null;
   onChange: () => void = () => {};
-  private timer = 0;
+  /** Called when the other side's turn arrives (a hidden tab keeps the match going from here: its frames stop). */
+  onTurn: () => void = () => {};
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private heard = performance.now();
 
   constructor(private link: Link, readonly team: number) {
     link.onMessage = (m) => this.get(m as Msg);
     link.onClose = () => { this.closed = true; clearInterval(this.timer); this.onChange(); };
-    this.timer = window.setInterval(() => this.link.send({ k: 'ping', at: performance.now() } satisfies Msg), 1000);
+    let beat = performance.now();
+    this.timer = setInterval(() => {
+      const now = performance.now();
+      // (this side itself stood still, busy painting the map or asleep: that says nothing about the other)
+      if (now - beat > 5000) this.heard = now;
+      beat = now;
+      if (now - this.heard > GONE_MS) { link.close(); this.closed = true; clearInterval(this.timer); this.onChange(); return; }
+      link.send({ k: 'ping', at: now } satisfies Msg);
+    }, 1000);
   }
 
   begin(match: Match) {
@@ -82,8 +96,10 @@ export class NetGame {
   }
 
   private send(n: number, c: Cmd[]) {
-    this.link.send({ k: 't', n, c } satisfies Msg);
-    this.put(this.team, n, c);
+    // (the same rule on both ends, or the two games would part)
+    const ok = c.filter(fair).slice(0, 200);
+    this.link.send({ k: 't', n, c: ok } satisfies Msg);
+    this.put(this.team, n, ok);
   }
   private put(player: number, n: number, list: Cmd[]) { for (const c of list) this.match!.schedule({ tick: n * TURN, player, seq: this.seq[player]++, c } satisfies Command); }
 
@@ -127,8 +143,9 @@ export class NetGame {
 
   private get(m: Msg) {
     if (!m || typeof m !== 'object') return;
+    this.heard = performance.now();
     switch (m.k) {
-      case 't': if (Number.isInteger(m.n) && Array.isArray(m.c)) this.inbox.set(m.n, m.c.slice(0, 200).filter(fair)); break;
+      case 't': if (Number.isInteger(m.n) && Array.isArray(m.c)) this.inbox.set(m.n, m.c.filter(fair).slice(0, 200)); this.onTurn(); break;
       case 'h': this.theirs.set(m.t, m.h); this.compare(m.t); break;
       case 'ping': this.link.send({ k: 'pong', at: m.at } satisfies Msg); break;
       case 'pong': {

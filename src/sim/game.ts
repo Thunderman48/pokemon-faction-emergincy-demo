@@ -271,7 +271,7 @@ export class Game {
     if (newKit) { g.cd = [0, 0, 0, 0]; g.auto = skills.map((id) => this.fx.autoDefault(id)); }
     g.ranged = sp?.attack === 'ranged' || g.passive === 'pixilate';
     sq.g = g;
-    sq.range = g.ranged ? st?.range ?? DATA.combat.rangeRangedTiles : DATA.combat.rangeMeleeTiles;
+    sq.range = g.ranged ? (st?.range ?? DATA.combat.rangeRangedTiles) * (sp?.class === 'ranged' ? 1 + this.tech(sq.team, 'longShot') : 1) : DATA.combat.rangeMeleeTiles;
   }
 
   /** What a squad has cost in Berries (its first form's price and every evolution). */
@@ -317,6 +317,9 @@ export class Game {
   struct(id: number): Struct | undefined { return this.byId.get(id); }
   has(team: number, id: string) { return team >= 0 && team < 2 && this.tg[team].tech.includes(id); }
   /** A research's number, or 0 when the side doesn't have it. */
+  /** How far a building sees (a site under construction only sees its own surroundings, as in Warcraft III). */
+  visionOf(b: Struct): number { return b.construction ? Math.max(b.w, b.h) / 2 + 1.5 : BUILDINGS[b.key].vision + (b.kind === 'watchtower' && this.has(b.team, 'lookoutTraining') ? ECON.tower.lookoutVision : 0); }
+
   tech(team: number, id: string): number { return this.has(team, id) ? RESEARCH[id].v : 0; }
   note(team: number, key: string, arg?: string, x?: number, y?: number) { this.w.events.push({ t: 'note', team, key, arg, x, y }); }
 
@@ -583,7 +586,9 @@ export class Game {
 
   /** Load and seconds of one gathering trip for this squad now. */
   tripOf(sq: Squad, res: ResKind): { n: number; ticks: number } {
-    const g = sq.g!, share = sq.members.length / Math.max(1, this.sizeOf(sq.species)), stage = DATA.species[sq.species].stage === 'first' ? 1 : 1.35;
+    // (inside a mine nobody is on the field: the squad's HP says how many it is)
+    const g = sq.g!, count = g.inside ? Math.ceil(sq.hp / sq.mhp - 1e-9) : sq.members.length;
+    const share = count / Math.max(1, this.sizeOf(sq.species)), stage = DATA.species[sq.species].stage === 'first' ? 1 : 1.35;
     let load = ECON.load[res] * share * stage * (1 + this.tech(sq.team, 'biggerBaskets')), speed = Math.max(0.35, share) * (stage > 1 ? 1.15 : 1);
     speed *= 1 + this.tech(sq.team, 'workGloves') + this.tech(sq.team, 'fastHands') + this.fx.workBonus(sq, res);
     if (res === 'berry' && g.passive === 'cheekPouch') load *= 1 - PASSIVE_FX.cheekPouch.less;

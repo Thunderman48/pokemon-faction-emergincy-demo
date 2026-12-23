@@ -73,7 +73,9 @@ export class Fog {
       for (let j = Math.max(0, f.cj - f.r); j <= Math.min(n - 1, f.cj + f.r); j++)
         for (let i = Math.max(0, f.ci - f.r); i <= Math.min(n - 1, f.ci + f.r); i++) if (f.sees(i, j)) s[j * n + i] = VISIBLE;
     }
-    for (const b of map.buildings) if (b.team === this.team) reveal(b.x + b.w / 2, b.y + b.h / 2, DATA.engine.buildingVisionTiles);
+    const G = this.world.game;
+    if (G) { for (const b of G.structs) if (b.team === this.team) reveal(b.x + b.w / 2, b.y + b.h / 2, G.visionOf(b)); }
+    else for (const b of map.buildings) if (b.team === this.team) reveal(b.x + b.w / 2, b.y + b.h / 2, DATA.engine.buildingVisionTiles);
     this.version++;
   }
 }

@@ -22,9 +22,9 @@ export interface AiLevel {
   usesUltimates: boolean;
 }
 export const AI_LEVELS: AiLevel[] = [
-  { thinkSec: 2.5, waveGap: 150, workersPerBase: 7, workersMax: 9, firstWave: 700, waveGrowth: 250, expandAt: 99999, maxTier: 3, research: 4, tierDelay: 200, trainers: 1, retreat: 0.35, usesUltimates: false },
-  { thinkSec: 1.2, waveGap: 90, workersPerBase: 11, workersMax: 18, firstWave: 900, waveGrowth: 450, expandAt: 420, maxTier: 5, research: 14, tierDelay: 60, trainers: 2, retreat: 0.5, usesUltimates: true },
-  { thinkSec: 0.5, waveGap: 55, workersPerBase: 13, workersMax: 26, firstWave: 750, waveGrowth: 500, expandAt: 300, maxTier: 5, research: 40, tierDelay: 0, trainers: 3, retreat: 0.6, usesUltimates: true },
+  { thinkSec: 2.5, waveGap: 150, workersPerBase: 7, workersMax: 9, firstWave: 800, waveGrowth: 300, expandAt: 99999, maxTier: 3, research: 4, tierDelay: 200, trainers: 1, retreat: 0.35, usesUltimates: false },
+  { thinkSec: 1.2, waveGap: 90, workersPerBase: 11, workersMax: 18, firstWave: 1300, waveGrowth: 700, expandAt: 420, maxTier: 5, research: 14, tierDelay: 60, trainers: 2, retreat: 0.5, usesUltimates: true },
+  { thinkSec: 0.5, waveGap: 55, workersPerBase: 13, workersMax: 26, firstWave: 1100, waveGrowth: 700, expandAt: 300, maxTier: 5, research: 40, tierDelay: 0, trainers: 3, retreat: 0.6, usesUltimates: true },
 ];
 /** What it researches, in order (skills of the Pokémon it has come first). */
 export const AI_RESEARCH = ['biggerBaskets', 'basicDrills', 'workGloves', 'lighterUpkeep', 'strengthTraining', 'aimTraining', 'enduranceTraining', 'combatDrills', 'longShot', 'fieldHospital', 'guardDrills', 'lifeStealStyle', 'steadyAim', 'thickHide', 'championTraining', 'veteranSquads', 'firstAidTraining', 'sharpshooter', 'heavyFrame', 'reinforcedWalls', 'quickRecruitment', 'sharpClaws', 'runningTraining', 'toughFur', 'finishingFocus'];

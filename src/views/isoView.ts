@@ -795,6 +795,7 @@ export class IsoView implements View {
     const z = this.zoom, ox = this.sw / 2 - this.cam.x * z, oy = this.sh / 2 - this.cam.y * z;
     const r = this.viewRect();
     this.combat.extra = (p) => this.matchFx.draw(p, this.time);
+    this.combat.gains = () => (this.ctx.world.game ? this.matchFx.gains(this.time) : []);
     this.combat.draw(this.time, {
       renderer: this.app.renderer, proj: this.proj, projectiles: w.projectiles, alpha: this.ctx.alpha, zoom: z,
       rect: { x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 }, screenOf: (x, y) => [x * z + ox, y * z + oy], visible,

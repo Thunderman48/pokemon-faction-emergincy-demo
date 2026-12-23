@@ -1,32 +1,234 @@
 {
- "eevee": {
-  "name": "Eevee",
-  "id": "0133",
+ "bidoof": {
+  "name": "Bidoof",
+  "id": "0399",
   "shadow": 1,
   "anims": {
    "walk": {
     "file": "Walk-Anim.png",
     "shadowFile": "Walk-Shadow.png",
-    "fw": 40,
-    "fh": 48,
+    "fw": 32,
+    "fh": 32,
     "durations": [
-     4,
-     4,
-     4,
-     4,
-     6,
-     2,
-     2
+     8,
+     10,
+     8,
+     10
     ]
    },
    "idle": {
     "file": "Idle-Anim.png",
     "shadowFile": "Idle-Shadow.png",
-    "fw": 24,
+    "fw": 32,
     "fh": 32,
     "durations": [
-     16,
-     16
+     20,
+     14,
+     20,
+     14
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 64,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 32,
+    "fh": 24,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "bibarel": {
+  "name": "Bibarel",
+  "id": "0400",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     8,
+     8,
+     8
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     40,
+     2,
+     4,
+     4,
+     2,
+     2
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     4,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "skwovet": {
+  "name": "Skwovet",
+  "id": "0819",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     30,
+     4,
+     3,
+     3,
+     3,
+     4
     ]
    },
    "attack": {
@@ -36,17 +238,199 @@
     "fh": 72,
     "hit": 3,
     "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 40,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "greedent": {
+  "name": "Greedent",
+  "id": "0820",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "durations": [
+     10,
+     8,
+     10,
+     8
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "durations": [
+     26,
+     16
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 88,
+    "hit": 3,
+    "durations": [
+     2,
      4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 56,
+    "fh": 72,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
      2,
      2,
      2,
      2,
      2,
      2,
-     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "aipom": {
+  "name": "Aipom",
+  "id": "0190",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     8,
      4,
+     6,
      4,
+     8,
+     4,
+     6,
      4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     18
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 80,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
     ]
    },
    "hurt": {
@@ -63,48 +447,274 @@
     "file": "Faint-Anim.png",
     "shadowFile": "Faint-Shadow.png",
     "fw": 40,
-    "fh": 32,
+    "fh": 40,
     "durations": [
      8,
      12,
      4,
      10
     ]
+   },
+   "shoot": {
+    "file": "Charge-Anim.png",
+    "shadowFile": "Charge-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "hit": 5,
+    "durations": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
    }
   },
   "portrait": "portrait.png"
  },
- "zigzagoon": {
-  "name": "Zigzagoon",
-  "id": "0263",
+ "ambipom": {
+  "name": "Ambipom",
+  "id": "0424",
   "shadow": 1,
   "anims": {
    "walk": {
     "file": "Walk-Anim.png",
     "shadowFile": "Walk-Shadow.png",
     "fw": 40,
-    "fh": 40,
+    "fh": 56,
     "durations": [
      6,
      4,
+     6,
      4,
-     2,
+     6,
      4,
-     4,
+     6,
      4
     ]
    },
    "idle": {
     "file": "Idle-Anim.png",
     "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     30,
+     1,
+     2,
+     3,
+     2,
+     1
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 88,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     6,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     8,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "bunnelby": {
+  "name": "Bunnelby",
+  "id": "0659",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     6,
+     4,
+     6,
+     6,
+     6,
+     4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     30,
+     2,
+     4,
+     6,
+     4,
+     2,
+     6
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 56,
+    "fh": 72,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     6,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
     "fw": 32,
-    "fh": 40,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "diggersby": {
+  "name": "Diggersby",
+  "id": "0660",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     10,
+     10,
+     10,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 56,
     "durations": [
      40,
      2,
-     4,
-     4,
-     4,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
      2
     ]
    },
@@ -113,11 +723,13 @@
     "shadowFile": "Attack-Shadow.png",
     "fw": 64,
     "fh": 72,
-    "hit": 6,
+    "hit": 2,
     "durations": [
      2,
      2,
-     4,
+     6,
+     1,
+     2,
      2,
      2,
      2,
@@ -132,57 +744,189 @@
    "hurt": {
     "file": "Hurt-Anim.png",
     "shadowFile": "Hurt-Shadow.png",
-    "fw": 48,
-    "fh": 64,
+    "fw": 40,
+    "fh": 56,
     "durations": [
      2,
      8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
     ]
    }
   },
   "portrait": "portrait.png"
  },
- "snorlax": {
-  "name": "Snorlax",
-  "id": "0143",
+ "tandemaus": {
+  "name": "Tandemaus",
+  "id": "0924",
   "shadow": 2,
   "anims": {
    "walk": {
     "file": "Walk-Anim.png",
     "shadowFile": "Walk-Shadow.png",
     "fw": 32,
-    "fh": 48,
+    "fh": 40,
     "durations": [
-     8,
      10,
-     8,
-     10
+     12,
+     10,
+     12
     ]
    },
    "idle": {
     "file": "Idle-Anim.png",
     "shadowFile": "Idle-Shadow.png",
     "fw": 32,
-    "fh": 64,
+    "fh": 40,
     "durations": [
-     40,
-     1,
-     3,
-     4,
-     3,
-     1
+     68,
+     8,
+     30,
+     8
     ]
    },
    "attack": {
     "file": "Attack-Anim.png",
     "shadowFile": "Attack-Shadow.png",
-    "fw": 64,
-    "fh": 88,
-    "hit": 3,
+    "fw": 56,
+    "fh": 72,
+    "hit": 4,
     "durations": [
      2,
-     8,
+     2,
+     6,
      1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "maushold": {
+  "name": "Maushold",
+  "id": "0925",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     10,
+     12,
+     10,
+     12
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 48,
+    "fh": 40,
+    "durations": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 104,
+    "fh": 120,
+    "hit": 3,
+    "durations": [
+     6,
+     4,
+     12,
      1,
      1,
      2,
@@ -195,11 +939,42 @@
    "hurt": {
     "file": "Hurt-Anim.png",
     "shadowFile": "Hurt-Shadow.png",
-    "fw": 48,
-    "fh": 64,
+    "fw": 40,
+    "fh": 56,
     "durations": [
      2,
      8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 40,
+    "fh": 32,
+    "durations": [
+     30,
+     35
     ]
    }
   },
@@ -276,6 +1051,1620 @@
      12,
      4,
      10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "snorlax": {
+  "name": "Snorlax",
+  "id": "0143",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 64,
+    "durations": [
+     40,
+     1,
+     3,
+     4,
+     3,
+     1
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 88,
+    "hit": 3,
+    "durations": [
+     2,
+     8,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 40,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "wooloo": {
+  "name": "Wooloo",
+  "id": "0831",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     4,
+     3,
+     3,
+     3,
+     4
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 32,
+    "fh": 24,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "dubwool": {
+  "name": "Dubwool",
+  "id": "0832",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     10,
+     12,
+     10,
+     12
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     60,
+     10,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 56,
+    "fh": 88,
+    "hit": 5,
+    "durations": [
+     1,
+     1,
+     2,
+     2,
+     4,
+     1,
+     1,
+     2,
+     2,
+     2,
+     4,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "hit": 4,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     4
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "teddiursa": {
+  "name": "Teddiursa",
+  "id": "0216",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     40,
+     12,
+     8,
+     12,
+     8,
+     20
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Charge-Anim.png",
+    "shadowFile": "Charge-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "hit": 5,
+    "durations": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "ursaring": {
+  "name": "Ursaring",
+  "id": "0217",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     60,
+     10,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 80,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "hit": 3,
+    "durations": [
+     2,
+     2,
+     2,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "ursaluna": {
+  "name": "Ursaluna",
+  "id": "0901",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "durations": [
+     10,
+     10,
+     10,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "durations": [
+     60,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     12
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 80,
+    "fh": 80,
+    "hit": 6,
+    "durations": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 72,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 56,
+    "fh": 72,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     4,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "kangaskhan": {
+  "name": "Kangaskhan",
+  "id": "0115",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     16,
+     10,
+     16,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     30,
+     3,
+     4,
+     3,
+     20
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 96,
+    "hit": 6,
+    "durations": [
+     1,
+     2,
+     3,
+     2,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "hit": 8,
+    "durations": [
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "kangaskhanMega": {
+  "name": "Mega Kangaskhan",
+  "id": "0115/0001",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     16,
+     10,
+     16,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     30,
+     3,
+     4,
+     3,
+     20
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 96,
+    "hit": 6,
+    "durations": [
+     1,
+     2,
+     3,
+     2,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "hit": 8,
+    "durations": [
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "whismur": {
+  "name": "Whismur",
+  "id": "0293",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     6,
+     8,
+     6,
+     8
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     40,
+     1,
+     1,
+     4,
+     2,
+     1
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 56,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     1,
+     1,
+     2,
+     4,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "loudred": {
+  "name": "Loudred",
+  "id": "0294",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     6,
+     10,
+     6,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     40,
+     1,
+     1,
+     4,
+     4,
+     2,
+     1
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 56,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "hit": 7,
+    "durations": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     1,
+     1,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "exploud": {
+  "name": "Exploud",
+  "id": "0295",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     8,
+     12,
+     8,
+     12
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     40,
+     10,
+     8,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "hit": 3,
+    "durations": [
+     1,
+     2,
+     2,
+     4,
+     1,
+     2,
+     2,
+     4,
+     1,
+     2,
+     2,
+     4
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "zangoose": {
+  "name": "Zangoose",
+  "id": "0335",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     30,
+     4,
+     4,
+     4,
+     4,
+     4
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 56,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "hit": 5,
+    "durations": [
+     1,
+     2,
+     4,
+     2,
+     1,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "happiny": {
+  "name": "Happiny",
+  "id": "0440",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     6,
+     2,
+     8,
+     4,
+     6,
+     2,
+     8,
+     4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     14,
+     8,
+     14,
+     8
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     2,
+     2,
+     6,
+     2,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "hit": 0,
+    "durations": [
+     8,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "chansey": {
+  "name": "Chansey",
+  "id": "0113",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     40,
+     2,
+     3,
+     4,
+     3,
+     2
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "hit": 5,
+    "durations": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     35,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "blissey": {
+  "name": "Blissey",
+  "id": "0242",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 88,
+    "hit": 2,
+    "durations": [
+     8,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 72,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "hit": 2,
+    "durations": [
+     4,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "audino": {
+  "name": "Audino",
+  "id": "0531",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     40,
+     4,
+     6,
+     4
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 88,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     35,
+     35
     ]
    }
   },
@@ -360,6 +2749,1145 @@
      2,
      2
     ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     16,
+     8,
+     16,
+     16,
+     8,
+     16
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "porygon2": {
+  "name": "Porygon2",
+  "id": "0233",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     10,
+     10,
+     10,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     12,
+     8,
+     12,
+     8
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     16,
+     12,
+     16,
+     16,
+     12,
+     16
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "porygonZ": {
+  "name": "Porygon-Z",
+  "id": "0474",
+  "shadow": 0,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 64,
+    "durations": [
+     6,
+     6,
+     4,
+     6,
+     6,
+     4,
+     6
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 64,
+    "durations": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     2,
+     2,
+     3,
+     4,
+     4,
+     2,
+     2,
+     4,
+     4,
+     4,
+     60
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     1,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 72,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "hit": 2,
+    "durations": [
+     2,
+     1,
+     1,
+     2,
+     4,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "castform": {
+  "name": "Castform",
+  "id": "0351",
+  "shadow": 0,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     8,
+     6,
+     6,
+     6,
+     6,
+     8
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 24,
+    "durations": [
+     35,
+     30
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "castformSunny": {
+  "name": "Sunny Castform",
+  "id": "0351/0001",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     10,
+     10,
+     16,
+     10,
+     10,
+     16
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "castformRainy": {
+  "name": "Rainy Castform",
+  "id": "0351/0002",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 56,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     10,
+     10,
+     16,
+     10,
+     10,
+     16
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "castformSnowy": {
+  "name": "Snowy Castform",
+  "id": "0351/0003",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 24,
+    "fh": 56,
+    "durations": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     8,
+     12,
+     8,
+     12
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 56,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     10,
+     10,
+     16,
+     10,
+     10,
+     16
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "zigzagoon": {
+  "name": "Zigzagoon",
+  "id": "0263",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     6,
+     4,
+     4,
+     2,
+     4,
+     4,
+     4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     40,
+     2,
+     4,
+     4,
+     4,
+     2
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 6,
+    "durations": [
+     2,
+     2,
+     4,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "linoone": {
+  "name": "Linoone",
+  "id": "0264",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     8,
+     6,
+     6,
+     6,
+     6,
+     6
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 48,
+    "fh": 40,
+    "durations": [
+     60,
+     10,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 72,
+    "hit": 4,
+    "durations": [
+     2,
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 40,
+    "hit": 1,
+    "durations": [
+     2,
+     6,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "buneary": {
+  "name": "Buneary",
+  "id": "0427",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     6,
+     4,
+     6,
+     6,
+     6,
+     4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     30,
+     2,
+     4,
+     6,
+     4,
+     2,
+     6
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 80,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     6,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "lopunny": {
+  "name": "Lopunny",
+  "id": "0428",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     6,
+     2,
+     2,
+     4,
+     4,
+     4,
+     4,
+     6,
+     4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     20,
+     4,
+     2,
+     4,
+     4,
+     2,
+     6
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 88,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     4,
+     4,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "lopunnyMega": {
+  "name": "Mega Lopunny",
+  "id": "0428/0001",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     6,
+     2,
+     2,
+     4,
+     4,
+     4,
+     4,
+     6,
+     4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     20,
+     4,
+     2,
+     4,
+     4,
+     2,
+     6
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     4,
+     4,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
    }
   },
   "portrait": "portrait.png"
@@ -428,20 +3956,345 @@
      2,
      8
     ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "hit": 4,
+    "durations": [
+     2,
+     2,
+     4,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
    }
   },
   "portrait": "portrait.png"
  },
- "bidoof": {
-  "name": "Bidoof",
-  "id": "0399",
+ "raticate": {
+  "name": "Raticate",
+  "id": "0020",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     4,
+     6,
+     4,
+     4,
+     4,
+     4
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     30,
+     6,
+     3,
+     4,
+     3,
+     6
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 72,
+    "hit": 5,
+    "durations": [
+     2,
+     2,
+     4,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     4,
+     2,
+     2,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 24,
+    "fh": 24,
+    "durations": [
+     35,
+     30
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "eevee": {
+  "name": "Eevee",
+  "id": "0133",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "durations": [
+     4,
+     4,
+     4,
+     4,
+     6,
+     2,
+     2
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 32,
+    "durations": [
+     16,
+     16
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     4,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     4,
+     4,
+     4
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 40,
+    "fh": 32,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "hit": 3,
+    "durations": [
+     4,
+     6,
+     4,
+     2,
+     4,
+     4,
+     4,
+     4
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "vaporeon": {
+  "name": "Vaporeon",
+  "id": "0134",
   "shadow": 1,
   "anims": {
    "walk": {
     "file": "Walk-Anim.png",
     "shadowFile": "Walk-Shadow.png",
     "fw": 32,
-    "fh": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "durations": [
+     60,
+     16
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 56,
+    "fh": 72,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "jolteon": {
+  "name": "Jolteon",
+  "id": "0135",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
     "durations": [
      8,
      10,
@@ -453,23 +4306,969 @@
     "file": "Idle-Anim.png",
     "shadowFile": "Idle-Shadow.png",
     "fw": 32,
-    "fh": 32,
+    "fh": 40,
     "durations": [
-     20,
-     14,
-     20,
-     14
+     60,
+     16
     ]
    },
    "attack": {
     "file": "Attack-Anim.png",
     "shadowFile": "Attack-Shadow.png",
     "fw": 64,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "hit": 0,
+    "durations": [
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "flareon": {
+  "name": "Flareon",
+  "id": "0136",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     8,
+     8,
+     8
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     12,
+     16,
+     12,
+     16
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 5,
+    "durations": [
+     4,
+     2,
+     4,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     4
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "hit": 3,
+    "durations": [
+     4,
+     6,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "espeon": {
+  "name": "Espeon",
+  "id": "0196",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     12,
+     8,
+     12
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     8,
+     8,
+     8
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 80,
+    "hit": 5,
+    "durations": [
+     4,
+     2,
+     4,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     4
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
     "fh": 64,
-    "hit": 1,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 48,
+    "hit": 5,
+    "durations": [
+     4,
+     4,
+     6,
+     4,
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     4
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "umbreon": {
+  "name": "Umbreon",
+  "id": "0197",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     8,
+     8,
+     8
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 24,
+    "fh": 48,
+    "durations": [
+     60,
+     10,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 72,
+    "hit": 2,
     "durations": [
      2,
      6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     4
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 56,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "hit": 4,
+    "durations": [
+     6,
+     2,
+     6,
+     4,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "leafeon": {
+  "name": "Leafeon",
+  "id": "0470",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     10,
+     10,
+     10,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     60,
+     10,
+     18,
+     10,
+     4,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 80,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 40,
+    "fh": 40,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     1,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 32,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "glaceon": {
+  "name": "Glaceon",
+  "id": "0471",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     10,
+     10,
+     10,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     60,
+     10,
+     18,
+     10,
+     4,
+     10
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 80,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 48,
+    "hit": 2,
+    "durations": [
+     1,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 16,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "sylveon": {
+  "name": "Sylveon",
+  "id": "0700",
+  "shadow": 1,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     10,
+     10,
+     10,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     7,
+     7,
+     7,
+     7,
+     7,
+     7,
+     7,
+     7
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 88,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 40,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 40,
+    "fh": 56,
+    "hit": 2,
+    "durations": [
+     1,
+     2,
+     6,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 24,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "regigigas": {
+  "name": "Regigigas",
+  "id": "0486",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 48,
+    "fh": 72,
+    "durations": [
+     8,
+     12,
+     8,
+     12
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 64,
+    "fh": 88,
+    "durations": [
+     60,
+     12,
+     4,
+     4,
+     4,
+     4,
+     4,
+     20
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 96,
+    "fh": 96,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 80,
+    "fh": 88,
+    "hit": 1,
+    "durations": [
+     2,
+     10,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 48,
+    "fh": 56,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "arceus": {
+  "name": "Arceus",
+  "id": "0493",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 48,
+    "fh": 88,
+    "durations": [
+     8,
+     10,
+     8,
+     10,
+     8,
+     10,
+     8,
+     10
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 48,
+    "fh": 88,
+    "durations": [
+     12,
+     12,
+     12,
+     12,
+     12,
+     12
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 64,
+    "fh": 104,
+    "hit": 7,
+    "durations": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     6,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 64,
+    "fh": 104,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "faint": {
+    "file": "Faint-Anim.png",
+    "shadowFile": "Faint-Shadow.png",
+    "fw": 64,
+    "fh": 80,
+    "durations": [
+     8,
+     12,
+     4,
+     10
+    ]
+   },
+   "shoot": {
+    "file": "Charge-Anim.png",
+    "shadowFile": "Charge-Shadow.png",
+    "fw": 48,
+    "fh": 96,
+    "hit": 5,
+    "durations": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 40,
+    "fh": 80,
+    "durations": [
+     10,
+     9,
+     8,
+     14,
+     10,
+     9,
+     8,
+     14
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "regirock": {
+  "name": "Regirock",
+  "id": "0377",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     18,
+     8,
+     18
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     40,
+     1,
+     4,
+     2,
+     3,
+     4,
+     3
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 80,
+    "hit": 3,
+    "durations": [
+     2,
+     4,
      1,
      1,
      1,
@@ -490,35 +5289,142 @@
      8
     ]
    },
-   "faint": {
-    "file": "Faint-Anim.png",
-    "shadowFile": "Faint-Shadow.png",
-    "fw": 32,
-    "fh": 24,
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 56,
+    "fh": 72,
+    "hit": 0,
     "durations": [
      8,
-     12,
-     4,
-     10
+     1,
+     1,
+     1,
+     8,
+     6,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
     ]
    }
   },
   "portrait": "portrait.png"
  },
- "kangaskhan": {
-  "name": "Kangaskhan",
-  "id": "0115",
+ "regice": {
+  "name": "Regice",
+  "id": "0378",
+  "shadow": 2,
+  "anims": {
+   "walk": {
+    "file": "Walk-Anim.png",
+    "shadowFile": "Walk-Shadow.png",
+    "fw": 32,
+    "fh": 56,
+    "durations": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ]
+   },
+   "idle": {
+    "file": "Idle-Anim.png",
+    "shadowFile": "Idle-Shadow.png",
+    "fw": 32,
+    "fh": 48,
+    "durations": [
+     8,
+     8,
+     8
+    ]
+   },
+   "attack": {
+    "file": "Attack-Anim.png",
+    "shadowFile": "Attack-Shadow.png",
+    "fw": 72,
+    "fh": 72,
+    "hit": 3,
+    "durations": [
+     2,
+     6,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   },
+   "hurt": {
+    "file": "Hurt-Anim.png",
+    "shadowFile": "Hurt-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "durations": [
+     2,
+     8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "hit": 2,
+    "durations": [
+     2,
+     2,
+     8,
+     1,
+     1,
+     1,
+     4,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
+    ]
+   }
+  },
+  "portrait": "portrait.png"
+ },
+ "registeel": {
+  "name": "Registeel",
+  "id": "0379",
   "shadow": 2,
   "anims": {
    "walk": {
     "file": "Walk-Anim.png",
     "shadowFile": "Walk-Shadow.png",
     "fw": 40,
-    "fh": 56,
+    "fh": 40,
     "durations": [
-     16,
      10,
-     16,
+     10,
+     10,
      10
     ]
    },
@@ -526,27 +5432,21 @@
     "file": "Idle-Anim.png",
     "shadowFile": "Idle-Shadow.png",
     "fw": 40,
-    "fh": 56,
+    "fh": 40,
     "durations": [
-     30,
-     3,
-     4,
-     3,
-     20
+     40,
+     40
     ]
    },
    "attack": {
     "file": "Attack-Anim.png",
     "shadowFile": "Attack-Shadow.png",
     "fw": 72,
-    "fh": 96,
-    "hit": 6,
+    "fh": 80,
+    "hit": 3,
     "durations": [
-     1,
      2,
-     3,
-     2,
-     1,
+     6,
      1,
      1,
      1,
@@ -561,10 +5461,38 @@
     "file": "Hurt-Anim.png",
     "shadowFile": "Hurt-Shadow.png",
     "fw": 40,
-    "fh": 64,
+    "fh": 72,
     "durations": [
      2,
      8
+    ]
+   },
+   "shoot": {
+    "file": "Shoot-Anim.png",
+    "shadowFile": "Shoot-Shadow.png",
+    "fw": 48,
+    "fh": 64,
+    "hit": 0,
+    "durations": [
+     8,
+     1,
+     1,
+     1,
+     4,
+     4,
+     2,
+     2,
+     2
+    ]
+   },
+   "sleep": {
+    "file": "Sleep-Anim.png",
+    "shadowFile": "Sleep-Shadow.png",
+    "fw": 32,
+    "fh": 40,
+    "durations": [
+     30,
+     35
     ]
    }
   },

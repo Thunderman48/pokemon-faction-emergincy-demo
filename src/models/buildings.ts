@@ -676,7 +676,7 @@ function watchtower(w: number, h: number): Parts {
   out.push(beam([cx - r, cy + r + 0.06, 1.25], [cx + r, cy + r + 0.06, 2.2], 0.025, M.Timber), beam([cx + r + 0.06, cy - r, 1.25], [cx + r + 0.06, cy + r, 2.2], 0.025, M.Timber));
   out.push(box(cx - 0.58, cy - 0.58, P - 0.1, cx + 0.58, cy + 0.58, P, M.Plank));
   out.push(box(cx - 0.56, cy + 0.52, P, cx + 0.56, cy + 0.56, P + 0.3, M.Plank), box(cx + 0.52, cy - 0.56, P, cx + 0.56, cy + 0.56, P + 0.3, M.Plank));
-  out.push(coneRoof(cx, cy, 0.82, P + 0.58, 0.95, M.Shingle), cyl(cx, cy, 0.02, P + 1.45, P + 1.85, M.Timber), { ...box(cx - 0.01, cy + 0.02, P + 1.6, cx + 0.015, cy + 0.36, P + 1.82, M.ClothRed), wave: [cy, cy + 0.36] });
+  out.push(coneRoof(cx, cy, 0.82, P + 0.58, 0.95, M.Shingle), cyl(cx, cy, 0.02, P + 1.45, P + 1.85, M.Timber), { ...box(cx - 0.01, cy + 0.02, P + 1.6, cx + 0.015, cy + 0.36, P + 1.82, M.ClothBlue), wave: [cy, cy + 0.36] });
   out.push(box(cx + 0.38, cy + 0.38, P + 0.3, cx + 0.5, cy + 0.5, P + 0.33, M.Metal), box(cx + 0.395, cy + 0.395, P + 0.33, cx + 0.485, cy + 0.485, P + 0.46, M.GlassLit), hip(cx + 0.37, cy + 0.37, cx + 0.51, cy + 0.51, P + 0.46, 0.07, M.Metal));
   const lx0 = cx - 0.15, lx1 = cx + 0.15, ly = cy + r + 0.14;
   out.push(box(lx0 - 0.025, ly - 0.02, 0, lx0 + 0.025, ly + 0.02, P, M.Timber), box(lx1 - 0.025, ly - 0.02, 0, lx1 + 0.025, ly + 0.02, P, M.Timber));

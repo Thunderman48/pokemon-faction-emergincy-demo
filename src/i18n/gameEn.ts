@@ -309,7 +309,7 @@ export const gameEn = {
   },
   net: { waiting: 'Waiting for the other player…', lost: 'The other player left the match.', desync: 'The two games no longer match (desync). The report was saved: Settings → Test → Copy report.', ping: (ms: number) => `${ms} ms`, paused: 'Paused by the other player', copyReport: 'COPY REPORT' },
   surrender: 'SURRENDER', surrenderSure: 'Give up this match?', yes: 'YES', no: 'NO', pause: 'PAUSED',
-  results: { win: 'VICTORY', lose: 'DEFEAT', winSub: 'Every enemy Command Center is gone.', loseSub: 'Your last Command Center has fallen.', time: 'Time', you: 'You', them: 'Opponent', again: 'PLAY AGAIN', title: 'TITLE', watch: 'KEEP WATCHING', rows: ['Berries gathered', 'Stones gathered', 'Mega Stones gathered', 'Squads trained', 'Squads lost', 'Pokémon defeated', 'Buildings built', 'Buildings razed'] },
+  results: { win: 'VICTORY', lose: 'DEFEAT', winSub: 'Every enemy Command Center is gone.', loseSub: 'Your last Command Center has fallen.', winLeft: 'Your opponent gave up.', loseLeft: 'You surrendered.', time: 'Time', you: 'You', them: 'Opponent', again: 'PLAY AGAIN', title: 'TITLE', watch: 'KEEP WATCHING', rows: ['Berries gathered', 'Stones gathered', 'Mega Stones gathered', 'Squads trained', 'Squads lost', 'Pokémon defeated', 'Buildings built', 'Buildings razed'] },
   sound: 'SOUND', sounds: { off: 'Off', low: 'Low', on: 'On' } as Record<string, string>,
   // a short guide for new players, one step at a time
   guide: {

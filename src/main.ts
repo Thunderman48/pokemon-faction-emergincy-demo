@@ -353,6 +353,19 @@ async function main() {
     return true;
   };
 
+  /** Multiplayer with this tab in the background: browsers stop its frames, but the other player is still playing, so
+   *  the match runs on from the network and a timer. */
+  let pumped = 0;
+  const pump = () => {
+    const now = performance.now();
+    if (!document.hidden || !net || !started) { pumped = now; return; }
+    let due = Math.min(40, Math.floor((now - pumped) / 50));
+    pumped = due >= 40 ? now : pumped + due * 50;
+    while (due-- > 0 && tickMatch());
+    watchMatch();
+  };
+  window.setInterval(pump, 100);
+
   let panel: SandboxPanel | null = null;
   const setPanel = (on: boolean) => {
     const tab = panel?.currentTab;
@@ -493,9 +506,9 @@ async function main() {
       hud.setStatus(TEXT.loading);
       await view.newMatch((f, key) => hud.setStatus(TEXT.painting(TEXT.bakeSteps[key] ?? key, Math.round(f * 100))), { x: at.x + 0.5, y: at.y + 1.5 });
       hud.setStatus(null);
-      if (n) { net = n.net; net.begin(m); net.onChange = () => {}; }
+      if (n) { net = n.net; net.begin(m); net.onChange = () => {}; net.onTurn = pump; }
       else if (mode === 'solo') setAi(true);
-      auto = params.has('auto') && !n ? new Ai(m.world, team, Number(params.get('auto') || 1), issue) : null;
+      auto = params.has('auto') && (!n || params.has('peer')) ? new Ai(m.world, team, Number(params.get('auto') || 1), issue) : null;
       hud.guideOn = mode === 'solo' && (opts?.difficulty ?? 1) < 2 && !params.has('noguide');
       hud.resetClock();
       hud.refresh();

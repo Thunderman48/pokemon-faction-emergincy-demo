@@ -429,7 +429,9 @@ export class Hud {
 
   update(dt: number) {
     const inGame = document.body.dataset.screen === 'game';
-    if (inGame && !this.settings.isOpen) this.clock += dt;
+    // (a match counts its own ticks, so the clock is right at any speed and the same on both computers)
+    if (this.ctx.world.game) this.clock = this.ctx.world.tick / 20;
+    else if (inGame && !this.settings.isOpen) this.clock += dt;
     this.frames++;
     this.fpsAcc += dt;
     if (this.fpsAcc >= 0.5) {

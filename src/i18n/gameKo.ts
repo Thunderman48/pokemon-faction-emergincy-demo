@@ -234,7 +234,7 @@ export const gameKo: GameStrings = {
   },
   net: { waiting: '상대를 기다리는 중…', lost: '상대가 경기를 떠났습니다.', desync: '두 게임이 서로 달라졌습니다 (동기화 오류). 보고서가 저장되었습니다: 설정 → 테스트 → 보고서 복사.', ping: (ms) => `${ms} ms`, paused: '상대가 일시정지함', copyReport: '보고서 복사' },
   surrender: '항복', surrenderSure: '이 경기를 포기할까요?', yes: '예', no: '아니요', pause: '일시정지',
-  results: { win: '승리', lose: '패배', winSub: '적의 커맨드 센터를 모두 파괴했습니다.', loseSub: '마지막 커맨드 센터가 무너졌습니다.', time: '시간', you: '나', them: '상대', again: '다시 하기', title: '타이틀', watch: '계속 보기', rows: ['모은 열매', '모은 돌', '모은 메가스톤', '훈련한 부대', '잃은 부대', '쓰러뜨린 포켓몬', '지은 건물', '부순 건물'] },
+  results: { win: '승리', lose: '패배', winSub: '적의 커맨드 센터를 모두 파괴했습니다.', loseSub: '마지막 커맨드 센터가 무너졌습니다.', winLeft: '상대가 기권했습니다.', loseLeft: '기권했습니다.', time: '시간', you: '나', them: '상대', again: '다시 하기', title: '타이틀', watch: '계속 보기', rows: ['모은 열매', '모은 돌', '모은 메가스톤', '훈련한 부대', '잃은 부대', '쓰러뜨린 포켓몬', '지은 건물', '부순 건물'] },
   sound: '소리', sounds: { off: '끄기', low: '작게', on: '켜기' },
   guide: { title: '안내', close: '알겠어요', steps: [
     '일꾼들이 이미 열매를 따고 있습니다. 열매로 포켓몬을 훈련합니다. 커맨드 센터를 눌러 일꾼을 더 훈련하세요.',
