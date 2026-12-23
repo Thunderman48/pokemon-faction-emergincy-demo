@@ -71,10 +71,10 @@ export interface Lab2Host {
 // Flow fields
 
 /** Per map: each cell's extra cost for being near a wall (so streams don't hug corners), worked out once. */
-const clearCache = new WeakMap<GameMap, Uint8Array>();
+const clearCache = new WeakMap<GameMap, { v: number; c: Uint8Array }>();
 function clearance(map: GameMap): Uint8Array {
-  let c = clearCache.get(map);
-  if (c) return c;
+  const got = clearCache.get(map);
+  if (got && got.v === map.navVersion) return got.c;
   const N = map.n * H;
   const dist = new Int16Array(N * N).fill(99);
   const q: number[] = [];
@@ -93,9 +93,9 @@ function clearance(map: GameMap): Uint8Array {
       if (dist[nk] > d + 1) { dist[nk] = d + 1; q.push(nk); }
     }
   }
-  c = new Uint8Array(N * N);
+  const c = new Uint8Array(N * N);
   for (let k = 0; k < N * N; k++) c[k] = dist[k] === 1 ? L.wallCost1 : dist[k] === 2 ? L.wallCost2 : 0;
-  clearCache.set(map, c);
+  clearCache.set(map, { v: map.navVersion, c });
   return c;
 }
 
@@ -280,7 +280,9 @@ interface FlowOrder { id: number; field: FlowField; pace: number; squads: number
    *  each cell. */
   base: FlowField; prev: FlowField | null; dens: Float32Array | null;
   /** The crowd costs of the last rebuild (null: none). */
-  extra: Int32Array | null }
+  extra: Int32Array | null;
+  /** The map's version its field was worked out on (matches: buildings change the ground). */
+  mv: number }
 
 // ---------------------------------------------------------------------------------------------------------------
 // The model
@@ -296,7 +298,7 @@ export class Lab2 {
   private get w() { return this.h.world; }
 
   /** A new order for these squads (their members' destinations already set): one flow field to all of them. */
-  order(squads: Squad[]) {
+  order(squads: Squad[], slack = L3.fieldSlack) {
     const pts: [number, number][] = [];
     let pace = Infinity;
     for (const sq of squads) {
@@ -313,10 +315,10 @@ export class Lab2 {
     if (w.dev.lab2Version >= 3) {
       let far = 0;
       for (const sq of squads) for (const m of sq.members) far = Math.max(far, len(m.gx - m.x, m.gy - m.y));
-      reach = (far * L3.fieldReach + L3.fieldSlack) * STRAIGHT * H;
+      reach = (far * L3.fieldReach + slack) * STRAIGHT * H;
     }
     const field = new FlowField(w.map, pts, 1 / w.dev.treeSpeed, undefined, undefined, reach, w.dev.lab2Version >= 3);
-    this.orders.set(id, { id, field, pace, squads: squads.map((q) => q.id), arrived: 0, pts, built: w.tick, reach, base: field, prev: null, dens: null, extra: null });
+    this.orders.set(id, { id, field, pace, squads: squads.map((q) => q.id), arrived: 0, pts, built: w.tick, reach, base: field, prev: null, dens: null, extra: null, mv: w.map.navVersion });
     for (const sq of squads) { sq.flow = id; this.lastOrder.set(sq.id, id); }
     // drop orders no squad follows any more (old ones first)
     if (this.orders.size > L.maxOrders)
@@ -324,6 +326,17 @@ export class Lab2 {
         if (this.orders.size <= L.maxOrders) break;
         if (!o.squads.some((sid) => w.squadById.get(sid)?.flow === oid)) this.orders.delete(oid);
       }
+  }
+
+  /** Matches: the ground changed under an order that is still walking: its field again, one order a tick at most. */
+  private freshTick = -1;
+  private refresh(order: FlowOrder) {
+    const w = this.w;
+    this.freshTick = w.tick;
+    order.mv = w.map.navVersion;
+    order.base = order.field = new FlowField(w.map, order.pts, 1 / w.dev.treeSpeed, undefined, undefined, order.reach, true);
+    order.prev = null; order.extra = null; order.dens = null;
+    this.sight.clear();
   }
 
   /** Squad bookkeeping each tick: its centre follows its members (so the recall and sight rules see where they are),
@@ -463,7 +476,7 @@ export class Lab2 {
           else { wantX = dx / dd; wantY = dy / dd; }
           // (version 3, a melee Pokémon in a fight: no step back from its enemy, only the sideways part of it; and
           // waiting for room it stands; owner, 2026-12-23)
-          if (w.dev.lab2Version >= 3 && DATA.species[sq.species]?.attack !== 'ranged') {
+          if (w.dev.lab2Version >= 3 && !w.rangedOf(sq)) {
             if (waitRoom) want = false;
             else {
               const back = (wantX * dx + wantY * dy) / dd;
@@ -483,6 +496,7 @@ export class Lab2 {
     } else if (m.goal && !m.stopped) {
       walk = true;
       order = sq.flow ? this.orders.get(sq.flow) : undefined;
+      if (order && order.mv !== w.map.navVersion && this.freshTick !== w.tick) this.refresh(order);
       if (order && w.v3('v3Patience')) this.crowdField(order);
       const gx = m.gx - m.x, gy = m.gy - m.y, gl = len(gx, gy);
       if (gl <= L.arriveTiles) { m.stopped = true; if (order) order.arrived++; }
@@ -817,7 +831,7 @@ export class Lab2 {
     // allies wedged in place (standing blocked a while); jdxdev: the seek is reduced toward those, not toward walkers
     const walls: { nx: number; ny: number; dd: number; room: number; ovx: number; ovy: number }[] = [];
     const rc = r * L.core;
-    const tiers = w.v3Tiers(), myTier = tierOf(m.squad.species);
+    const tiers = w.v3Tiers(), myTier = tierOf(m.squad.species), ghost = !!m.squad.g?.ghost;
     for (let j = cj - cells; j <= cj + cells; j++)
       for (let i = ci - cells; i <= ci + cells; i++) {
         const cell = this.h.grid.get(j * n + i);
@@ -827,6 +841,8 @@ export class Lab2 {
           const dx = m.x - o.x, dy = m.y - o.y, dd = len(dx, dy);
           if (dd < 1e-6 || dd > reach) continue;
           const ally = o.squad.team === m.squad.team;
+          // (matches: workers on a job walk through each other, StarCraft)
+          if (ally && ghost && o.squad.g?.ghost) continue;
           const ro = spriteRadius(o.squad.species), R = (r + ro) * space;
           // separation: out of its allies' soft space (Detour: weight 1 − (d/R)²)
           if (ally && dd < R) { const k = (1 - (dd * dd) / (R * R)) / dd; sx += dx * k; sy += dy * k; sn++; }
@@ -952,7 +968,7 @@ export class Lab2 {
   private attackWay(m: Member, e: Member, targetSquad: Squad): { e: Member; dir: [number, number] | null; wait?: boolean } | null {
     const w = this.w, o = m.squad.order?.type, ordered = o === 'attack' || o === 'attackList';
     if (ordered && w.dev.lab2Version < 2) return null;
-    if (!ordered && (DATA.species[m.squad.species]?.attack === 'ranged' || !L.reach)) return null;
+    if (!ordered && (w.rangedOf(m.squad) || !L.reach)) return null;
     const pool = ordered ? this.h.targetPool(m.squad, targetSquad) ?? [targetSquad] : null;
     const key = pool ? orderedKey(pool) : m.squad.team;
     const f = pool ? this.attackField(m.squad.team, pool) : this.attackField(m.squad.team);
@@ -1152,6 +1168,7 @@ export class Lab2 {
             for (const j of c) {
               if (j <= i) continue;
               const b = ms[j], r = R[i] + R[j];
+              if (a.squad.g?.ghost && b.squad.g?.ghost && a.squad.team === b.squad.team) continue;
               const ex = a.x - b.x, ey = a.y - b.y, d2 = ex * ex + ey * ey;
               if (d2 >= r * r) continue;
               const dd = Math.sqrt(d2);

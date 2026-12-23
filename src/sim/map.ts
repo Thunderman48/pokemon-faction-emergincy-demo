@@ -333,7 +333,8 @@ export class GameMap {
 
   addBuilding(b: Omit<Building, 'id'>): Building {
     this.navVersion++;
-    const nb: Building = { ...b, id: this.buildings.length };
+    const nb: Building = { ...b, id: Math.max(this.nextBuilding, this.buildings.length) };
+    this.nextBuilding = nb.id + 1;
     for (let j = b.y; j < b.y + b.h; j++)
       for (let i = b.x; i < b.x + b.w; i++) {
         const k = this.idx(i, j);
@@ -343,6 +344,30 @@ export class GameMap {
       }
     this.buildings.push(nb);
     return nb;
+  }
+
+  /** Matches: ids are never used twice, also after a building is gone. */
+  nextBuilding = 0;
+
+  /** Can this footprint take a building: flat, dry, empty ground inside the playable area? `ignore`: tiles allowed anyway. */
+  canBuild(x: number, y: number, w: number, h: number): boolean {
+    if (!this.inside(x, y) || !this.inside(x + w - 1, y + h - 1)) return false;
+    const L = this.level[this.idx(x, y)];
+    for (let j = y; j < y + h; j++)
+      for (let i = x; i < x + w; i++) {
+        const k = this.idx(i, j);
+        if (!this.inPlay(i, j) || this.building[k] >= 0 || (this.prop[k] !== Prop.None) || this.isWater(i, j) || this.ground[k] === Ground.Bridge || this.ramp[k] >= 0 || this.level[k] !== L || this.cliffCut(i, j)) return false;
+      }
+    return true;
+  }
+
+  removeBuilding(id: number) {
+    const at = this.buildings.findIndex((b) => b.id === id);
+    if (at < 0) return;
+    const b = this.buildings[at];
+    for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) if (this.building[this.idx(i, j)] === id) this.building[this.idx(i, j)] = -1;
+    this.buildings.splice(at, 1);
+    this.navVersion++;
   }
 
   addRamp(r: Ramp) {

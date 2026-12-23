@@ -9,13 +9,14 @@
 import { attackTiming, canAttack, DATA, squadSets, squadSize, type SquadSet } from '../data';
 import { cos, dist2, len, PI, sin, SQRT2, TAU } from './fmath';
 import type { GameMap } from './map';
-import { findPath, lineWalkable, nearestReachable, reachableCached } from './path';
+import { findPath, forgetAreas, lineWalkable, nearestReachable, reachableCached } from './path';
 import { Rng } from './rng';
 import { SightField } from './sight';
 import { ENEMY, PLAYER, type SceneDef } from './scene';
 import { locate, navMeshOf, navPath } from './navmesh';
 import { avoid, turnToward, type Obstacle } from './steer';
 import { FlowField, Lab2 } from './lab2';
+import { Game, type SquadGame } from './game';
 import { bodyRadius, collide, radiusOf, spriteRadius, type BodyModel, type BodySize, type EnemyPush, type GiveWay, type Motion, type Sc2Idle } from './collide';
 
 /** At least the widest StarCraft II body radius (tiles; every sprite's ground circle fits inside): how far round a unit
@@ -102,6 +103,9 @@ export type Order =
    *  point it is walking to. A plain patrol is from where the squad stood to the clicked point and back. */
   | { type: 'patrol'; pts: { x: number; y: number }[]; leg: number }
   | { type: 'hold' }
+  /** Matches (src/sim/game.ts): an enemy building, or walking into range to use a skill. */
+  | { type: 'attackB'; b: number }
+  | { type: 'cast'; slot: number; x: number; y: number; target: number; prev: Order | null }
   | { type: 'attackList'; targets: number[] };
 
 /** An order waiting in a squad's queue (owner, 2026-12-23: Shift queues orders, StarCraft II). Points are the squad's
@@ -111,6 +115,7 @@ export type Queued =
   | { t: 'patrol'; pts: { x: number; y: number }[] }
   | { t: 'attack'; target: number }
   | { t: 'attackList'; targets: number[] }
+  | { t: 'attackB'; b: number }
   | { t: 'hold' };
 
 export interface Squad {
@@ -154,6 +159,14 @@ export interface Squad {
   pace: number;
   /** LAB2: the order (flow field) its members walk (0: none). */
   flow: number;
+  /** This squad's numbers: one member's HP, Attack, Defense, range (tiles), walking speed. The placeholders of combat.json
+   *  without match rules; the real stats (src/data/stats.ts) in a match. */
+  mhp: number;
+  atk: number;
+  def: number;
+  range: number;
+  /** Everything a match adds (skills, statuses, jobs…); null in scenes without match rules. */
+  g: SquadGame | null;
 }
 
 /** A walking group (group walk "one ball"): the squads of one order, which set off together once gathered. */
@@ -252,6 +265,10 @@ export interface Projectile {
   /** The member that fired it and its species (they decide the look and the hit's source). */
   srcId: number;
   species: string;
+  /** Flying at a building (its id) instead of a member. */
+  b?: number;
+  /** The squad that fired it. */
+  srcSquad: number;
 }
 
 /** What happened in a tick, for effects in the view (not part of the game state). */
@@ -266,10 +283,20 @@ export type SimEvent =
   | { t: 'sendOut'; squadId: number; memberId: number }
   /** A member too far from its squad goes back into its ball (owner, 2026-12-12); it is sent out again later. */
   | { t: 'recallFar'; species: string; team: number; memberId: number; x: number; y: number; z: number; fx: number; fy: number }
-  | { t: 'blast'; x: number; y: number; z: number; radius: number };
+  | { t: 'blast'; x: number; y: number; z: number; radius: number }
+  /** Matches: a skill was used (its look), a zone, a status put on, a heal, a building event, a note for a player. */
+  | { t: 'skill'; id: string; squadId: number; ph: 'cast' | 'hit'; x: number; y: number; z: number; tx: number; ty: number; tz: number; r: number }
+  | { t: 'heal'; squadId: number; amount: number; x: number; y: number; z: number }
+  | { t: 'evolve'; squadId: number; x: number; y: number; z: number; mega: boolean }
+  | { t: 'hitB'; b: number; damage: number; x: number; y: number; z: number; team: number }
+  | { t: 'build'; b: number; what: 'placed' | 'done' | 'destroyed' | 'cancelled' | 'tier'; kind: string; x: number; y: number; w: number; h: number; team: number }
+  | { t: 'tree'; x: number; y: number; z: number }
+  | { t: 'deposit'; team: number; res: 0 | 1 | 2; n: number; x: number; y: number; z: number }
+  | { t: 'note'; team: number; key: string; arg?: string; x?: number; y?: number }
+  | { t: 'point'; k: number; team: number; x: number; y: number };
 
 /** Who made a hit, for the view's effects only. */
-export interface HitSource { id: number; species: string; x: number; y: number; z: number; ranged: boolean }
+export interface HitSource { id: number; species: string; x: number; y: number; z: number; ranged: boolean; squad?: number; skill?: string; dot?: boolean }
 
 export interface TeamState { res: [number, number, number]; tier: number }
 
@@ -298,22 +325,26 @@ export class World {
   nextId = 1;
   readonly rng: Rng;
   private stress: NonNullable<SceneDef['stress']>;
-  private pendingHits: { squadId: number; memberId: number; damage: number; crit: boolean; x: number; y: number; src: HitSource | null }[] = [];
+  pendingHits: { squadId: number; memberId: number; damage: number; crit: boolean; x: number; y: number; src: HitSource | null }[] = [];
   /** Dev Mode trials (match settings, changed by a sandbox command; a Reset keeps them). */
   readonly dev: DevSettings = defaultDevSettings();
   /** Movement lab overlay (Dev Mode; owner 2026-12-13): while `debugOn`, each tick records every member's spot (where
    *  it was heading before its short path) and the separation push it got. For the view only: never hashed, never read
    *  by the simulation, so it can't change a result. */
   debugOn = false;
+  /** The match's economy, skills and rules; null in the test scenes and the movement lab. */
+  readonly game: Game | null = null;
   readonly debug = new Map<number, { sx: number; sy: number; px: number; py: number }>();
 
-  constructor(private scene: SceneDef, seed: number) {
+  constructor(readonly scene: SceneDef, seed: number) {
     this.map = scene.map;
     // the map is final once a match starts: cliff cuts (used by every move) are looked up
     this.map.freezeCuts();
     this.rng = new Rng(seed);
     this.stress = scene.stress ?? { player: { x: 20, y: 48 }, enemy: { x: 50, y: 50 } };
+    if (scene.rules) this.game = new Game(this, scene.rules);
     for (const s of scene.squads) this.addSquad(s.species, s.team, s.x, s.y);
+    this.game?.begin();
   }
 
   /** Back to the scene's start (sandbox Reset). The random generator carries on, so a reset is still in step. */
@@ -322,16 +353,21 @@ export class World {
     this.squads.length = 0; this.members.length = 0; this.projectiles.length = 0;
     this.squadById.clear(); this.memberById.clear(); this.pendingHits = []; this.sightFields.clear();
     for (const t of this.teams) { t.res = [0, 0, 0]; t.tier = 1; }
+    this.game?.reset();
     for (const s of this.scene.squads) this.addSquad(s.species, s.team, s.x, s.y);
+    this.game?.begin();
   }
 
   addSquad(species: string, team: number, x: number, y: number): Squad {
-    const count = squadSize(species, this.dev.squadSet);
+    const count = this.game ? this.game.sizeOf(species) : squadSize(species, this.dev.squadSet);
+    const mhp = this.game ? this.game.memberHp(species, team) : C.memberHp;
     const sq: Squad = {
       id: this.nextId++, species, team, x, y, path: [], order: null, queue: [], members: [], slots: [],
-      speed: C.moveTilesPerSecond, hp: count * C.memberHp, maxHp: count * C.memberHp,
+      speed: C.moveTilesPerSecond, hp: count * mhp, maxHp: count * mhp,
       engaged: 0, repathAt: 0, healUntil: -1, reinforceToggle: false, reinforceNext: 0, reviveReadyTick: 0, away: [], gx: x, gy: y, group: 0, pace: 0, flow: 0,
+      mhp, atk: C.attack, def: C.defense, range: DATA.species[species]?.attack === 'ranged' ? C.rangeRangedTiles : C.rangeMeleeTiles, g: null,
     };
+    this.game?.setup(sq);
     sq.slots = this.makeSlots(count, species);
     for (let k = 0; k < count; k++) this.addMember(sq, k, x + sq.slots[k].ox, y + sq.slots[k].oy);
     this.squads.push(sq);
@@ -406,13 +442,14 @@ export class World {
     }
   }
 
-  private resize(sq: Squad, count: number) {
+  /** A new member count (and in a match a new form), keeping the HP percentage (wiki: evolving with shared HP). */
+  resize(sq: Squad, count: number) {
     const frac = sq.hp / sq.maxHp;
-    sq.maxHp = count * C.memberHp;
+    sq.maxHp = count * sq.mhp;
     sq.hp = sq.maxHp * frac;
     sq.slots = this.makeSlots(count, sq.species);
     sq.away = []; // recalled members come back with the others below
-    const alive = Math.min(count, Math.ceil(sq.hp / C.memberHp));
+    const alive = Math.min(count, Math.ceil(sq.hp / sq.mhp - 1e-9));
     // the extra members go back to their balls; the kept ones take the first places
     while (sq.members.length > alive) this.faint(sq.members[sq.members.length - 1]);
     sq.members.forEach((m, k) => { m.slot = k; });
@@ -420,7 +457,7 @@ export class World {
     while (sq.members.length < alive) this.reviveOne(sq);
   }
 
-  private addMember(sq: Squad, slot: number, x: number, y: number): Member {
+  addMember(sq: Squad, slot: number, x: number, y: number): Member {
     const m: Member = {
       id: this.nextId++, squad: sq, slot, x, y, z: 0, px: 0, py: 0, pz: 0, fx: 0, fy: 1, targetId: 0,
       cooldown: 0, atkStart: -1, atkScale: 1, hitTick: -1, hitMemberId: 0, hitSquadId: 0, nav: [], farTicks: 0, waitT: 0, round: 0, rpath: [],
@@ -450,7 +487,7 @@ export class World {
         // it pressed against for ever: audit 2026-12-23)
         if (!lineWalkable(this.map, m.x, m.y, gx, gy, 0)) { gx = m.x; gy = m.y; }
       }
-      if (locate(navMeshOf(this.map), gx, gy) >= 0) { m.gx = gx; m.gy = gy; m.goal = true; }
+      if (this.onGround(gx, gy)) { m.gx = gx; m.gy = gy; m.goal = true; }
     }
     sq.members.push(m);
     sq.members.sort((a, b) => a.id - b.id);
@@ -464,7 +501,7 @@ export class World {
    *  species), on walkable ground the navmesh covers and connected to (x, y); searched on rings, half a
    *  body apart. (x, y) itself when it is free or nothing is found. */
   private freeSpot(species: string, x: number, y: number, others: (readonly [number, number, string])[]): [number, number] {
-    const r = this.br(species), mesh = navMeshOf(this.map), map = this.map;
+    const r = this.br(species), map = this.map;
     const [ki, kj] = map.tileAt(x, y), conn0 = map.walkable(ki, kj) ? map.conn(ki, kj) : 0;
     const near = others.filter(([ox, oy]) => Math.abs(ox - x) < 12 && Math.abs(oy - y) < 12);
     const free = (px: number, py: number) => {
@@ -479,7 +516,7 @@ export class World {
         const a = (k / count) * TAU;
         const ox = cos(a) * step * ring, oy = sin(a) * step * ring;
         const px = x + ox, py = y + oy, [i, j] = map.tileAt(px, py);
-        if (!map.walkable(i, j) || (conn0 && (map.conn(i, j) & conn0) === 0) || locate(mesh, px, py) < 0) continue;
+        if (!map.walkable(i, j) || (conn0 && (map.conn(i, j) & conn0) === 0) || !this.onGround(px, py)) continue;
         if (free(px, py)) return [px, py];
       }
     }
@@ -489,7 +526,7 @@ export class World {
   // ---------- orders (called by applyCommand only) ----------
 
   /** Path every squad to its own free tile near a point. */
-  private pathTo(squads: Squad[], x: number, y: number, set: (sq: Squad, dest: { x: number; y: number }) => void, walkOnly = false) {
+  pathTo(squads: Squad[], x: number, y: number, set: (sq: Squad, dest: { x: number; y: number }) => void, walkOnly = false) {
     // a new order: members drop any place they were pushed to (Step aside, stay)
     for (const sq of squads) { sq.group = 0; sq.pace = 0; for (const m of sq.members) { m.ox = 0; m.oy = 0; m.stopped = false; } }
     if (this.sc2Family && (this.keepFormation(squads, x, y, set) || this.packGoals(squads, x, y, set, walkOnly))) {
@@ -551,7 +588,7 @@ export class World {
     }
     if (!n || (x >= x0 && x <= x1 && y >= y0 && y <= y1) || x1 - x0 > this.dev.sc2Box || y1 - y0 > this.dev.sc2Box) return false;
     cx /= n; cy /= n;
-    const ox = x - cx, oy = y - cy, mesh = navMeshOf(this.map);
+    const ox = x - cx, oy = y - cy;
     const paths = new Map<Squad, { x: number; y: number }[]>();
     // (Pathfinding version 3: every member's own point must have room for its hard core, else the group packs round the
     // click instead; a moved formation could put a point against the map's edge or a cliff, where nobody can stand)
@@ -567,7 +604,7 @@ export class World {
       }
     }
     for (const sq of squads) {
-      if (locate(mesh, sq.x + ox, sq.y + oy) < 0) return false;
+      if (!this.onGround(sq.x + ox, sq.y + oy)) return false;
       const p = this.sc2Path(sq, sq.x, sq.y, sq.x + ox, sq.y + oy);
       if (!p) return false;
       paths.set(sq, p);
@@ -594,7 +631,7 @@ export class World {
   private packGoals(squads: Squad[], x: number, y: number, set: (sq: Squad, dest: { x: number; y: number }) => void, walkOnly = false): boolean {
     const units = squads.flatMap((sq) => sq.members);
     if (!units.length) return false;
-    const mesh = navMeshOf(this.map), map = this.map, space = this.dev.bodies === 'lab2' ? E.lab2.space : this.dev.sc2Space;
+    const map = this.map, space = this.dev.bodies === 'lab2' ? E.lab2.space : this.dev.sc2Space;
     const [ki, kj] = map.tileAt(x, y);
     if (!map.walkable(ki, kj)) return false;
     const conn0 = map.conn(ki, kj);
@@ -619,7 +656,7 @@ export class World {
         // their own: audit 2026-12-23, 320 Pokémon ordered through the Choke's gap flicked back and forth there)
         if (!lineWalkable(map, x, y, px, py, 0)) return false;
       }
-      return locate(mesh, px, py) >= 0;
+      return this.onGround(px, py);
     };
     // room each needs (radius × personal space), and the area they cover all together
     let rmin = Infinity, rmax = 0, area = 0, cx = 0, cy = 0;
@@ -822,13 +859,12 @@ export class World {
 
   /** StarCraft II model: the squad's path end and each member's own destination (moved to the squad's end when it
    *  would be off the walkable ground). */
-  private setGoals(sq: Squad, ex: number, ey: number, goal: (m: Member) => [number, number]) {
+  setGoals(sq: Squad, ex: number, ey: number, goal: (m: Member) => [number, number]) {
     sq.gx = ex; sq.gy = ey;
-    const mesh = navMeshOf(this.map);
     const v3 = this.dev.bodies === 'lab2' && this.dev.lab2Version >= 3, map = this.map;
     for (const m of sq.members) {
       let [gx, gy] = goal(m);
-      if (locate(mesh, gx, gy) < 0) { gx = ex; gy = ey; }
+      if (!this.onGround(gx, gy)) { gx = ex; gy = ey; }
       // (Pathfinding version 3: a member standing where its point can't be walked to, as when its squad is split by
       // water and the squad's centre is on the other side, takes the nearest place it can walk to; audit 2026-12-23:
       // half a squad pressed against the water's edge for good, its points on the far side)
@@ -847,13 +883,13 @@ export class World {
   }
 
   /** StarCraft II model: members stay where they stand (Hold, Stop, a fight that ends without an order to go on). */
-  private goalsHere(sq: Squad) {
+  goalsHere(sq: Squad) {
     sq.group = 0; sq.pace = 0;
     for (const m of sq.members) { m.gx = m.x; m.gy = m.y; m.goal = true; m.stopped = false; }
     sq.gx = sq.x; sq.gy = sq.y;
   }
 
-  private clearFight(sq: Squad) {
+  clearFight(sq: Squad) {
     sq.engaged = 0;
     for (const m of sq.members) m.targetId = 0;
   }
@@ -945,6 +981,7 @@ export class World {
     else if (q.t === 'attack') this.orderAttack(squads, q.target);
     else if (q.t === 'attackList') this.orderAttackList(squads, q.targets);
     else if (q.t === 'hold') this.orderHold(squads);
+    else if (q.t === 'attackB') this.game?.orderAttackB(squads, q.b);
     else if (q.t === 'patrol') {
       this.orderPatrol(squads, q.pts[0].x, q.pts[0].y);
       for (const sq of squads) if (sq.order?.type === 'patrol') sq.order.pts.push(...q.pts.slice(1));
@@ -1029,6 +1066,7 @@ export class World {
   /** Damage to a squad's shared HP. Members faint as it drops past each member's line, the hit one first. */
   damage(sq: Squad, amount: number, hitMemberId: number, hx: number, hy: number, crit = false, src: HitSource | null = null) {
     if (!this.squadById.has(sq.id) || amount <= 0) return;
+    if (this.game) { amount = this.game.fx.incoming(sq, amount, src); if (amount <= 0 || !this.squadById.has(sq.id)) return; }
     const hit = this.memberById.get(hitMemberId);
     const at = hit && hit.squad === sq ? hit : null;
     this.events.push({
@@ -1036,7 +1074,7 @@ export class World {
       attackerId: src?.id ?? 0, attackerSpecies: src?.species ?? '', ax: src?.x ?? hx, ay: src?.y ?? hy, az: src?.z ?? 0, ranged: src?.ranged ?? false,
     });
     sq.hp = Math.max(0, sq.hp - amount);
-    const alive = Math.ceil(sq.hp / C.memberHp);
+    const alive = Math.ceil(sq.hp / sq.mhp - 1e-9);
     while (sq.members.length + sq.away.length > alive) {
       // members in their balls after a recall (too far away) count last
       if (!sq.members.length) { sq.away.pop(); continue; }
@@ -1047,13 +1085,15 @@ export class World {
         for (const m of sq.members) { const d = dist2(m.x, m.y, hx, hy); if (d < bd) { bd = d; victim = m; } }
       }
       this.faint(victim!);
+      this.game?.fx.killed(sq, src);
     }
+    this.game?.fx.damaged(sq, amount, src);
     if (sq.hp <= 0) this.removeSquad(sq);
   }
 
   /** Healing: members come back at their own place in the squad as the HP passes each member's line. */
   heal(sq: Squad, amount: number) {
-    if (!this.squadById.has(sq.id) || amount <= 0) return;
+    if (!this.squadById.has(sq.id) || amount <= 0 || sq.hp >= sq.maxHp) return;
     sq.hp = Math.min(sq.maxHp, sq.hp + amount);
     this.reviveOwed(sq);
   }
@@ -1061,8 +1101,9 @@ export class World {
   /** Brings back one member if the HP has passed its line and the revive wait is over (owner, 2026-12-11: so a
    *  squad near a line doesn't come back, faint and come back again). Checked every tick. */
   private reviveOwed(sq: Squad) {
+    if (sq.g?.inside) return;
     if (this.tick < sq.reviveReadyTick) return;
-    const alive = Math.min(sq.slots.length, Math.ceil(sq.hp / C.memberHp));
+    const alive = Math.min(sq.slots.length, Math.ceil(sq.hp / sq.mhp - 1e-9));
     if (sq.members.length + sq.away.length < alive) this.reviveOne(sq);
   }
 
@@ -1118,7 +1159,16 @@ export class World {
     sq.away.push({ slot: m.slot, at: this.tick + Math.round(E.recallFarSec * TICK_RATE), cooldown: m.cooldown });
   }
 
-  private faint(m: Member) {
+  /** Takes a member off the field without a faint (going into a building). */
+  takeOut(m: Member) {
+    const sq = m.squad;
+    sq.members.splice(sq.members.indexOf(m), 1);
+    this.members.splice(this.members.indexOf(m), 1);
+    this.memberById.delete(m.id);
+    this.lab2.forget(m.id);
+  }
+
+  faint(m: Member) {
     const sq = m.squad;
     this.events.push({ t: 'faint', species: sq.species, team: sq.team, memberId: m.id, x: m.x, y: m.y, z: m.z, fx: m.fx, fy: m.fy });
     sq.members.splice(sq.members.indexOf(m), 1);
@@ -1128,7 +1178,8 @@ export class World {
     sq.reviveReadyTick = this.tick + Math.round(this.dev.reviveCooldownSec * TICK_RATE);
   }
 
-  private removeSquad(sq: Squad) {
+  removeSquad(sq: Squad) {
+    this.game?.gone(sq);
     for (const m of [...sq.members]) this.faint(m);
     this.squads.splice(this.squads.indexOf(sq), 1);
     this.squadById.delete(sq.id);
@@ -1186,7 +1237,7 @@ export class World {
   }
 
   /** The walkable tile nearest a tile (ring by ring, rows then columns, so the result is fixed). */
-  private nearestWalkable(i0: number, j0: number): [number, number] {
+  nearestWalkable(i0: number, j0: number): [number, number] {
     for (let r = 0; r < this.map.n; r++)
       for (let j = j0 - r; j <= j0 + r; j++)
         for (let i = i0 - r; i <= i0 + r; i++)
@@ -1198,8 +1249,8 @@ export class World {
 
   /** Sight and walk costs around each squad (src/sim/sight.ts), kept until it changes tile. Worked out from the
    *  map and the tile only, so this cache is not game state (not hashed). */
-  private sightFields = new Map<number, SightField>();
-  private fieldCache = new Map<number, SightField>();
+  sightFields = new Map<number, SightField>();
+  fieldCache = new Map<number, SightField>();
   /** Walks to reach worked out this tick (squad id × 1e6 + target id). */
   private walkCache = new Map<number, number>();
   private walkCacheTick = -1;
@@ -1226,6 +1277,7 @@ export class World {
 
   /** Can this squad see that one? (owner, 2026-12-11: by walking distance; high ground sees down; 2 tiles up). */
   canSee(sq: Squad, t: Squad): boolean {
+    if (t.g && (!t.members.length || !this.game!.fx.targetable(t))) return false;
     // everything it sees is within the vision circle (a tile's width of slack for the squad's place in its tile)
     const v = C.visionTiles + 1.5;
     if (dist2(sq.x, sq.y, t.x, t.y) > v * v) return false;
@@ -1245,7 +1297,7 @@ export class World {
     if (this.inReachOf(sq, t)) w = 0;
     else {
       const f = this.sightOf(sq);
-      if (DATA.species[sq.species]?.attack === 'ranged') w = f.walkWithin(t.x, t.y, reach);
+      if (this.rangedOf(sq)) w = f.walkWithin(t.x, t.y, reach);
       else {
         const [ti, tj] = this.map.tileAt(t.x, t.y);
         w = f.walk(ti, tj);
@@ -1263,12 +1315,15 @@ export class World {
   }
 
   private reach(sq: Squad) {
-    return DATA.species[sq.species]?.attack === 'ranged' ? C.rangeRangedTiles : C.rangeMeleeTiles;
+    return sq.range;
   }
+
+  /** Is this squad fighting at range (Sylveon's Pixilate makes a melee Pokémon ranged)? */
+  rangedOf(sq: Squad): boolean { return sq.g ? sq.g.ranged : DATA.species[sq.species]?.attack === 'ranged'; }
 
   /** The enemy to fight on its own: fighters before workers (StarCraft; owner, 2026-12-07), then the shortest walk
    *  to get it in range, then the nearest (owner, 2026-12-11). Hold (`hold`) only looks within reach and never walks. */
-  private acquire(sq: Squad, hold: boolean): Squad | null {
+  acquire(sq: Squad, hold: boolean): Squad | null {
     let best: Squad | null = null, bestFighter = false, bw = Infinity, bd = Infinity;
     const near = this.reach(sq) + 1;
     for (const t of this.squads) {
@@ -1287,7 +1342,7 @@ export class World {
 
   private grid = new Map<number, Member[]>();
   /** What each member did this tick, for the collision pass (worked out again every tick; not game state). */
-  private motion = new Map<number, Motion>();
+  readonly motion = new Map<number, Motion>();
   /** The StarCraft II model or LAB2 (which shares its orders, own destinations, squads and targeting). */
   /** Is this Pathfinding version 3 row on (the flow model, version 3)? */
   /** Pathfinding version 3's collision tiers (owner's pick, 2026-12-22: small doesn't push big): always on in it. */
@@ -1361,6 +1416,7 @@ export class World {
     }
     if (this.debug.size) this.debug.clear();
     this.stepGroups();
+    this.game?.step();
     for (const sq of this.squads) this.stepSquad(sq);
     for (const [key, g] of this.resume) {
       const live = g.filter((q) => this.squadById.has(q.id) && q.order && (q.order.type === 'move' || q.order.type === 'attackMove'));
@@ -1384,6 +1440,7 @@ export class World {
     const hits = this.pendingHits;
     this.pendingHits = [];
     for (const h of hits) { const sq = this.squadById.get(h.squadId); if (sq) this.damage(sq, h.damage, h.memberId, h.x, h.y, h.crit, h.src); }
+    if (this.game) this.game.after();
     this.stepReinforce();
     // effects the view hasn't taken (e.g. headless tests) don't pile up
     if (this.events.length > 4000) this.events.splice(0, this.events.length - 4000);
@@ -1392,6 +1449,7 @@ export class World {
 
   /** Reinforce heals once a second: the reinforce amount spread over the reinforce time (1% of max HP a second). */
   private stepReinforce() {
+    if (this.game) { for (const sq of [...this.squads]) this.reviveOwed(sq); return; } // (matches: src/sim/game.ts, it costs Berries)
     const perSecond = C.reinforceHealFraction / C.reinforceSeconds;
     for (const sq of [...this.squads]) {
       this.reviveOwed(sq);
@@ -1406,6 +1464,7 @@ export class World {
   private chooseTarget(sq: Squad): number {
     const o = sq.order;
     if (!canAttack(sq.species)) return 0;
+    if (sq.g) { const t = this.game!.fx.forcedTarget(sq); if (t !== null) return t; }
     if (o?.type === 'moveOnly') return 0;
     if (o?.type === 'attack') return this.squadById.has(o.target) ? o.target : 0;
     if (o?.type === 'attackList') {
@@ -1451,6 +1510,7 @@ export class World {
   }
 
   private stepSquad(sq: Squad) {
+    if (sq.g && this.game!.stepOrder(sq)) return;
     const o = sq.order;
     const before = sq.engaged;
     sq.engaged = this.chooseTarget(sq);
@@ -1550,12 +1610,35 @@ export class World {
 
   /** StarCraft II model: a path on the navigation mesh for the squad's body (owner, 2026-12-13), or null. */
   private sc2Path(sq: Squad, x0: number, y0: number, x1: number, y1: number): { x: number; y: number }[] | null {
+    // (matches: buildings go up and come down all the time, and Pathfinding version 3 walks by its order's field, not by
+    // this path: only its end point is needed, so the navigation mesh isn't rebuilt for every building)
+    if (this.game) {
+      const [i, j] = this.map.tileAt(x0, y0), [a, b] = this.map.tileAt(x1, y1);
+      if (!this.map.inside(a, b) || !this.map.walkable(a, b)) return null;
+      return this.map.walkable(i, j) && !reachableCached(this.map, i, j)[b * this.map.n + a] ? null : [{ x: x1, y: y1 }];
+    }
     return navPath(navMeshOf(this.map), x0, y0, x1, y1, this.br(sq.species), this.treeCost());
+  }
+
+  /** Is this point on ground a Pokémon can stand on (the navigation mesh; in a match, the tile's rules)? */
+  private onGround(x: number, y: number): boolean {
+    if (!this.game) return locate(navMeshOf(this.map), x, y) >= 0;
+    const [i, j] = this.map.tileAt(x, y);
+    return this.map.inside(i, j) && this.map.walkable(i, j);
+  }
+
+  /** Matches: the ground changed on these tiles (a building went up or came down, a rock ran out, a tree fell): what was
+   *  worked out from the map there is forgotten. */
+  mapChanged(x0: number, y0: number, x1: number, y1: number, walls: boolean) {
+    if (walls) { this.map.navVersion++; forgetAreas(this.map); }
+    const near = (f: SightField) => f.ci + f.r >= x0 && f.ci - f.r <= x1 && f.cj + f.r >= y0 && f.cj - f.r <= y1;
+    for (const [k, f] of this.sightFields) if (near(f)) this.sightFields.delete(k);
+    for (const [k, f] of this.fieldCache) if (near(f)) this.fieldCache.delete(k);
   }
 
   /** StarCraft II model: a body's radius (its ground circle), which is also the room the navmesh keeps from walls, so
    *  paths never squeeze a body through. */
-  private br(species: string): number { return radiusOf(species, this.dev); }
+  br(species: string): number { return radiusOf(species, this.dev); }
 
   /** StarCraft II model: the gap between two ground circles (negative when they overlap); what an attack has to cover. */
   private gapSc2(a: Member, b: Member): number {
@@ -1563,6 +1646,7 @@ export class World {
   }
 
   private stepMember(m: Member) {
+    if (m.squad.g && this.game!.stepMember(m)) return;
     if (this.dev.bodies === 'lab2') { this.lab2.stepMember(m); return; }
     if (this.dev.bodies === 'sc2') { this.stepMemberSc2(m); return; }
     const sq = m.squad;
@@ -1914,7 +1998,7 @@ export class World {
   }
 
   private memberTargetSc2(m: Member, pool: Squad[] | null, cur: Member | undefined, hold: boolean): Member | undefined {
-    const valid = (e: Member | undefined) => !!e && this.memberById.has(e.id) && (!pool || pool.includes(e.squad));
+    const valid = (e: Member | undefined) => !!e && this.memberById.has(e.id) && (!pool || pool.includes(e.squad)) && (!e.squad.g || this.game!.fx.targetable(e.squad));
     if (valid(cur) && m.atk && this.inRangeSc2(m, cur!)) return cur;
     // Pathfinding version 3 (owner, 2026-12-22: "they ignored an enemy next to them and went after a farther one"):
     // an enemy it may attack already in its reach comes first, at once (StarCraft II: a target in range takes over),
@@ -1940,7 +2024,7 @@ export class World {
       }
     }
     if (valid(cur) && (this.tick + m.id) % DATA.engine.retargetTicks !== 0) return cur;
-    const r = this.br(m.squad.species), melee = DATA.species[m.squad.species]?.attack !== 'ranged';
+    const r = this.br(m.squad.species), melee = !this.rangedOf(m.squad);
     const stuck = melee && !hold && this.dev.sc2GoRound > 0 && m.waitT >= E.sc2.blockedWaitSec * TICK_RATE;
     // an enemy it chose to go round to is kept while it is on its way (not blocked again), so it doesn't swing back
     // to the closer one it can't reach
@@ -2096,7 +2180,7 @@ export class World {
   private inRangeSc2(m: Member, e: Member): boolean {
     const d = this.dev;
     if (d.sc2Range !== 'edge') return len(e.x - m.x, e.y - m.y) <= this.reach(m.squad);
-    const range = DATA.species[m.squad.species]?.attack === 'ranged' ? C.rangeRangedTiles : d.sc2Melee;
+    const range = this.rangedOf(m.squad) ? m.squad.range : d.sc2Melee;
     return this.gapSc2(m, e) <= range + 0.05;
   }
 
@@ -2235,40 +2319,48 @@ export class World {
   }
 
   /** Ticks one attack animation lasts (sped up to fit the attack interval when it is longer). */
-  private swingTicks(m: Member) {
+  swingTicks(m: Member) {
     const t = attackTiming(m.squad.species);
     return t ? Math.max(1, Math.round(t.totalSec / m.atkScale / DT)) : 1;
   }
 
-  private startAttack(m: Member, e: Member) {
+  startAttack(m: Member, e: Member | null, building = 0) {
     const t = attackTiming(m.squad.species);
     // a ranged shot leaves at the bottom of the lean (fireSec, owner 2026-12-11); otherwise on the hit frame
     const total = t ? t.totalSec : 0, hitSec = t ? t.fireSec ?? t.hitSec : 0;
-    const window = ATTACK_INTERVAL * DT;
+    const interval = m.squad.g ? this.game!.fx.interval(m.squad) : ATTACK_INTERVAL;
+    const window = interval * DT;
     m.atkScale = total > window ? total / window : 1;
     m.atkStart = this.tick;
     // a small random wait, ± with the same average, so members don't all strike at once (owner, 2026-12-08)
     const jitter = C.attackJitterSec / DT;
-    m.cooldown = ATTACK_INTERVAL + Math.round((this.rng.next() * 2 - 1) * jitter);
+    m.cooldown = interval + Math.round((this.rng.next() * 2 - 1) * jitter);
     // the hit lands (or the shot leaves) on the animation's hit frame
     m.hitTick = this.tick + Math.max(1, Math.round(hitSec / m.atkScale / DT));
-    m.hitMemberId = e.id;
-    m.hitSquadId = e.squad.id;
+    m.hitMemberId = e ? e.id : 0;
+    m.hitSquadId = e ? e.squad.id : -building;
   }
 
   /** The hit frame: melee damage is queued; a ranged shot leaves toward its target member. */
-  private release(m: Member) {
+  release(m: Member) {
     m.hitTick = -1;
+    if (m.hitSquadId < 0) { this.game?.releaseAtBuilding(m, -m.hitSquadId); return; }
     const sq = this.squadById.get(m.hitSquadId);
     if (!sq) return;
     // damage (wiki/Combat.md): Attack ÷ 5, ×1.5 on a crit (rolled with the match's one random generator),
     // then × 100 / (100 + Defense). Everyone uses the placeholder Attack and Defense for now.
-    let dmg = attackDamage(C.attack);
-    let crit = false;
-    if (this.critChance > 0 && this.rng.next() < this.critChance) { dmg *= C.critMultiplier; crit = true; }
-    dmg = damageTaken(dmg, C.defense);
-    const ranged = DATA.species[m.squad.species]?.attack === 'ranged';
-    const src: HitSource = { id: m.id, species: m.squad.species, x: m.x, y: m.y, z: m.z, ranged };
+    let dmg: number, crit = false;
+    if (this.game) {
+      const a = this.game.fx.strike(m, sq);
+      if (!a) return;
+      dmg = a.dmg; crit = a.crit;
+    } else {
+      dmg = attackDamage(C.attack);
+      if (this.critChance > 0 && this.rng.next() < this.critChance) { dmg *= C.critMultiplier; crit = true; }
+      dmg = damageTaken(dmg, C.defense);
+    }
+    const ranged = this.rangedOf(m.squad);
+    const src: HitSource = { id: m.id, species: m.squad.species, x: m.x, y: m.y, z: m.z, ranged, squad: m.squad.id };
     const e = this.memberById.get(m.hitMemberId);
     if (ranged && DATA.species[m.squad.species]?.rangedKind === 'beam') {
       // instant beam (owner, 2026-12-08): lands on the hit frame, like melee, if its target is still there
@@ -2278,7 +2370,7 @@ export class World {
     } else if (ranged) {
       if (!e) return; // its target already fainted: no shot
       const id = this.nextId++;
-      this.projectiles.push({ id, team: m.squad.team, x: m.x, y: m.y, z: m.z, px: m.x, py: m.y, pz: m.z, targetId: e.id, squadId: sq.id, damage: dmg, crit, srcId: m.id, species: m.squad.species });
+      this.projectiles.push({ id, team: m.squad.team, x: m.x, y: m.y, z: m.z, px: m.x, py: m.y, pz: m.z, targetId: e.id, squadId: sq.id, damage: dmg, crit, srcId: m.id, species: m.squad.species, srcSquad: m.squad.id });
       this.events.push({ t: 'fire', projectileId: id, memberId: m.id, species: m.squad.species, x: m.x, y: m.y, z: m.z, fx: m.fx, fy: m.fy });
     } else {
       this.pendingHits.push({ squadId: sq.id, memberId: m.hitMemberId, damage: dmg, crit, x: e?.x ?? m.x, y: e?.y ?? m.y, src });
@@ -2290,12 +2382,13 @@ export class World {
     const step = C.projectileTilesPerSecond * DT;
     for (let k = 0; k < this.projectiles.length; k++) {
       const p = this.projectiles[k];
+      if (p.b) { if (this.game!.flyAtBuilding(p, step)) this.projectiles.splice(k--, 1); continue; }
       const e = this.memberById.get(p.targetId);
       if (!e) { this.projectiles.splice(k--, 1); continue; }
       const dx = e.x - p.x, dy = e.y - p.y, dz = e.z - p.z;
       const d = len(dx, dy);
       if (d <= step) {
-        this.pendingHits.push({ squadId: p.squadId, memberId: e.id, damage: p.damage, crit: p.crit, x: e.x, y: e.y, src: { id: p.srcId, species: p.species, x: p.x, y: p.y, z: p.z, ranged: true } });
+        this.pendingHits.push({ squadId: p.squadId, memberId: e.id, damage: p.damage, crit: p.crit, x: e.x, y: e.y, src: { id: p.srcId, species: p.species, x: p.x, y: p.y, z: p.z, ranged: true, squad: p.srcSquad } });
         this.projectiles.splice(k--, 1);
         continue;
       }
@@ -2331,7 +2424,7 @@ export class World {
   }
 
   /** Move with sliding along walls and cliffs, and round tree trunks. Returns the movement actually made. */
-  private tryMove(m: Member, dx: number, dy: number): { x: number; y: number } {
+  tryMove(m: Member, dx: number, dy: number): { x: number; y: number } {
     const map = this.map;
     const ok = (x: number, y: number) => {
       // tiles as the rules see them (a raised tile's cut-off corner is low ground)

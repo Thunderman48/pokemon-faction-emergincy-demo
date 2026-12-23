@@ -59,6 +59,7 @@ export function dumpWorld(w: World) {
     groups: w.groups.map((g) => ({ id: g.id, squads: [...g.squads], start: g.start, go: g.go })),
     projectiles: w.projectiles.map((p) => ({ id: p.id, team: p.team, x: p.x, y: p.y, z: p.z, targetId: p.targetId, squadId: p.squadId, damage: p.damage, crit: p.crit, srcId: p.srcId, species: p.species })),
     dev: { ...w.dev },
+    ...(w.game ? { game: w.game.dump(), match: w.squads.map((s) => ({ id: s.id, mhp: s.mhp, atk: s.atk, def: s.def, range: s.range, g: JSON.parse(JSON.stringify(s.g)) })) } : {}),
   };
 }
 

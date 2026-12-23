@@ -172,7 +172,8 @@
       "evolves": [
         "dubwool"
       ],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "headbutt"
     },
     "dubwool": {
       "class": "tank",
@@ -182,7 +183,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "headbutt"
     },
     "teddiursa": {
       "class": "bruiser",
@@ -195,7 +197,8 @@
       "evolves": [
         "ursaring"
       ],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "cometPunch"
     },
     "ursaring": {
       "class": "bruiser",
@@ -208,7 +211,8 @@
       "evolves": [
         "ursaluna"
       ],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "cometPunch"
     },
     "ursaluna": {
       "class": "bruiser",
@@ -219,7 +223,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "bodySlam"
     },
     "kangaskhan": {
       "class": "bruiser",
@@ -252,7 +257,8 @@
       "evolves": [
         "loudred"
       ],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "loudred": {
       "class": "bruiser",
@@ -265,7 +271,8 @@
       "evolves": [
         "exploud"
       ],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "exploud": {
       "class": "bruiser",
@@ -276,7 +283,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "zangoose": {
       "class": "bruiser",
@@ -285,7 +293,8 @@
       ],
       "stage": "single",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "cometPunch"
     },
     "happiny": {
       "class": "supporter",
@@ -298,7 +307,8 @@
       "evolves": [
         "chansey"
       ],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "chansey": {
       "class": "supporter",
@@ -311,7 +321,8 @@
       "evolves": [
         "blissey"
       ],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "blissey": {
       "class": "supporter",
@@ -322,7 +333,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "audino": {
       "class": "supporter",
@@ -331,8 +343,9 @@
       ],
       "stage": "single",
       "evolves": [],
-      "attack": null,
-      "mega": true
+      "attack": "ranged",
+      "mega": true,
+      "attackAnim": "shoot"
     },
     "porygon": {
       "class": "ranged",
@@ -360,7 +373,9 @@
       "evolves": [
         "porygonZ"
       ],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot",
+      "rangedKind": "beam"
     },
     "porygonZ": {
       "class": "ranged",
@@ -371,7 +386,9 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot",
+      "rangedKind": "beam"
     },
     "castform": {
       "class": "ranged",
@@ -380,7 +397,8 @@
       ],
       "stage": "single",
       "evolves": [],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "zigzagoon": {
       "class": "assassin",
@@ -412,7 +430,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": "melee"
+      "attack": "melee",
+      "attackFx": "headbutt"
     },
     "buneary": {
       "class": "assassin",
@@ -424,7 +443,8 @@
       "evolves": [
         "lopunny"
       ],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "cometPunch"
     },
     "lopunny": {
       "class": "assassin",
@@ -434,8 +454,9 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null,
-      "mega": true
+      "attack": "melee",
+      "mega": true,
+      "attackFx": "cometPunch"
     },
     "rattata": {
       "class": "assassin",
@@ -467,7 +488,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": "melee"
+      "attack": "melee",
+      "attackFx": "bite"
     },
     "eevee": {
       "class": "none",
@@ -505,7 +527,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "tackle"
     },
     "vaporeon": {
       "class": "supporter",
@@ -515,7 +538,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "umbreon": {
       "class": "tank",
@@ -525,7 +549,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "bite"
     },
     "espeon": {
       "class": "ranged",
@@ -535,7 +560,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "jolteon": {
       "class": "assassin",
@@ -545,7 +571,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "headbutt"
     },
     "glaceon": {
       "class": "assassin",
@@ -555,7 +582,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "ranged",
+      "attackAnim": "shoot"
     },
     "leafeon": {
       "class": "bruiser",
@@ -565,7 +593,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "tackle"
     },
     "flareon": {
       "class": "bruiser",
@@ -575,7 +604,8 @@
       ],
       "stage": "final",
       "evolves": [],
-      "attack": null
+      "attack": "melee",
+      "attackFx": "bite"
     },
     "regigigas": {
       "class": "hero",
@@ -584,8 +614,9 @@
       ],
       "stage": "single",
       "evolves": [],
-      "attack": null,
-      "hero": "sub"
+      "attack": "melee",
+      "hero": "sub",
+      "attackFx": "bodySlam"
     },
     "arceus": {
       "class": "hero",
@@ -594,10 +625,77 @@
       ],
       "stage": "single",
       "evolves": [],
-      "attack": null,
-      "hero": "legend"
+      "attack": "ranged",
+      "hero": "legend",
+      "attackAnim": "shoot"
+    },
+    "kangaskhanMega": {
+      "class": "bruiser",
+      "line": [
+        "kangaskhanMega"
+      ],
+      "stage": "single",
+      "evolves": [],
+      "attack": "melee",
+      "megaOf": "kangaskhan",
+      "attackFx": "cometPunch"
+    },
+    "audinoMega": {
+      "class": "supporter",
+      "line": [
+        "audinoMega"
+      ],
+      "stage": "single",
+      "evolves": [],
+      "attack": "ranged",
+      "megaOf": "audino",
+      "attackAnim": "shoot"
+    },
+    "lopunnyMega": {
+      "class": "assassin",
+      "line": [
+        "lopunnyMega"
+      ],
+      "stage": "single",
+      "evolves": [],
+      "attack": "melee",
+      "megaOf": "lopunny",
+      "attackFx": "cometPunch"
+    },
+    "regirock": {
+      "class": "none",
+      "line": [
+        "regirock"
+      ],
+      "stage": "single",
+      "evolves": [],
+      "attack": "melee",
+      "attackFx": "bodySlam",
+      "summon": true
+    },
+    "regice": {
+      "class": "none",
+      "line": [
+        "regice"
+      ],
+      "stage": "single",
+      "evolves": [],
+      "attack": "melee",
+      "attackFx": "bodySlam",
+      "summon": true
+    },
+    "registeel": {
+      "class": "none",
+      "line": [
+        "registeel"
+      ],
+      "stage": "single",
+      "evolves": [],
+      "attack": "melee",
+      "attackFx": "bodySlam",
+      "summon": true
     }
   },
-  "_attackFx": "Which original move each Pokémon's normal-attack effect copies (owner, 2026-12-08). Missing: the shared impact only.",
+  "_attackFx": "Which original move each Pok\u00e9mon's normal-attack effect copies (owner, 2026-12-08). Missing: the shared impact only.",
   "_rangedKind": "Ranged attacks: 'beam' hits at once on the hit frame; otherwise a homing projectile. Porygon: Digital beam (owner, 2026-12-08)."
 }

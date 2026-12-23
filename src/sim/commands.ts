@@ -2,6 +2,8 @@
 // network all go through here, so a match can be replayed (and checked) from its command list alone.
 // Coordinates are rounded to 1/256 tile when a command is made, so they survive any serialization exactly.
 import { DATA } from '../data';
+import type { BuildKey } from '../data/economy';
+import { SKILLS } from '../data/skills';
 import type { DevKey, Queued, World } from './world';
 
 export type Cmd =
@@ -28,7 +30,30 @@ export type Cmd =
   | { t: 'sbSetDev'; key: DevKey; value: number | string }
   /** Movement lab (Dev Mode, owner 2026-12-13): a squad that lasts in a test fight (a very large HP pool). */
   | { t: 'sbTough'; squad: number }
-  | { t: 'sbReset' };
+  | { t: 'sbReset' }
+  // matches (src/sim/game.ts)
+  /** Smart orders on a thing: gather at a bush or rock (tile), work with a building (build, repair, mine, rest, heal, attack). */
+  | { t: 'work'; squads: number[]; bush?: number; rock?: number; b?: number }
+  | { t: 'attackB'; squads: number[]; b: number; queue?: true }
+  | { t: 'returnCargo'; squads: number[] }
+  | { t: 'place'; squads: number[]; key: BuildKey; x: number; y: number }
+  | { t: 'cancelBuild'; b: number }
+  | { t: 'train'; b: number; species: string }
+  | { t: 'cancelItem'; b: number; k: number }
+  | { t: 'tierUp'; b: number }
+  | { t: 'research'; b: number; id: string }
+  | { t: 'altar'; b: number; id: string }
+  | { t: 'rally'; b: number; x: number; y: number; node?: number }
+  | { t: 'toggleB'; b: number }
+  | { t: 'release'; b: number }
+  | { t: 'shelter' }
+  | { t: 'evolve'; squads: number[]; to: string }
+  | { t: 'mega'; squads: number[] }
+  | { t: 'cast'; squads: number[]; slot: number; x: number; y: number; target?: number }
+  | { t: 'auto'; squads: number[]; slot: number; on: boolean }
+  | { t: 'plate'; squads: number[]; plate: string }
+  | { t: 'surrender' }
+  | { t: 'sbBuild'; key: BuildKey; team: number; x: number; y: number };
 
 export interface Command {
   /** The tick the command is applied on (before that tick's movement). */
@@ -54,6 +79,7 @@ function queuedOf(c: Cmd): Queued | null {
     case 'attack': return { t: 'attack', target: c.target };
     case 'attackList': return { t: 'attackList', targets: [...c.targets] };
     case 'hold': return { t: 'hold' };
+    case 'attackB': return { t: 'attackB', b: c.b };
     default: return null;
   }
 }
@@ -66,10 +92,12 @@ export function applyCommand(world: World, cmd: Command) {
   // Shift-queue: a queued order waits behind the squad's own; any other unit order drops what was queued
   const queued = queuedOf(c);
   if (queued && 'squads' in c) {
-    if ('queue' in c && c.queue === true) { world.queueOrder(own(c.squads), queued); return; }
+    if ('queue' in c && c.queue === true && !own(c.squads).some((s) => s.g?.job)) { world.queueOrder(own(c.squads), queued); return; }
     world.clearQueue(own(c.squads));
+    world.game?.clearJob(own(c.squads));
   }
-  if (c.t === 'stop') world.clearQueue(own(c.squads));
+  if (c.t === 'stop') { world.clearQueue(own(c.squads)); world.game?.clearJob(own(c.squads)); }
+  if (world.game && matchCommand(world, cmd, own)) return;
   switch (c.t) {
     case 'move': world.orderMove(own(c.squads), c.x, c.y); break;
     case 'moveOnly': world.orderMoveOnly(own(c.squads), c.x, c.y); break;
@@ -95,5 +123,49 @@ export function applyCommand(world: World, cmd: Command) {
     case 'sbSetDev': world.setDev(c.key, c.value); break;
     case 'sbTough': { const s = sq(c.squad); if (s) { s.maxHp = s.hp = DATA.sandbox.labToughHp; } break; }
     case 'sbReset': world.reset(); break;
+  }
+}
+
+/** The commands only a match has. A player only ever moves their own squads and buildings. True when handled. */
+function matchCommand(world: World, cmd: Command, own: (ids: number[]) => NonNullable<ReturnType<World['squadById']['get']>>[]): boolean {
+  const g = world.game!, c = cmd.c, team = cmd.player;
+  const mine = (id: number) => { const b = g.struct(id); return b && b.team === team ? b : undefined; };
+  switch (c.t) {
+    case 'work': g.smartWork(own(c.squads), c); return true;
+    case 'attackB': g.orderAttackB(own(c.squads), c.b); return true;
+    case 'returnCargo': g.returnCargo(own(c.squads)); return true;
+    case 'place': for (const s of own(c.squads)) if (DATA.species[s.species].class === 'worker') g.setJob(s, { k: 'place', key: c.key, x: c.x, y: c.y }); return true;
+    case 'cancelBuild': { const b = mine(c.b); if (b?.construction) { g.give(team, g.costOf(b.key), 0.75); g.removeStruct(b, 'cancelled'); } return true; }
+    case 'train': { const b = mine(c.b); if (b) g.train(b, c.species); return true; }
+    case 'cancelItem': { const b = mine(c.b); if (b) g.cancelItem(b, c.k); return true; }
+    case 'tierUp': { const b = mine(c.b); if (b) g.tierUp(b); return true; }
+    case 'research': { const b = mine(c.b); if (b) g.research(b, c.id); return true; }
+    case 'altar': { const b = mine(c.b); if (b) g.altar(b, c.id); return true; }
+    case 'rally': { const b = mine(c.b); if (b) b.rally = c.node !== undefined ? { x: c.x, y: c.y, node: c.node } : { x: c.x, y: c.y }; return true; }
+    case 'toggleB': { const b = mine(c.b); if (b) b.on = !b.on; return true; }
+    case 'release': { const b = mine(c.b); if (b) for (const s of [...world.squads]) if (s.g?.inside === b.id || (s.g?.job && 'b' in s.g.job && s.g.job.b === b.id && s.g.ph === 'resting')) g.clearJob([s]); return true; }
+    case 'shelter': g.toggleShelter(team); return true;
+    case 'evolve': for (const s of own(c.squads)) g.evolve(s, c.to); return true;
+    case 'mega': for (const s of own(c.squads)) { if (g.megaInfo(s).lock) continue; g.mega(s); break; } return true;
+    case 'cast': {
+      const aim = c.target ? world.squadById.get(c.target) : undefined;
+      for (const s of own(c.squads)) {
+        const sk = SKILLS[s.g?.skills[c.slot] ?? ''];
+        if (!sk || s.g!.inside || g.fx.locked(s, c.slot) || s.g!.cd[c.slot] > world.tick) continue;
+        if (sk.t === 'self') { g.fx.cast(s, c.slot, null, s.x, s.y); continue; }
+        if ((sk.t === 'enemy' && (!aim || aim.team === s.team)) || ((sk.t === 'ally' || sk.t === 'worker') && (!aim || aim.team !== s.team))) continue;
+        const prev = s.order?.type === 'cast' ? s.order.prev : s.order;
+        s.order = { type: 'cast', slot: c.slot, x: c.x, y: c.y, target: sk.t === 'point' ? 0 : aim!.id, prev };
+        s.g!.b = 0; s.path = [];
+        // an instant answer: one squad is enough for a single-target skill that isn't damage (StarCraft II's smart cast)
+        if (sk.when !== 'fight' && sk.t !== 'enemy') break;
+      }
+      return true;
+    }
+    case 'auto': for (const s of own(c.squads)) if (s.g && c.slot >= 0 && c.slot < s.g.auto.length) s.g.auto[c.slot] = c.on; return true;
+    case 'plate': for (const s of own(c.squads)) g.fx.changePlate(s, c.plate); return true;
+    case 'surrender': g.lose(team); return true;
+    case 'sbBuild': if (g.canPlaceFree(c.key, c.x, c.y)) g.addStruct(c.key, c.x, c.y, c.team, true); return true;
+    default: return false;
   }
 }

@@ -7,6 +7,7 @@ import { embedInBoundary } from './boundary';
 import { placeDecor } from './groundDetail';
 import { mulberry32 } from './rng';
 import { sin, sq } from './fmath';
+import type { MatchRules } from './game';
 
 export const PLAYER = 0;
 export const ENEMY = 1;
@@ -20,7 +21,7 @@ export interface SquadSpawn {
 
 /** Which scene: the hand-made test map, the building gallery, the Movement lab (Dev Mode), or a generated test map
  *  (gen96 … gen256). */
-export type SceneId = 'map' | 'gallery' | 'lab' | `gen${number}`;
+export type SceneId = 'duel' | 'map' | 'gallery' | 'lab' | `gen${number}`;
 
 export interface SceneDef {
   name: SceneId;
@@ -30,6 +31,11 @@ export interface SceneDef {
   start: { x: number; y: number };
   /** Where the stress test puts each side's squads (play-area tile coords). */
   stress?: { player: { x: number; y: number }; enemy: { x: number; y: number } };
+  /** A real match (economy, real stats, skills); without it the scene runs on the placeholder numbers. */
+  rules?: MatchRules;
+  /** Matches: each side's start tile, and the capture points (centre tiles). */
+  bases?: { x: number; y: number }[];
+  points?: { x: number; y: number }[];
 }
 
 /** Footprint (tiles) of every building kind (src/data/buildings.json). */

@@ -38,6 +38,9 @@ export interface Species {
   attackFx?: AttackFx;
   /** Ranged attacks: 'beam' hits at once on the hit frame (Porygon's Digital beam); otherwise a homing projectile. */
   rangedKind?: 'beam' | 'projectile';
+  /** A Mega form, and the Pokémon it comes from; one of Regigigas's creations. */
+  megaOf?: string;
+  summon?: boolean;
 }
 
 export type AttackFx = 'tackle' | 'headbutt' | 'bite' | 'cometPunch' | 'bodySlam';
@@ -55,6 +58,9 @@ export interface AnimTiming {
 }
 
 export interface PartySlot { kind: 'worker' | 'free' | 'sub' | 'legend'; species: string | null; tier: number }
+
+// Mega Audino has no PMD Collab sprite yet: it borrows Audino's, a little bigger (plans/Emergency-Demo.md)
+(anim as Record<string, unknown>).audinoMega = (anim as Record<string, unknown>).audino;
 
 export const DATA = {
   combat,
