@@ -8,7 +8,7 @@ import type { Projection } from '../geo/projection';
 import { buildingModel } from '../models/buildings';
 import { surfaceTop } from '../models/parts';
 import { hash2 } from '../render/util';
-import type { GameMap } from '../sim/map';
+import type { Building, GameMap } from '../sim/map';
 
 interface Spot { x: number; y: number; z: number; glow: Sprite | null; phase: number }
 interface Particle { s: Sprite; x: number; y: number; z: number; vx: number; vz: number; age: number; life: number; fire: boolean; size: number }
@@ -46,14 +46,26 @@ export class BuildingVfx {
 
   private proj: Projection | null = null;
 
+  /** Matches: nothing burns until buildings are hurt (setBurning). */
+  begin(proj: Projection) { this.proj = proj; this.clear(); for (const sp of this.spots) sp.glow?.destroy(); this.spots = []; this.burning.clear(); }
+  private burning = new Map<number, Spot[]>();
+  /** Matches: these buildings burn now. */
+  setBurning(list: Building[]) {
+    const now = new Set(list.map((b) => b.id));
+    for (const [id, sp] of this.burning) if (!now.has(id)) { for (const s of sp) s.glow?.destroy(); this.burning.delete(id); this.spots = this.spots.filter((s) => !sp.includes(s)); }
+    for (const b of list) if (!this.burning.has(b.id)) { const sp = this.pick(b); this.burning.set(b.id, sp); this.spots.push(...sp); }
+  }
+
   /** Pick 1–3 fire spots on each finished building's roof (deterministic per building). */
   setBuildings(map: GameMap, proj: Projection) {
     this.proj = proj;
     this.clear();
     for (const sp of this.spots) sp.glow?.destroy();
     this.spots = [];
-    for (const b of map.buildings) {
-      if (b.construction) continue;
+    for (const b of map.buildings) if (!b.construction) this.spots.push(...this.pick(b));
+  }
+
+  private pick(b: Building): Spot[] {
       const parts = buildingModel({ kind: b.kind, w: b.w, h: b.h, tier: b.tier, construction: false, variant: b.variant, team: b.team });
       const want = Math.min(3, 1 + Math.floor((b.w * b.h) / 10));
       const cand: Spot[] = [];
@@ -68,8 +80,7 @@ export class BuildingVfx {
         if (picked.length >= want) break;
         if (picked.every((p) => Math.hypot(p.x - c.x, p.y - c.y) > 0.9)) picked.push(c);
       }
-      this.spots.push(...picked);
-    }
+      return picked;
   }
 
   private clear() {

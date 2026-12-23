@@ -90,6 +90,8 @@ export class CombatFx {
   private trails = new Map<number, Trail[]>();
   private seed = 1;
   private zoom = 1;
+  /** More effects drawn in the same pass (matches: skills, src/vfx/skillFx.ts). */
+  extra: ((p: Painter) => void) | null = null;
 
   constructor() {
     this.glowSprite.blendMode = 'add';
@@ -113,6 +115,7 @@ export class CombatFx {
       const ax = ax0, ay = ay0 - (e.ranged ? 0 : aly);
       const sp = DATA.species[e.attackerSpecies];
       const beamHit = e.ranged && sp?.rangedKind === 'beam';
+      if (e.t === 'hit' && !seen && !h.visible(e.ax, e.ay)) return;
       const move = e.ranged ? (beamHit ? 'whiteBeam' : 'digitalBolt') : sp?.attackFx ?? null;
       const look = beamHit ? hitLook() : undefined;
       if (seen) {
@@ -295,6 +298,7 @@ export class CombatFx {
       return true;
     });
     this.drawProjectiles(p, time, fr);
+    this.extra?.(p);
     for (const b of this.recalls.values()) this.drawBall(p, b, time);
     for (const b of this.sends.values()) this.drawBall(p, b, time);
     p.end();

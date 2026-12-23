@@ -4,12 +4,13 @@ import type { Alerts } from '../ui/alerts';
 import type { PackId } from '../packs/types';
 import type { DebugView } from './debugOverlay';
 import type { Fog } from '../sim/fog';
-import type { Squad, World } from '../sim/world';
+import type { SimEvent, Squad, World } from '../sim/world';
 import type { Cmd } from '../sim/commands';
 import type { Selection } from '../client/selection';
 import type { Building } from '../sim/map';
 import type { SceneId } from '../sim/scene';
 import type { SpeciesSprites } from '../sprites/pmd';
+import type { BuildKey } from '../data/economy';
 
 /** A short-lived move/attack marker on the ground. */
 export interface Marker { x: number; y: number; age: number; color: number }
@@ -61,6 +62,20 @@ export interface ViewCtx {
   mode: 'solo' | 'multi' | 'sandbox' | 'dev';
   /** Movement lab overlay (Dev Mode): on/off and its layers. View only. */
   debug?: DebugView;
+  /** Matches: the building being placed (its ghost), and the skill being aimed. */
+  placing?: { key: BuildKey; x: number; y: number; ok: boolean } | null;
+  aiming?: { id: string; at: { x: number; y: number } | null } | null;
+  /** A small picture of a building for the build menu (null until it is drawn). */
+  buildingPic?: (key: string) => string | null;
+  /** Shows a short message over the console (a key of TEXT.g.note). */
+  say?: (key: string, arg?: string) => void;
+  /** Every simulation event as the view reads it (messages, sounds). */
+  onEvent?: (e: SimEvent) => void;
+  /** Matches: buildings as the local player last saw them (enemy ones under the fog). */
+  known?: Map<number, { b: Building }>;
+  /** Every portrait by Pokémon, loaded or not, and a way to load a Pokémon's sheets. */
+  portraits: Record<string, string>;
+  needSprites: (species: string[]) => void;
 }
 
 export interface View {

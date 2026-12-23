@@ -83,3 +83,15 @@ export function diffDumps(a: unknown, b: unknown, path = ''): string | null {
   }
   return null;
 }
+
+/** A quick hash of what matters most (positions, HP, resources, the random generator), cheap enough to send every few
+ *  seconds in a multiplayer match; the full dump finds where two sides differ once it doesn't match. */
+export function quickHash(w: World): string {
+  const h = new Hasher();
+  h.int(w.tick); h.int(w.nextId); h.int(w.rng.state);
+  for (const t of w.teams) for (const r of t.res) h.num(r);
+  for (const s of w.squads) { h.int(s.id); h.num(s.x); h.num(s.y); h.num(s.hp); h.str(s.species); h.int(s.engaged); }
+  for (const m of w.members) { h.num(m.x); h.num(m.y); }
+  for (const b of w.game?.structs ?? []) { h.int(b.id); h.num(b.hp); h.num(b.progress); h.int(b.queue.length); }
+  return (h.h >>> 0).toString(16).padStart(8, '0');
+}

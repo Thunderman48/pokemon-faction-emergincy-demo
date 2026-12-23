@@ -11,10 +11,13 @@ import { CONFIG } from '../config';
 import { DATA } from '../data';
 import { quant } from '../sim/commands';
 import type { Squad } from '../sim/world';
+import type { BuildKey } from '../data/economy';
+import { SKILLS } from '../data/skills';
+import { Prop } from '../sim/map';
 import type { View, ViewCtx } from '../views/View';
 
 type TouchMode = 'pending' | 'pan' | 'box' | 'attackBox' | 'pinch' | 'done';
-export type Targeting = 'move' | 'moveOnly' | 'attack' | 'patrol';
+export type Targeting = 'move' | 'moveOnly' | 'attack' | 'patrol' | 'gather' | 'rally';
 
 export class Controls {
   private keys = new Set<string>();
@@ -45,6 +48,8 @@ export class Controls {
   tool: ((sx: number, sy: number) => void) | null = null;
   /** Called when the tool is stopped from the map (right click or Esc). */
   onToolEnd: (() => void) | null = null;
+  /** Matches: presses the card button with this hotkey (set by the HUD); false when there is none. */
+  cardKey: ((key: string) => boolean) | null = null;
   /** Off while the title, menu or lobby is shown. */
   enabled = true;
 
@@ -89,6 +94,8 @@ export class Controls {
       this.group(g, e.ctrlKey || e.metaKey ? 'save' : e.shiftKey ? 'add' : 'select');
       return;
     }
+    // the open card's own keys (matches: skills, training, building, research)
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && this.cardKey?.(e.key.length === 1 ? e.key.toUpperCase() : e.key)) { e.preventDefault(); return; }
     // command card hotkeys (StarCraft: M move, A attack, P patrol, S stop, H hold)
     if (!e.ctrlKey && !e.metaKey && !e.altKey && this.ctx.sel.size) {
       const k = e.key.toLowerCase();
@@ -133,8 +140,71 @@ export class Controls {
     this.onToolEnd?.();
   }
 
+  /** Matches: a building to place: the ghost follows the pointer; a click (on touch, a second tap) puts it there. */
+  startPlacing(key: BuildKey) {
+    this.setTargeting(null);
+    this.placing = key;
+    document.body.classList.add('targeting');
+    const h = this.getView()?.screenToGround(this.host.clientWidth / 2, this.host.clientHeight / 2);
+    if (this.touchUsed || !this.mouse.inside) { if (h) this.movePlace(h.x, h.y); } else this.placeAtMouse();
+  }
+  placing: BuildKey | null = null;
+  private movePlace(x: number, y: number) {
+    const G = this.ctx.world.game;
+    if (!G || !this.placing) return;
+    const [w, h] = G.foot(this.placing);
+    let px = Math.round(x - w / 2), py = Math.round(y - h / 2);
+    // a mine snaps onto the nearest capture point
+    if (this.placing === 'mine') { let bd = 25; for (const p of G.points) { const d = (p.x + 0.5 - x) ** 2 + (p.y + 0.5 - y) ** 2; if (d < bd) { bd = d; px = p.x - 1; py = p.y - 1; } } }
+    this.ctx.placing = { key: this.placing, x: px, y: py, ok: !G.placeProblem(this.ctx.localTeam, this.placing, px, py) };
+  }
+  private placeAtMouse() { const g = this.getView()?.screenToGround(this.mouse.x, this.mouse.y); if (g) this.movePlace(g.x, g.y); }
+  private confirmPlace(keep: boolean) {
+    const p = this.ctx.placing, G = this.ctx.world.game;
+    if (!p || !G) return;
+    const why = G.placeProblem(this.ctx.localTeam, p.key, p.x, p.y);
+    if (why) { this.ctx.say?.(why); return; }
+    // one worker squad goes (the nearest of those selected), like StarCraft; the others go on working
+    const [w, h] = G.foot(p.key), workers = this.selection().filter((s) => DATA.species[s.species].class === 'worker');
+    workers.sort((a, b) => (a.g!.job?.k === 'place' || a.g!.job?.k === 'build' ? 1e6 : 0) + (a.x - p.x - w / 2) ** 2 + (a.y - p.y - h / 2) ** 2 - ((b.g!.job?.k === 'place' || b.g!.job?.k === 'build' ? 1e6 : 0) + (b.x - p.x - w / 2) ** 2 + (b.y - p.y - h / 2) ** 2));
+    if (workers.length) this.ctx.issue({ t: 'place', squads: [workers[0].id], key: p.key, x: p.x, y: p.y });
+    if (!keep) this.setTargeting(null);
+  }
+
+  /** Matches: a skill button. Skills on itself go off at once; the others ask for a target (Warcraft III). */
+  startCast(slot: number) {
+    const sel = this.selection(), lead = sel[0], id = lead?.g?.skills[slot];
+    if (!lead || !id) return;
+    const s = SKILLS[id], ids = sel.filter((q) => q.g?.skills[slot] === id).map((q) => q.id);
+    if (s.t === 'self') { this.ctx.issue({ t: 'cast', squads: ids, slot, x: quant(lead.x), y: quant(lead.y) }); return; }
+    if (this.casting?.slot === slot) { this.setTargeting(null); return; }
+    this.setTargeting(null);
+    this.casting = { slot, id, ids };
+    this.ctx.aiming = { id, at: null };
+    document.body.classList.add('targeting');
+  }
+  casting: { slot: number; id: string; ids: number[] } | null = null;
+  private castAt(sx: number, sy: number) {
+    const cst = this.casting, v = this.getView();
+    if (!cst || !v) return;
+    const s = SKILLS[cst.id], g = v.screenToGround(sx, sy), q = v.pickSquad(sx, sy);
+    if (!g) return;
+    const want = s.t === 'enemy' ? (t: Squad) => t.team !== this.ctx.localTeam : (t: Squad) => t.team === this.ctx.localTeam;
+    if (s.t === 'point') this.ctx.issue({ t: 'cast', squads: cst.ids, slot: cst.slot, x: quant(q ? q.x : g.x), y: quant(q ? q.y : g.y) });
+    else {
+      // a near miss still counts: the closest fitting squad within two tiles
+      let t = q && want(q) ? q : null, bd = 4;
+      if (!t) for (const o of this.ctx.world.squads) { if (!want(o) || !o.members.length || !this.ctx.fog.visibleAt(o.x, o.y)) continue; const d = (o.x - g.x) ** 2 + (o.y - g.y) ** 2; if (d < bd) { bd = d; t = o; } }
+      if (!t) { this.ctx.say?.('noTarget'); return; }
+      this.ctx.issue({ t: 'cast', squads: cst.ids, slot: cst.slot, x: quant(t.x), y: quant(t.y), target: t.id });
+      this.ctx.markers.push({ x: t.x, y: t.y, age: 0, color: s.c });
+    }
+    this.setTargeting(null);
+  }
+
   setTargeting(t: Targeting | null) {
-    this.targeting = t && this.ctx.sel.size ? t : null;
+    this.placing = null; this.ctx.placing = null; this.casting = null; this.ctx.aiming = null;
+    this.targeting = t && (this.ctx.sel.size || (t === 'rally' && this.ctx.sel.building)) ? t : null;
     document.body.classList.toggle('targeting', !!this.targeting);
   }
 
@@ -192,6 +262,8 @@ export class Controls {
       if (this.mouse.y >= H - 1 - m) dy += sp;
     }
     if (dx || dy) v.panBy(dx, dy);
+    if (this.placing && this.mouse.inside && !this.touchUsed) this.placeAtMouse();
+    if (this.casting && this.ctx.aiming && this.mouse.inside) this.ctx.aiming.at = v.screenToGround(this.mouse.x, this.mouse.y);
     // hovered squad (its HP bar shows, like WC3)
     this.ctx.hover = this.mouse.inside && this.mouse.x >= 0 && !this.leftDown ? v.pickSquad(this.mouse.x, this.mouse.y) : null;
   }
@@ -204,6 +276,8 @@ export class Controls {
     this.mouse = { x: e.clientX, y: e.clientY, inside: true };
     if (e.button === 0 && this.tool) { this.tool(e.clientX, e.clientY); return; }
     if (e.button === 2 && this.tool) { this.endTool(); return; }
+    if (this.placing) { if (e.button === 0) { this.placeAtMouse(); this.confirmPlace(e.shiftKey); } else if (e.button === 2) this.setTargeting(null); return; }
+    if (this.casting) { if (e.button === 0) this.castAt(e.clientX, e.clientY); else if (e.button === 2) this.setTargeting(null); return; }
     // a command chosen: it acts when the button comes up (after Attack, a drag draws the box of enemies to attack)
     if (e.button === 0 && this.targeting) { this.targetDown = { x: e.clientX, y: e.clientY, kind: this.targeting }; this.targetBoxing = false; return; }
     if (e.button === 0) this.leftDown = { x: e.clientX, y: e.clientY, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey };
@@ -282,7 +356,7 @@ export class Controls {
       this.touchMode = 'pending';
       clearTimeout(this.longTimer);
       this.longTimer = window.setTimeout(() => {
-        if (this.touchMode !== 'pending' || this.targeting || this.tool) return;
+        if (this.touchMode !== 'pending' || this.targeting || this.tool || this.placing || this.casting) return;
         this.touchMode = 'box';
         navigator.vibrate?.(15);
         const t = [...this.touches.values()][0];
@@ -405,6 +479,37 @@ export class Controls {
     for (const s of boxed) this.ctx.markers.push({ x: s.x, y: s.y, age: 0, color: 0xf04848 });
   }
 
+  /** Matches: what lies under a point: a building, a Berry bush or a rock (and what is built on a capture point). */
+  private thingAt(sx: number, sy: number): { b?: number; team?: number; bush?: number; rock?: number; x: number; y: number } | null {
+    const v = this.getView(), G = this.ctx.world.game, map = this.ctx.world.map;
+    if (!v || !G) return null;
+    const b = v.pickBuilding(sx, sy);
+    if (b) return { b: b.id, team: b.team, x: b.x + b.w / 2, y: b.y + b.h / 2 };
+    const g = v.screenToGround(sx, sy);
+    if (!g) return null;
+    // bushes and rocks stand taller than their tile: the tile under the pointer, then the ones in front of it
+    for (const [dx, dy] of [[0, 0], [0.35, 0.35], [0.7, 0.7], [-0.3, 0.3], [0.3, -0.3]]) {
+      const i = Math.floor(g.x + dx), j = Math.floor(g.y + dy);
+      if (!map.inside(i, j) || (this.ctx.fog.enabled && this.ctx.fog.drawState(i, j) === 0)) continue;
+      const k = map.idx(i, j);
+      if (map.prop[k] === Prop.Bush && G.bushes.has(k)) return { bush: k, x: i + 0.5, y: j + 0.5 };
+      if (map.prop[k] === Prop.Rock && G.rocks.has(k)) return { rock: k, x: i + 0.5, y: j + 0.5 };
+    }
+    return null;
+  }
+
+  /** The rally point of the selected building(s): the ground, or a resource for workers. */
+  private setRally(sx: number, sy: number) {
+    const b = this.ctx.sel.building, v = this.getView();
+    if (!b || !v || !this.ctx.world.game?.struct(b.id) || b.team !== this.ctx.localTeam) return;
+    const t = this.thingAt(sx, sy), g = v.screenToGround(sx, sy);
+    if (!g || t?.b === b.id) return;
+    const node = t?.bush ?? t?.rock ?? (t?.team === this.ctx.localTeam ? t?.b : undefined);
+    const x = quant(t && node !== undefined ? t.x : g.x), y = quant(t && node !== undefined ? t.y : g.y);
+    this.ctx.issue(node !== undefined ? { t: 'rally', b: b.id, x, y, node } : { t: 'rally', b: b.id, x, y });
+    this.ctx.markers.push({ x, y, age: 0, color: 0x78f858 });
+  }
+
   /** Right click (PC), tap (touch) or a command card order. 'move' ignores enemies under the cursor;
    *  'attack' on an enemy attacks it and on open ground attack-moves; 'patrol' patrols to the point. */
   private command(sx: number, sy: number, kind: 'smart' | Targeting = 'smart', queue = false) {
@@ -412,13 +517,25 @@ export class Controls {
     const v = this.getView();
     if (!v) return;
     const sel = this.selection();
-    if (!sel.length) return;
+    if (!sel.length) { if (kind === 'smart' || kind === 'rally') this.setRally(sx, sy); return; }
     const target = kind === 'move' || kind === 'moveOnly' || kind === 'patrol' ? null : v.pickSquad(sx, sy);
     const ids = sel.map((s) => s.id);
     if (target && target.team !== this.ctx.localTeam) {
       this.ctx.issue({ t: 'attack', squads: ids, target: target.id, ...q });
       this.ctx.markers.push({ x: target.x, y: target.y, age: 0, color: 0xf04848 });
       return;
+    }
+    // matches: buildings and resources (StarCraft's smart right click)
+    if (kind === 'smart' || kind === 'gather' || kind === 'attack') {
+      const t = this.thingAt(sx, sy), foe = t?.b !== undefined && t.team !== this.ctx.localTeam;
+      if (t && kind === 'attack' && foe) { this.ctx.issue({ t: 'attackB', squads: ids, b: t.b!, ...q }); this.ctx.markers.push({ x: t.x, y: t.y, age: 0, color: 0xf04848 }); return; }
+      const useful = t && kind !== 'attack' && (foe || t.b !== undefined || sel.some((s) => DATA.species[s.species].class === 'worker'));
+      if (t && useful) {
+        this.ctx.issue({ t: 'work', squads: ids, ...(t.b !== undefined ? { b: t.b } : t.bush !== undefined ? { bush: t.bush } : { rock: t.rock! }) });
+        this.ctx.markers.push({ x: t.x, y: t.y, age: 0, color: foe ? 0xf04848 : 0xf8e060 });
+        return;
+      }
+      if (kind === 'gather') return;
     }
     const g = v.screenToGround(sx, sy);
     if (!g) return;
@@ -443,6 +560,15 @@ export class Controls {
     const v = this.getView();
     if (!v) return;
     if (this.tool) { this.tool(sx, sy); return; }
+    if (this.placing) {
+      const g = v.screenToGround(sx, sy), p = this.ctx.placing, G = this.ctx.world.game;
+      if (!g || !G) return;
+      const [w, h] = G.foot(this.placing);
+      if (p && g.x >= p.x - 0.5 && g.y >= p.y - 0.5 && g.x <= p.x + w + 0.5 && g.y <= p.y + h + 0.5) this.confirmPlace(false);
+      else { this.movePlace(g.x, g.y); this.ctx.say?.('placeHint'); }
+      return;
+    }
+    if (this.casting) { this.castAt(sx, sy); return; }
     if (this.targeting) { this.command(sx, sy, this.targeting); this.setTargeting(null); return; }
     const sel = this.ctx.sel;
     const sq = v.pickSquad(sx, sy);
@@ -453,6 +579,7 @@ export class Controls {
     }
     // with squads selected a tap is an order; otherwise it selects the building under it (or clears)
     if (sel.size) { this.command(sx, sy); return; }
+    if (this.ctx.sel.building && this.ctx.world.game && !sq && !v.pickBuilding(sx, sy) && ['command', 'training', 'altar'].includes(this.ctx.sel.building.kind) && this.thingAt(sx, sy)) { this.setRally(sx, sy); return; }
     sel.selectBuilding(sq ? null : v.pickBuilding(sx, sy));
   }
 

@@ -1,7 +1,8 @@
 // Web Worker: bakes art off the main thread so the page never freezes. The painted chunks and occluder
 // pages are then compressed to PNG (lossless, so pixel art stays exact): the whole map is painted at the
 // start, but only kept compressed in memory, and the view unpacks the chunks near the camera.
-import { bake, transferables, type BakeRequest, type BakeResult } from './bake';
+import { bake, patch, resetLive, traceThing, transferables, type BakeRequest, type BakeResult, type PatchRequest, type TraceRequest } from './bake';
+import type { PackId } from '../packs/types';
 
 const post = (msg: unknown, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(msg, transfer);
 
@@ -31,9 +32,19 @@ async function compress(r: BakeResult, progress: (f: number) => void) {
   }
 }
 
-self.onmessage = async (e: MessageEvent<{ id: number; req: BakeRequest }>) => {
+type Msg = { id: number; req?: BakeRequest; patch?: PatchRequest; trace?: { pack: PackId; T: number; q: TraceRequest }; reset?: boolean };
+self.onmessage = async (e: MessageEvent<Msg>) => {
   const { id, req } = e.data;
   try {
+    if (e.data.trace) { const t = traceThing(e.data.trace.pack, e.data.trace.T, e.data.trace.q); post({ id, result: t }, [t.data.buffer as ArrayBuffer]); return; }
+    if (e.data.patch) {
+      const r = { chunks: patch(e.data.patch), occPages: [] } as unknown as BakeResult;
+      await compress(r, () => {});
+      post({ id, result: r.chunks }, r.chunks.flatMap((c) => [c.data, c.water]).filter((d) => d && d.byteLength).map((d) => d!.buffer as ArrayBuffer));
+      return;
+    }
+    if (e.data.reset) { resetLive(); post({ id, result: true }); return; }
+    if (!req) return;
     const result = bake(req, (fraction, label) => post({ id, progress: fraction * 0.85, label }));
     await compress(result, (f) => post({ id, progress: 0.85 + f * 0.15, label: 'compressing' }));
     post({ id, result }, transferables(result));

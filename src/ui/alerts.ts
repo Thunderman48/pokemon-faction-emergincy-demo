@@ -41,8 +41,9 @@ export class Alerts {
       }
       return;
     }
-    if (e.t !== 'hit') return;
-    const sq = w.squadById.get(e.squadId);
+    // (a building of yours is hit: the same alert)
+    if (e.t !== 'hit' && e.t !== 'hitB') return;
+    const sq = e.t === 'hit' ? w.squadById.get(e.squadId) : e;
     if (!sq || sq.team !== this.localTeam()) return;
     const t = w.tick / DATA.engine.tickRate, r = A().radiusTiles;
     // (not again within a few seconds and tiles of a recent "attacked" alert)

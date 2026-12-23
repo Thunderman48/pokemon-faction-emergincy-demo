@@ -2,12 +2,16 @@
 // 포켓몬·기술·특성 이름은 위키(wiki/)에 적힌 한국어 이름을 따릅니다. 나머지 UI 문장은 Claude가 번역했고, 오너가 검토합니다.
 import type { Strings } from './en';
 
+import { gameKo } from './gameKo';
+
 export const ko: Strings = {
+  /** The match: skills, passives, items, notes, party menu, lobby, results. */
+  g: gameKo,
   // title, main menu, lobby
   gameName: 'Pokémon Factions',
   pressStart: 'PRESS START',
   tapToStart: '화면을 터치하세요',
-  titleSub: '포켓몬 실시간 전략 게임 · 아트와 UI 프로토타입 2.1',
+  titleSub: '포켓몬 실시간 전략 게임 · 긴급 데모',
   language: '언어',
   languages: { en: 'English', ko: '한국어' } as Record<string, string>,
   languageLong: '게임 안의 모든 글자에 쓰이는 언어',
@@ -34,10 +38,10 @@ export const ko: Strings = {
   titleFoot: '비영리 팬 프로젝트입니다. Pokémon © Nintendo, Game Freak, Creatures. 스프라이트: PMD Collab 아티스트 (크레딧 참고).',
   mainMenu: { solo: 'AI 대전', multi: '멀티플레이', sandbox: '샌드박스', settings: '설정', credits: '크레딧' } as Record<string, string>,
   mainMenuHelp: {
-    solo: '테스트 맵에서 컴퓨터와 대전합니다.',
-    multi: '컴퓨터 두 대로 대전합니다. 나중에 추가됩니다: 먼저 P2P 또는 서버를 정해야 합니다.',
-    sandbox: '테스트 도구로 테스트 맵에서 자유롭게 시험합니다.',
-    settings: '레이아웃, UI 스타일, 아트 스타일과 테스트 옵션.',
+    solo: '컴퓨터와 정식 경기. 난이도 세 가지.',
+    multi: '컴퓨터 두 대로 대전: 한 명이 방을 만들고 다른 한 명이 코드를 입력합니다.',
+    sandbox: '테스트 도구가 있는 전체 게임: 포켓몬과 건물 배치, 자원과 티어 설정.',
+    settings: '레이아웃, 언어, 소리, UI와 아트 스타일.',
     credits: '이 테스트에 쓰인 스프라이트를 만든 PMD Collab 아티스트.',
   } as Record<string, string>,
   creditsTitle: '크레딧',
@@ -130,7 +134,7 @@ export const ko: Strings = {
   tiltShiftNote: '미니어처 스타일에서만: 작은 모형을 찍은 사진처럼 화면 위아래를 부드럽게 흐리게 합니다',
   stress: '부하 테스트',
   aboutLines: [
-    'Pokémon Factions 화면 테스트: 포켓몬 실시간 전략 게임 프로토타입 (아트와 UI만).',
+    'Pokémon Factions: 포켓몬 실시간 전략 데모. 노말 대 노말.',
     '포켓몬 스프라이트와 초상화: PMD Collab 아티스트 (크레딧 참고).',
     '비영리 팬 프로젝트입니다. 포켓몬의 권리는 Nintendo, Game Freak, Creatures에 있습니다.',
   ],
@@ -150,7 +154,7 @@ export const ko: Strings = {
     party: '파티 바: 포켓몬 파티 화면처럼 왼쪽에 파티 10칸이 큰 줄로; 하나를 누르면 그 부대들을 선택합니다',
   } as Record<string, string>,
   version: '버전',
-  versionNow: '2.4 (미니어처 아트 스타일)',
+  versionNow: '긴급 데모 (2026-12-24)',
   // ---------- HUD parts used by the layouts ----------
   tierBadge: (t: number) => `티어 ${t}`,
   tierLong: '커맨드 센터 티어 (1–6): 티어마다 다음 진화 단계와 영웅이 열립니다',
@@ -314,6 +318,7 @@ export const ko: Strings = {
     guts: ['근성', '디버프를 받는 동안 공격이 올라갑니다.'],
   } as Record<string, [string, string]>,
   pokeNames: {
+    kangaskhanMega: '메가캥카', audinoMega: '메가다부니', lopunnyMega: '메가이어롭', regirock: '레지락', regice: '레지아이스', registeel: '레지스틸',
     bidoof: '비버니', bibarel: '비버통', skwovet: '탐리스', greedent: '요씽리스', aipom: '에이팜', ambipom: '겟핸보숭',
     bunnelby: '파르빗', diggersby: '파르토', tandemaus: '두리쥐', maushold: '파밀리쥐',
     munchlax: '먹고자', snorlax: '잠만보', wooloo: '우르', dubwool: '배우르',
@@ -346,7 +351,7 @@ export const ko: Strings = {
   berries: '나무열매',
   stones: '돌',
   megaStones: '메가스톤',
-  resourcesNote: '이 아트 테스트에서는 아직 모으지 않습니다',
+  resourcesNote: '일꾼이 모읍니다',
   // selection panel
   noSelection: '부대나 건물을 선택하세요',
   squadInfo: (n: number) => `부대 · 포켓몬 ${n}마리`,

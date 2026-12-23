@@ -9,6 +9,7 @@ import { TEST_MAP_SIZES } from '../sim/testMapGen';
 import { el, shield } from './dom';
 import { language, LANGS, TEXT, type Lang } from './strings';
 import { applyUiStyle, UI_STYLES, uiStyle } from './uiStyles';
+import { setSoundLevel, soundLevel, type SoundLevel } from '../client/audio';
 import { dmgSize, setDmgSize, setVfxStyleId, VFX_STYLE_IDS, vfxStyleId } from '../vfx/settings';
 
 export interface SettingsActions {
@@ -81,6 +82,7 @@ export class Settings {
   private tabBtns = new Map<SettingsTab, HTMLButtonElement>();
   private pages = new Map<SettingsTab, HTMLDivElement>();
   private quitBtn: HTMLButtonElement;
+  private giveUp!: HTMLButtonElement;
   private actives: (() => void)[] = [];
   private stats: HTMLDivElement;
   /** Extra rows other modules add to the Display tab (the layout picker). */
@@ -117,7 +119,14 @@ export class Settings {
     this.quitBtn.addEventListener('click', () => { this.close(); actions.quitToTitle(); });
     const close = el('button', 'box btn', TEXT.close);
     close.addEventListener('click', () => this.close());
-    foot.append(this.quitBtn, close);
+    // give up the match (asks once more)
+    this.giveUp = el('button', 'box btn', TEXT.g.surrender);
+    let sure = 0;
+    this.giveUp.addEventListener('click', () => {
+      if (performance.now() - sure > 4000) { sure = performance.now(); this.giveUp.textContent = `${TEXT.g.surrenderSure} ${TEXT.g.yes}?`; setTimeout(() => { this.giveUp.textContent = TEXT.g.surrender; }, 4000); return; }
+      this.close(); ctx.issue({ t: 'surrender' });
+    });
+    foot.append(this.giveUp, this.quitBtn, close);
     this.win.appendChild(foot);
     this.el.appendChild(this.win);
     // a click outside the window closes it, like a Pokémon menu's B button
@@ -136,6 +145,7 @@ export class Settings {
     this.win.classList.toggle('test-only', !!opts.testOnly);
     this.title.textContent = opts.testOnly ? TEXT.testOptions : TEXT.settings;
     this.tabBar.style.display = opts.testOnly ? 'none' : '';
+    this.giveUp.style.display = opts.inGame && ['solo', 'multi'].includes(this.ctx.mode) ? '' : 'none';
     this.quitBtn.style.display = opts.inGame && !opts.testOnly ? '' : 'none';
     this.show(opts.testOnly ? 'test' : tab);
   }
@@ -184,6 +194,8 @@ export class Settings {
     const ctx = this.ctx, a = this.actions;
     const rl = this.row(p, TEXT.language);
     for (const l of LANGS) this.opt(rl, TEXT.languages[l], () => a.setLanguage(l), () => language() === l, TEXT.languageLong);
+    const rso = this.row(p, TEXT.g.sound);
+    for (const v of ['off', 'low', 'on'] as SoundLevel[]) this.opt(rso, TEXT.g.sounds[v], () => setSoundLevel(v), () => soundLevel() === v);
     const rui = this.row(p, TEXT.ui);
     for (const u of UI_STYLES) this.opt(rui, TEXT.uiStyles[u], () => applyUiStyle(u), () => uiStyle() === u, TEXT.uiStylesLong[u]);
     const ra = this.row(p, TEXT.art);
@@ -236,6 +248,10 @@ export class Settings {
     rsc.appendChild(info);
     this.actives.push(() => { info.textContent = screenInfo(); });
     p.appendChild(this.stats);
+    const cr = el('button', 'opt', TEXT.g.net.copyReport);
+    cr.addEventListener('click', () => { const d = (window as unknown as { __desync?: string }).__desync; if (d) void navigator.clipboard?.writeText(d); });
+    this.actives.push(() => { cr.style.display = (window as unknown as { __desync?: string }).__desync ? '' : 'none'; });
+    p.appendChild(cr);
   }
 
   private buildAbout() {

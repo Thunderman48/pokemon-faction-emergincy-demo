@@ -7,11 +7,14 @@
 // Skin: Pokémon menu boxes and the battle HP bar (src/style.css, src/ui/skins/). Icons are pixel art drawn in code.
 import { CONFIG } from '../config';
 import { DATA } from '../data';
+import { BUILDINGS, ECON } from '../data/economy';
+import { SKILLS } from '../data/skills';
+import type { SquadGame, Struct } from '../sim/game';
 import type { Controls } from '../input/controls';
 import type { Building } from '../sim/map';
 import type { Squad } from '../sim/world';
 import type { View, ViewCtx } from '../views/View';
-import { CARD_SLOTS, cardFor, type Card, type Cmd, type Selection } from './commandCards';
+import { CARD_SLOTS, cardFor, researchName, type Card, type Cmd, type Selection } from './commandCards';
 import { el, hpBar, img, shield } from './dom';
 import { icon } from './icons';
 import { Minimap } from './minimap';
@@ -53,6 +56,15 @@ export class Hud {
   private fpsAcc = 0;
   private slowAcc = 1;
   private resVals: HTMLSpanElement[] = [];
+  private upkeepVal: HTMLSpanElement;
+  private pointVal: HTMLSpanElement;
+  private toast: HTMLDivElement;
+  private toastTimer = 0;
+  private cardLook = '';
+  private guide: HTMLDivElement;
+  private guideStep = -1;
+  /** Set by main: pause, and whether the guide shows (solo). */
+  guideOn = false;
   private groupBars: HTMLDivElement[];
   /** Removes the window listeners when the HUD is rebuilt (language change). */
   private ac = new AbortController();
@@ -102,8 +114,8 @@ export class Hud {
       resItem('stone', `${TEXT.stones}: ${TEXT.resourcesNote}`),
       resItem('mega', `${TEXT.megaStones}: ${TEXT.resourcesNote}`),
     ];
-    resItem('upkeep', TEXT.upkeepLong, 'extra');
-    resItem('point', TEXT.pointsLong, 'extra');
+    this.upkeepVal = resItem('upkeep', TEXT.upkeepLong, 'extra');
+    this.pointVal = resItem('point', TEXT.pointsLong, 'extra');
     const helpBtn = el('button', 'box help-btn', TEXT.help);
     this.help = el('div', 'box help');
     this.help.style.display = 'none';
@@ -120,10 +132,10 @@ export class Hud {
 
     // ---------- party strip (own layout): the 10 party slots ----------
     const party = el('div', 'box party-strip');
-    for (const p of DATA.party) {
+    for (const p of this.partySlots()) {
       const b = el('button', `party-slot ${p.kind}`);
-      const sp = p.species ? ctx.sprites[p.species] : null;
-      if (sp?.portrait) b.appendChild(img(sp.portrait, 'party-slot-icon'));
+      const face = p.species ? ctx.portraits[p.species] : null;
+      if (face) b.appendChild(img(face, 'party-slot-icon'));
       else if (p.species) b.appendChild(img(icon('hero'), 'party-slot-icon pixel'));
       const count = el('span', 'party-slot-count');
       const label = el('span', 'party-slot-info');
@@ -138,9 +150,8 @@ export class Hud {
     // ---------- idle workers (StarCraft II) ----------
     this.idleBtn = el('button', 'box idle-btn');
     this.idleBtn.title = TEXT.idleLong;
-    const worker = DATA.party.find((p) => p.kind === 'worker')!.species!;
-    const wsp = ctx.sprites[worker];
-    if (wsp?.portrait) this.idleBtn.appendChild(img(wsp.portrait, 'idle-icon'));
+    const worker = this.partySlots().find((p) => p.kind === 'worker')!.species!;
+    if (ctx.portraits[worker]) this.idleBtn.appendChild(img(ctx.portraits[worker], 'idle-icon'));
     this.idleCount = el('span', 'idle-count', '0');
     this.idleBtn.appendChild(this.idleCount);
     this.idleBtn.addEventListener('click', () => this.selectIdleWorker());
@@ -179,7 +190,12 @@ export class Hud {
     this.cardEl = el('div', 'box card');
     for (let i = 0; i < CARD_SLOTS; i++) {
       const b = el('button', 'slot');
-      b.addEventListener('click', () => this.press(i));
+      // a long press on a skill (touch) turns its auto-cast on or off, like a right click
+      let hold = 0, held = false;
+      b.addEventListener('pointerdown', (e) => { held = false; if (e.pointerType !== 'mouse') hold = window.setTimeout(() => { held = this.toggleAuto(i); if (!held && this.card[i]) { this.showTip(this.card[i]!, true); held = true; } }, CONFIG.input.longPressMs); });
+      for (const t of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(t, () => clearTimeout(hold));
+      b.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!held) this.toggleAuto(i); });
+      b.addEventListener('click', () => { if (!held) this.press(i); held = false; });
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && this.card[i]) this.showTip(this.card[i]!, false); });
       b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') this.tooltip.hide(); });
       this.slots.push(b);
@@ -190,8 +206,13 @@ export class Hud {
     this.deselect = el('button', 'box deselect', TEXT.deselect);
     this.deselect.addEventListener('click', () => this.clearSelection());
 
-    root.append(topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.status, this.hint, this.console, this.tooltip.el, this.deselect);
-    shield(topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.console, this.tooltip.el, this.deselect);
+    this.toast = el('div', 'match-toast');
+    this.guide = el('div', 'box guide');
+    this.guide.style.display = 'none';
+    ctx.say = (k, a) => this.say(k, a);
+    controls.cardKey = (k) => this.cardKey(k);
+    root.append(this.toast, this.guide, topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.status, this.hint, this.console, this.tooltip.el, this.deselect);
+    shield(this.guide, topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.console, this.tooltip.el, this.deselect);
 
     // keep the camera centred on the part of the screen the layout's bottom block leaves free
     const inset = () => this.measureInset();
@@ -209,6 +230,51 @@ export class Hud {
       this.tooltip.hide();
       e.stopImmediatePropagation();
     }, { capture: true, signal });
+  }
+
+  private partySlots() {
+    const G = this.ctx.world.game;
+    return G ? G.rules.parties[this.ctx.localTeam].slots.map((p) => ({ kind: p.kind, species: p.species, tier: p.kind === 'sub' ? 4 : p.kind === 'legend' ? 5 : 1 })) : DATA.party;
+  }
+
+  /** A short message over the console (Warcraft III's yellow lines). */
+  say(key: string, arg?: string) {
+    const f = TEXT.g.note[key];
+    if (!f) return;
+    this.toast.textContent = f(arg ?? '');
+    this.toast.classList.remove('show');
+    void this.toast.offsetWidth;
+    this.toast.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => this.toast.classList.remove('show'), 2600);
+  }
+
+  /** A hotkey of the open card (matches). */
+  private cardKey(key: string): boolean {
+    if (document.body.dataset.screen !== 'game') return false;
+    if (key === 'F1') { this.selectIdleWorker(); return true; }
+    if (key === 'Tab') { this.nextLead(); return true; }
+    if (!this.ctx.world.game || key.length !== 1) return false;
+    const i = this.card.findIndex((c) => c?.key === key);
+    if (i < 0) return false;
+    this.press(i);
+    return true;
+  }
+
+  /** Tab: the next kind of Pokémon in the selection leads the card (StarCraft's subgroups). */
+  private nextLead() {
+    const sq = this.ctx.sel.squads(this.ctx.world);
+    if (sq.length < 2) return;
+    const lead = sq[0].species, k = sq.findIndex((s) => s.species !== lead);
+    if (k > 0) this.ctx.sel.set([...sq.filter((s) => s.species !== lead), ...sq.filter((s) => s.species === lead)]);
+  }
+
+  private toggleAuto(i: number): boolean {
+    const c = this.card[i], sq = this.ctx.sel.squads(this.ctx.world);
+    if (!c || c.skill === undefined || c.auto === undefined || !sq.length) return false;
+    const id = sq[0].g?.skills[c.skill];
+    this.ctx.issue({ t: 'auto', squads: sq.filter((q) => q.g?.skills[c.skill!] === id).map((q) => q.id), slot: c.skill, on: !c.auto });
+    return true;
   }
 
   /** Removes the HUD (it is rebuilt when the language changes). */
@@ -268,13 +334,13 @@ export class Hud {
   }
 
   private selectSpecies(species: string) {
-    const mine = this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && s.species === species);
+    const mine = this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && (s.species === species || (DATA.species[s.species].megaOf ?? '') === species || DATA.species[s.species].line[0] === species || DATA.species[DATA.species[s.species].megaOf ?? '']?.line[0] === species));
     if (!mine.length) return;
     this.ctx.sel.set(mine);
   }
 
   private idleWorkers(): Squad[] {
-    return this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && DATA.species[s.species]?.class === 'worker' && !s.order);
+    return this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && DATA.species[s.species]?.class === 'worker' && !s.order && !s.g?.job && !s.g?.evo);
   }
 
   private selectIdleWorker() {
@@ -288,7 +354,7 @@ export class Hud {
   // ---------------- command card ----------------
 
   private showTip(c: Cmd, touch: boolean) {
-    this.tooltip.show(c, !c.wired && !c.sub && c.id !== 'back', touch);
+    this.tooltip.show(c, !c.wired && !c.sub && !c.give && !c.place && c.skill === undefined && c.id !== 'back', touch, this.ctx.world.teams[this.ctx.localTeam]?.res);
   }
 
   private press(i: number) {
@@ -301,11 +367,38 @@ export class Hud {
     if (c.wired === 'stop') { this.controls.stopSelected(); return; }
     if (c.wired === 'hold') { this.controls.holdSelected(); return; }
     if (c.wired === 'reinforce') { this.controls.reinforceSelected(); return; }
+    if (c.price && !this.canPay(c)) return;
+    if (c.give) { this.ctx.issue(c.give); if (touch) this.showTip(c, true); if (c.give.t === 'evolve' || c.give.t === 'plate') { this.subs = []; this.tooltip.hide(); } return; }
+    if (c.place) { this.subs = []; this.tooltip.hide(); this.controls.startPlacing(c.place); return; }
+    if (c.skill !== undefined) { this.tooltip.hide(); this.controls.startCast(c.skill); return; }
     if (c.wired) { this.controls.setTargeting(this.controls.targeting === c.wired ? null : c.wired); return; }
     // not built yet: say so (on touch there is no hover, so the tap shows the tooltip)
     this.showTip(c, true);
     if (!touch) this.slots[i].classList.add('nope');
     setTimeout(() => this.slots[i].classList.remove('nope'), 300);
+  }
+
+  /** Says what is missing when a price can't be paid. */
+  private canPay(c: Cmd): boolean {
+    const res = this.ctx.world.teams[this.ctx.localTeam].res;
+    for (let k = 0; k < 3; k++) if (res[k] < c.price![k]) { this.say(['needBerries', 'needStones', 'needMega'][k]); return false; }
+    return true;
+  }
+
+  /** Cooldowns, what can be paid, and auto-cast marks, kept up between redraws. */
+  private liveCard() {
+    const res = this.ctx.world.teams[this.ctx.localTeam]?.res, sq = this.ctx.sel.squads(this.ctx.world)[0], t = this.ctx.world.tick;
+    this.card.forEach((c, i) => {
+      if (!c) return;
+      const b = this.slots[i];
+      if (c.price && res) b.classList.toggle('poor', !c.lock && c.price.some((v, k) => res[k] < v));
+      if (c.skill !== undefined && sq?.g) {
+        const s = SKILLS[sq.g.skills[c.skill]], left = Math.max(0, sq.g.cd[c.skill] - t) / 20;
+        b.style.setProperty('--cd', `${s && left > 0 ? Math.min(100, (left / s.cd) * 100) : 0}%`);
+        const lab = b.querySelector<HTMLElement>('.slot-cd');
+        if (lab) { const txt = left > 0 ? `${Math.ceil(left)}` : sq.g.skills[c.skill] === 'iceShard' ? `×${sq.g.n.shards ?? 0}` : ''; if (lab.textContent !== txt) lab.textContent = txt; }
+      }
+    });
   }
 
   private drawCard() {
@@ -317,12 +410,16 @@ export class Hud {
       b.removeAttribute('title');
       delete b.dataset.cmd;
       if (!c) { b.classList.add('empty'); return; }
-      const poke = c.icon.startsWith('poke:') ? this.ctx.sprites[c.icon.slice(5)]?.portrait : null;
-      b.appendChild(img(poke ?? icon(c.icon), poke ? 'slot-icon portrait-icon' : 'slot-icon'));
+      const poke = c.icon.startsWith('poke:') ? this.ctx.portraits[c.icon.slice(5)] : null;
+      const bpic = c.place ? this.ctx.buildingPic?.(c.place) : null;
+      b.appendChild(img(bpic ?? poke ?? icon(c.icon), bpic ? 'slot-icon building-icon' : poke ? 'slot-icon portrait-icon' : 'slot-icon'));
       if (c.key && c.key.length === 1) b.appendChild(el('span', 'slot-key', c.key));
       b.appendChild(el('span', 'slot-name', c.name));
       if (c.lock) { b.classList.add('locked'); b.appendChild(img(icon('lock'), 'over-lock')); }
-      else if (!c.wired && !c.sub && c.id !== 'back') b.classList.add('unwired');
+      else if (!c.wired && !c.sub && !c.give && !c.place && c.skill === undefined && c.id !== 'back') b.classList.add('unwired');
+      if (c.lit) b.classList.add('lit');
+      if (c.skill !== undefined) { b.classList.add('skill'); if (c.auto && !c.lock) b.classList.add('auto'); b.appendChild(el('span', 'slot-cd', '')); }
+      if (c.price && !c.lit) { const pr = el('span', 'slot-price'); (['berry', 'stone', 'mega'] as const).forEach((ic, k) => { if (c.price![k]) { const q = el('span', `p-${ic}`, String(c.price![k])); pr.appendChild(q); } }); b.appendChild(pr); }
       if (c.sub) b.classList.add('has-sub');
       b.dataset.cmd = c.id;
     });
@@ -353,23 +450,29 @@ export class Hud {
     }
     const sub = this.subs[this.subs.length - 1] ?? null;
     const lead = sel.kind === 'squads' ? sel.squads[0].species : sel.kind === 'building' ? `${sel.building.id}` : '';
-    const cardSig = `${sel.kind}|${lead}|${sub}|${this.ctx.tier}`;
+    const inMatch = !!this.ctx.world.game;
+    const cardSig = `${sel.kind}|${lead}|${sub}|${this.ctx.tier}${inMatch ? `|${Math.floor(this.ctx.world.tick / 5)}|${sel.kind === 'squads' ? sel.squads.length : ''}` : ''}`;
     if (cardSig !== this.cardSig) {
       this.cardSig = cardSig;
-      this.card = cardFor(sel, sub, this.ctx.tier);
-      this.drawCard();
+      this.card = cardFor(this.ctx.world, sel, sub, this.ctx.tier, this.ctx.localTeam);
+      // (a match's card changes with the match: worked out a few times a second, redrawn when it looks different)
+      const look = JSON.stringify(this.card.map((q) => q && [q.id, q.name, q.icon, q.lock, q.lit, q.price, q.auto, q.key, q.place ? !!this.ctx.buildingPic?.(q.place) : 0]));
+      if (look !== this.cardLook || !inMatch) { this.cardLook = look; this.drawCard(); }
       this.cardEl.classList.toggle('sub-open', !!sub);
     }
+    if (inMatch) this.liveCard();
     const t = this.controls.targeting;
     // Reinforce shows when it's working (owner, 2026-12-09): lit while the repeat is on, pulsing while healing
     const squads = sel.kind === 'squads' ? sel.squads : [];
     const repeat = squads.some((q) => q.reinforceToggle), healing = squads.some((q) => this.ctx.world.healing(q));
     for (const b of this.slots) {
-      b.classList.toggle('active', (!!t && b.dataset.cmd === t) || (b.dataset.cmd === 'reinforce' && repeat));
+      b.classList.toggle('active', (!!t && b.dataset.cmd === t) || (!!this.controls.casting && b.dataset.cmd === `skill${this.controls.casting.slot + 1}`) || (b.dataset.cmd === 'reinforce' && repeat));
       if (b.dataset.cmd === 'reinforce') b.classList.toggle('healing', healing);
     }
-    this.hint.style.display = t ? 'block' : 'none';
-    if (t) this.hint.textContent = TEXT.targetHint[t];
+    const cst = this.controls.casting, plc = this.controls.placing;
+    const hint = t === 'gather' ? TEXT.g.gatherHint : t === 'rally' ? TEXT.g.rallyHint : t ? TEXT.targetHint[t] ?? '' : cst ? TEXT.g.castHint((TEXT.g.skills[cst.id] ?? [cst.id])[0]) : plc ? `${TEXT.buildings[plc]}: ${TEXT.g.placeHint}` : '';
+    this.hint.style.display = hint ? 'block' : 'none';
+    if (hint && this.hint.textContent !== hint) this.hint.textContent = hint;
 
     this.slowAcc += dt;
     if (this.slowAcc >= 0.25) {
@@ -378,8 +481,36 @@ export class Hud {
       this.updateTop();
       this.updateGroups();
       const res = this.ctx.world.teams[this.ctx.localTeam]?.res;
-      if (res) this.resVals.forEach((v, k) => { const t = String(res[k]); if (v.textContent !== t) v.textContent = t; });
+      const G = this.ctx.world.game;
+      if (G) {
+        const up = G.upkeep(this.ctx.localTeam), held = G.points.filter((p) => p.team === this.ctx.localTeam).length;
+        this.setText(this.upkeepVal, `-${Math.round(up)}`); this.upkeepVal.parentElement!.title = TEXT.g.upkeepVal(Math.round(up));
+        this.setText(this.pointVal, `${held}/${G.points.length}`); this.pointVal.parentElement!.title = TEXT.g.pointsVal(held, G.points.length);
+        this.stepGuide();
+      }
+      if (res) this.resVals.forEach((v, k) => { const t = String(Math.floor(res[k])); if (v.textContent !== t) v.textContent = t; });
     }
+  }
+
+  private setText(e: HTMLElement, t: string) { if (e.textContent !== t) e.textContent = t; }
+
+  /** The short guide for new players (solo): one step at a time, done by doing it. */
+  private stepGuide() {
+    const G = this.ctx.world.game!, team = this.ctx.localTeam, w = this.ctx.world;
+    if (!this.guideOn) { if (this.guide.style.display !== 'none') this.guide.style.display = 'none'; return; }
+    const mine = w.squads.filter((s) => s.team === team), has = (k: string) => G.structs.some((b) => b.team === team && b.key === k);
+    const done = [
+      mine.filter((s) => DATA.species[s.species].class === 'worker').length > ECON.start.workers, G.tg[team].stats.stones > 0 || mine.some((s) => s.g!.job?.k === 'gather' && s.g!.job.res === 'stone'),
+      has('campfire') || has('center'), mine.some((s) => DATA.species[s.species].class !== 'worker'), has('mine'), mine.some((s) => DATA.species[s.species].stage !== 'first' && DATA.species[s.species].stage !== 'single'), false,
+    ];
+    const step = done.indexOf(false);
+    if (step === this.guideStep) return;
+    this.guideStep = step;
+    this.guide.innerHTML = '';
+    this.guide.style.display = '';
+    const close = el('button', 'guide-close', TEXT.g.guide.close);
+    close.addEventListener('click', () => { this.guideOn = false; this.guide.style.display = 'none'; });
+    this.guide.append(el('div', 'guide-head', `${TEXT.g.guide.title} ${step + 1}/${done.length}`), el('div', 'guide-text', TEXT.g.guide.steps[step]), close);
   }
 
   /** Group buttons: the first squad's portrait and how many squads, dim when empty. */
@@ -391,7 +522,7 @@ export class Hud {
         const first = ids.length ? w.squadById.get(ids[0])! : null;
         b.classList.toggle('empty', !first);
         const icon = b.querySelector<HTMLImageElement>('.group-icon')!;
-        const src = first ? this.ctx.sprites[first.species]?.portrait ?? '' : '';
+        const src = first ? this.ctx.portraits[first.species] ?? '' : '';
         if (icon.getAttribute('src') !== src) { if (src) icon.src = src; else icon.removeAttribute('src'); }
         b.querySelector('.group-count')!.textContent = ids.length > 1 ? `${ids.length}` : '';
       });
@@ -404,15 +535,16 @@ export class Hud {
     this.clockEl.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     const mine = this.ctx.world.squads.filter((q) => q.team === this.ctx.localTeam);
     for (const p of this.partyCells) {
-      const n = p.species ? mine.filter((q) => q.species === p.species).length : 0;
+      const of = (q: Squad) => (DATA.species[q.species].megaOf ? DATA.species[DATA.species[q.species].megaOf!].line[0] : DATA.species[q.species].line[0]) === p.species;
+      const n = p.species ? mine.filter(of).length : 0;
       const locked = !p.species || tier < p.tier;
       p.btn.classList.toggle('locked', locked);
       p.btn.classList.toggle('alive', n > 0);
       p.count.textContent = n ? `${n}` : '';
-      const sq = p.species ? mine.filter((q) => q.species === p.species) : [];
+      const sq = p.species ? mine.filter(of) : [];
       p.btn.style.setProperty('--hp', `${sq.length ? Math.round((sq.reduce((a, q) => a + q.hp / q.maxHp, 0) / sq.length) * 100) : 0}%`);
       const name = p.species ? pokeName(p.species) : '';
-      const kind = TEXT.partySlot[DATA.party[this.partyCells.indexOf(p)].kind];
+      const kind = TEXT.partySlot[this.partySlots()[this.partyCells.indexOf(p)].kind];
       p.btn.title = !p.species ? `${kind}: ${TEXT.partyEmpty}` : tier < p.tier ? `${kind}: ${TEXT.heroLocked(name, p.tier)}` : `${kind}: ${name}. ${TEXT.partyAlive(n)}`;
     }
     const idle = this.idleWorkers().length;
@@ -426,8 +558,9 @@ export class Hud {
     const sig = sel.kind === 'squads'
       ? sel.squads.map((s) => `${s.id}:${s.order?.type ?? 'idle'}:${s.hp}:${s.members.length}`).join('|')
       : sel.kind === 'building' ? `b${sel.building.id}:${this.ctx.construction}:${this.ctx.tier}:${this.ctx.packId}` : 'none';
-    if (sig === this.panelSig) return;
-    this.panelSig = sig;
+    const live = this.ctx.world.game ? `${Math.floor(this.ctx.world.tick / 5)}` : '';
+    if (sig + live === this.panelSig) return;
+    this.panelSig = sig + live;
     const p = this.selPanel;
     p.innerHTML = '';
     p.className = 'box selection';
@@ -440,10 +573,10 @@ export class Hud {
     const grid = el('div', 'party');
     const max = 12;
     for (const s of sel.squads.slice(0, max)) {
-      const sp = this.ctx.sprites[s.species];
+      const face = this.ctx.portraits[s.species];
       const cell = el('button', 'party-cell');
       cell.title = `${pokeName(s.species)} (${s.members.length})`;
-      if (sp.portrait) cell.appendChild(img(sp.portrait, 'party-icon'));
+      if (face) cell.appendChild(img(face, 'party-icon'));
       cell.append(el('span', 'party-count', `${s.members.length}`), hpBar(s.hp / s.maxHp, false));
       // StarCraft: click selects just that squad, Shift+click drops it from the selection
       cell.addEventListener('click', (e) => {
@@ -457,16 +590,16 @@ export class Hud {
   }
 
   private drawSquad(s: Squad) {
-    const sp = this.ctx.sprites[s.species];
+    const face = this.ctx.portraits[s.species], g = s.g, G = this.ctx.world.game;
     const sp0 = DATA.species[s.species];
     const kit = sp0 ? { cls: sp0.class, passive: sp0.kit?.passive ?? '' } : null;
     const enemy = s.team !== this.ctx.localTeam;
-    if (sp.portrait) this.portraitBox.appendChild(img(sp.portrait, 'portrait'));
+    if (face) this.portraitBox.appendChild(img(face, 'portrait'));
     const info = el('div', 'sel-info');
     const name = el('div', 'sel-name', pokeName(s.species));
     if (enemy) name.appendChild(el('span', 'sel-tag enemy', TEXT.enemy));
     const cls = TEXT.classes[kit?.cls ?? 'none'];
-    info.append(name, el('div', 'sel-sub', `${cls} · ${TEXT.squadInfo(s.members.length)}`), hpBar(s.hp / s.maxHp, true));
+    info.append(name, el('div', 'sel-sub', g ? `${cls} · ${TEXT.g.hpNums(Math.ceil(s.hp), Math.round(s.maxHp))} ${TEXT.hp}` : `${cls} · ${TEXT.squadInfo(s.members.length)}`), hpBar(s.hp / s.maxHp, true));
     // member pips: how many of the squad's Pokémon are alive (Reinforce brings the rest back)
     const max = s.slots.length;
     if (max > 1) {
@@ -478,17 +611,20 @@ export class Hud {
       info.appendChild(pips);
     }
     if (kit?.cls === 'worker') {
-      const st = hpBar(1, true, TEXT.stamina, 'stamina');
+      const st = hpBar(g ? g.stam / ECON.stamina.max : 1, true, TEXT.stamina, 'stamina');
       st.title = TEXT.staminaLong;
       info.appendChild(st);
     }
-    info.appendChild(el('div', 'sel-order', TEXT.orders[s.order?.type ?? 'idle']));
+    if (g?.evo) { const c = el('div', 'build-bar'); c.style.setProperty('--p', `${Math.round((1 - g.evo.left / g.evo.total) * 100)}%`); c.appendChild(el('span', '', TEXT.g.jobs.evolving)); info.appendChild(c); }
+    else info.appendChild(el('div', 'sel-order', g && !enemy ? this.jobText(s, g) : TEXT.orders[s.order?.type ?? 'idle'] ?? ''));
+    if (g && G) info.appendChild(el('div', 'sel-stats', TEXT.g.stats(Math.round(G.fx.baseHit(s) * 5 * G.fx.power(s, null, null)), Math.round(G.fx.defOf(s)), s.speed.toFixed(1)) + (g.kills ? ` · ${TEXT.g.kills(g.kills)}` : '')));
     // held item and passive
-    const passive = kit ? TEXT.passiveNames[kit.passive] : null;
+    const passive = g ? TEXT.g.passives[g.passive] : kit ? TEXT.passiveNames[kit.passive] : null;
     const row = el('div', 'sel-slots');
     const itemL = el('span', 'slot-pill');
     itemL.title = TEXT.itemLong;
-    itemL.append(el('span', 'slots-label', TEXT.item), el('span', '', TEXT.itemNone));
+    if (g?.item) { itemL.title = TEXT.g.items[g.item]?.[1] ?? ''; itemL.append(img(icon(`item:${g.item}`), 'pill-icon'), el('span', '', TEXT.g.items[g.item]?.[0] ?? g.item)); }
+    else itemL.append(el('span', 'slots-label', TEXT.item), el('span', '', TEXT.itemNone));
     row.appendChild(itemL);
     if (passive) {
       const pl = el('span', 'slot-pill');
@@ -500,7 +636,65 @@ export class Hud {
     this.selPanel.appendChild(info);
   }
 
+  /** What a squad is doing, for the panel. */
+  private jobText(s: Squad, g: SquadGame): string {
+    const J = TEXT.g.jobs, j = g.job;
+    if (s.order?.type === 'cast') return J.cast;
+    if (!j) return s.order?.type === 'attackB' ? TEXT.orders.attack : g.inside ? J.inside : TEXT.orders[s.order?.type ?? 'idle'] ?? '';
+    if (g.ph === 'toShelter' || g.ph === 'sheltered') return J.shelter;
+    if (g.ph === 'resting' || g.ph === 'ground' || g.ph === 'wait') return j.k === 'heal' ? J.heal : J[g.ph];
+    if (g.ph === 'back') return J.back;
+    if (j.k === 'gather') return J[j.res];
+    if (g.ph === 'tree' || g.ph === 'chop' || g.ph === 'haul') return J.tree;
+    return j.k === 'place' ? J.build : J[j.k] ?? '';
+  }
+
+  /** A building of a match: HP, progress and wood, what is in training, who is inside. */
+  private drawStruct(st: Struct, player: boolean) {
+    const G = this.ctx.world.game!, w = this.ctx.world, pic = this.buildingPortrait(st);
+    this.portraitBox.appendChild(img(pic ?? icon(`b:${st.key}`), pic ? 'portrait building-pic' : 'portrait pixel'));
+    const info = el('div', 'sel-info'), name = el('div', 'sel-name', TEXT.buildings[st.key] ?? st.key);
+    if (!player) name.appendChild(el('span', 'sel-tag enemy', TEXT.enemy));
+    const sub = [TEXT.g.hpNums(Math.ceil(st.hp), st.maxHp) + ` ${TEXT.hp}`];
+    if (st.kind === 'command') sub.unshift(TEXT.tierBadge(st.tier));
+    info.append(name, el('div', 'sel-sub', sub.join(' · ')), hpBar(st.hp / st.maxHp, true));
+    if (st.construction) {
+      const c = el('div', 'build-bar');
+      c.style.setProperty('--p', `${Math.round(st.progress * 100)}%`);
+      c.appendChild(el('span', '', TEXT.g.progress(Math.round(st.progress * 100))));
+      info.append(c, el('div', 'sel-order', TEXT.g.woodLeft(st.wood, st.woodNeed)));
+    } else if (player && st.queue.length) {
+      const row = el('div', 'queue');
+      row.title = TEXT.g.queueTip;
+      st.queue.forEach((q, k) => {
+        const b = el('button', 'queue-item');
+        const face = q.t === 'unit' || q.t === 'hero' ? this.ctx.portraits[q.id] : null;
+        const ic = q.t === 'tier' ? 'tierUp' : q.t === 'shard' ? 'shard' : q.t === 'plate' ? q.id : q.id.startsWith('skill') ? 'skill1' : 'research';
+        b.appendChild(img(face ?? icon(ic), 'queue-icon'));
+        b.title = `${q.t === 'unit' || q.t === 'hero' || q.t === 'shard' ? pokeName(q.id) : q.t === 'tier' ? TEXT.tierBadge(Number(q.id)) : q.t === 'plate' ? TEXT.plates[q.id.slice(6)] : researchName(q.id)}: ${TEXT.g.queueTip}`;
+        if (k === 0) b.style.setProperty('--p', `${Math.round((1 - q.left / q.total) * 100)}%`);
+        b.addEventListener('click', () => this.ctx.issue({ t: 'cancelItem', b: st.id, k }));
+        row.appendChild(b);
+      });
+      info.appendChild(row);
+    } else {
+      const inside = w.squads.filter((s) => s.team === st.team && (s.g?.inside === st.id || (s.g?.ph === 'resting' && s.g.job && 'b' in s.g.job && s.g.job.b === st.id)));
+      const room = st.kind === 'center' ? ECON.slots.center : st.kind === 'campfire' ? ECON.slots.campfire : st.kind === 'mine' ? ECON.slots.mine : BUILDINGS[st.key].shelter;
+      if (player && (inside.length || st.kind === 'center' || st.kind === 'campfire' || st.kind === 'mine')) {
+        const row = el('div', 'queue');
+        for (const s of inside) { const b = el('button', 'queue-item'); if (this.ctx.portraits[s.species]) b.appendChild(img(this.ctx.portraits[s.species], 'queue-icon')); b.addEventListener('click', () => this.ctx.sel.set([s])); row.appendChild(b); }
+        row.appendChild(el('span', 'sel-order', `${inside.length}/${room}`));
+        info.appendChild(row);
+      }
+      info.appendChild(el('div', 'sel-desc', TEXT.buildingDesc[st.key] ?? ''));
+    }
+    void G;
+    this.selPanel.appendChild(info);
+  }
+
   private drawBuilding(b: Building, player: boolean) {
+    const st = this.ctx.world.game?.struct(b.id);
+    if (st) { this.drawStruct(st, player); return; }
     const key = buildingKey(b);
     const pic = this.buildingPortrait(b);
     this.portraitBox.appendChild(img(pic ?? icon(`b:${key}`), pic ? 'portrait building-pic' : 'portrait pixel'));

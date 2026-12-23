@@ -17,7 +17,7 @@ export class Tooltip {
     this.el.style.display = 'none';
   }
 
-  show(c: Cmd, notInTest: boolean, autoHide = false) {
+  show(c: Cmd, notInTest: boolean, autoHide = false, have?: readonly number[]) {
     const t = this.el;
     t.innerHTML = '';
     const head = el('div', 'tip-head');
@@ -34,7 +34,19 @@ export class Tooltip {
       }
       t.appendChild(cost);
     }
+    if (c.price) {
+      const cost = el('div', 'tip-cost');
+      (['berry', 'stone', 'mega'] as const).forEach((ic, k) => {
+        if (!c.price![k]) return;
+        const s = el('span', 'tip-res');
+        s.append(img(icon(ic), 'tip-res-icon'), el('span', have && have[k] < c.price![k] ? 'tip-short' : '', String(c.price![k])));
+        cost.appendChild(s);
+      });
+      if (c.time) { const s = el('span', 'tip-res'); s.append(img(icon('clock'), 'tip-res-icon'), el('span', '', TEXT.g.time(Math.round(c.time)))); cost.appendChild(s); }
+      t.appendChild(cost);
+    }
     if (c.tip) t.appendChild(el('div', 'tip-text', c.tip));
+    for (const n of c.notes ?? []) t.appendChild(el('div', 'tip-note', n));
     if (c.lock) t.appendChild(el('div', 'tip-lock', c.lock));
     else if (notInTest) t.appendChild(el('div', 'tip-soon', TEXT.soonTip));
     t.style.display = 'block';

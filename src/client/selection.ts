@@ -30,6 +30,7 @@ export class Selection {
   /** Drops squads that no longer exist. */
   prune(world: World) {
     for (const id of [...this.ids]) if (!world.squadById.has(id)) this.ids.delete(id);
+    if (this.building && world.game && !world.game.struct(this.building.id)) this.building = null;
     for (let g = 0; g < this.groups.length; g++) this.groups[g] = this.groups[g].filter((id) => world.squadById.has(id));
   }
 

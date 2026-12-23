@@ -336,3 +336,42 @@ body.targeting #game { cursor: crosshair; }
   .group-btn { width: 28px; height: 28px; }
   .group-icon { width: 20px; height: 20px; }
 }
+
+/* ---------- matches: prices, cooldowns, queues, messages, guide ---------- */
+.slot .slot-price { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 3px; font-size: 9px; line-height: 10px; pointer-events: none; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.slot .slot-price ~ .slot-name, .slot:has(.slot-price) .slot-name { display: none; }
+.slot .p-berry { color: #9cc8ff; } .slot .p-stone { color: #e4e4ea; } .slot .p-mega { color: #e8a8ff; }
+.slot.poor .slot-price { color: #ff8078; } .slot.poor .slot-price span { color: #ff8078; } .slot.poor .slot-icon { opacity: 0.55; }
+.slot.skill::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--cd, 0%); background: rgba(16, 20, 40, 0.62); pointer-events: none; }
+.slot .slot-cd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: #fff; text-shadow: 0 0 3px #000, 0 1px 0 #000; z-index: 2; pointer-events: none; }
+.slot.auto::before { content: ''; position: absolute; inset: 1px; border: 2px solid #f8d038; border-radius: 4px; animation: autocast 1.6s linear infinite; pointer-events: none; z-index: 1; }
+@keyframes autocast { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.4; } }
+.slot.lit { outline: 2px solid #58c048; outline-offset: -2px; }
+.slot.lit .over-lock { display: none; } .slot.lit.locked { opacity: 1; }
+.tip-note { font-size: 11px; opacity: 0.75; margin-top: 2px; } .tip-short { color: #e04848; font-weight: 600; }
+.match-toast { position: absolute; left: 50%; bottom: calc(var(--inset, 180px) + 44px); transform: translateX(-50%); padding: 4px 12px; color: #fff4b8; font-size: 16px; text-align: center; text-shadow: 0 0 4px #000, 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; opacity: 0; pointer-events: none; transition: opacity 0.25s; max-width: 80vw; z-index: 6; }
+.match-toast.show { opacity: 1; }
+.queue { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+.queue-item { position: relative; width: 34px; height: 34px; padding: 2px; border: 2px solid #586878; border-radius: 4px; background: #f8f8f8; overflow: hidden; cursor: pointer; }
+.queue-item::after { content: ''; position: absolute; left: 0; bottom: 0; height: 5px; width: var(--p, 0%); background: #48b0f8; }
+.queue-item:hover { border-color: #e04848; }
+.queue-icon { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+.build-bar { position: relative; overflow: hidden; }
+.build-bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); background: rgba(248, 200, 64, 0.55); }
+.build-bar span { position: relative; }
+.sel-stats { font-size: 12px; opacity: 0.85; } .pill-icon { width: 14px; height: 14px; image-rendering: pixelated; vertical-align: -2px; margin-right: 3px; }
+.guide { position: absolute; left: calc(var(--safe-l, 0px) + 10px); top: calc(var(--safe-t, 0px) + 58px); width: 250px; padding: 8px 10px 10px; z-index: 5; font-size: 13px; line-height: 1.35; }
+.guide-head { font-weight: 600; font-size: 12px; opacity: 0.7; margin-bottom: 3px; }
+.guide-close { margin-top: 6px; border: 2px solid #586878; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 12px; padding: 1px 8px; cursor: pointer; }
+@media (max-width: 720px), (max-height: 480px) { .guide { width: 200px; font-size: 11px; top: 44px; } .match-toast { font-size: 13px; } }
+/* numbers in a font whose 2 and 8 can't be mixed up at this size */
+.res-val, .slot-price, .slot-cd, .sel-sub, .sel-stats, .clock-val, .tier-badge, .tip-res, .pip-text, .idle-count, .queue, .group-count { font-family: 'Jersey 15', var(--font-ko), ui-monospace, monospace; }
+.res-val { font-size: 1.3em; font-weight: 400; line-height: 1; } .sel-sub, .sel-stats, .tip-res, .pip-text { font-size: 16px; font-weight: 400; }
+.slot .slot-price { font-size: 14px; line-height: 13px; font-weight: 400; background: rgba(24, 28, 48, 0.66); }
+.building-icon { width: 44px; height: 40px; object-fit: contain; image-rendering: auto; margin-bottom: 8px; }
+.slot:has(.slot-price) .portrait-icon { margin-bottom: 8px; width: 36px; height: 36px; }
+/* StarCraft layout: tier and clock beside the menu, idle workers over the minimap */
+body[data-layout="sc1"] .top-center { display: flex; position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t, 0px) + 8px); }
+body[data-layout="sc1"] .idle-btn { display: flex; position: absolute; right: calc(var(--safe-r, 0px) + 10px); bottom: calc(var(--inset, 180px) + 10px); padding: 2px 6px; gap: 4px; align-items: center; cursor: pointer; }
+body[data-layout="sc1"] .idle-btn.none { display: none; } .idle-icon { width: 34px; height: 34px; image-rendering: pixelated; }
+@media (max-width: 720px) { body[data-layout="sc1"] .top-center { top: 44px; left: auto; right: 8px; transform: none; font-size: 11px; padding: 2px 8px; } .slot .slot-price { font-size: 10px; line-height: 10px; } }

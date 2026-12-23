@@ -25,10 +25,19 @@ interface Cell {
   bitmaps: ImageBitmap[];
   sway: Sway[];
   anims: Anim[];
+  land: Sprite | null;
+  water: Sprite | null;
 }
 
 /** How the view creates sprites for one instance (anchor, scale, sway and animations are the view's look). */
 export type MakeInst = (inst: Inst) => { s: Sprite; sway?: Sway; anim?: Anim };
+
+/** Another picture for a tile's thing (a thinner bush, a smaller rock). */
+export interface Dress { tex: Texture; ax: number; ay: number }
+function dress(s: Sprite, d: Dress | null) {
+  if (!d) { s.visible = false; return; }
+  s.visible = true; s.texture = d.tex; s.anchor.set(d.ax / d.tex.width, d.ay / d.tex.height);
+}
 
 const nearestTex = (t: Texture) => { t.source.scaleMode = 'nearest'; return t; };
 
@@ -58,6 +67,7 @@ export class ChunkStream {
     private makeInst: MakeInst,
     chunkPx: number,
   ) {
+    this.r = { ...r, chunks: [...r.chunks] }; // (repainted chunks stay this match's own)
     this.margin = chunkPx * 0.5;
     this.keep = chunkPx * 1.5;
     const byCell = new Map<number, Chunk>();
@@ -71,7 +81,7 @@ export class ChunkStream {
       const ch = byCell.get(index) ?? null;
       this.cells.push({
         index, x: ch ? ch.x : gx0 + col * size, y: ch ? ch.y : gy0 + row * size, w: ch ? ch.w : size, h: ch ? ch.h : size,
-        chunk: ch, occ: [], insts: [], state: 'cold', cancelled: false, sprites: [], textures: [], bitmaps: [], sway: [], anims: [],
+        chunk: ch, occ: [], insts: [], state: 'cold', cancelled: false, sprites: [], textures: [], bitmaps: [], sway: [], anims: [], land: null, water: null,
       });
     }
     r.occluders.forEach((o, i) => this.cells[o.cell]?.occ.push(i));
@@ -141,8 +151,8 @@ export class ChunkStream {
       if (land) c.textures.push(land);
       if (water) c.textures.push(water);
       c.textures.push(...pages.values());
-      if (land) { const s = new Sprite(land); s.position.set(c.x, c.y); this.layers.ground.addChild(s); c.sprites.push(s); }
-      if (water) { const s = new Sprite(water); s.position.set(c.x, c.y); this.layers.water.addChild(s); c.sprites.push(s); }
+      if (land) { const s = new Sprite(land); s.position.set(c.x, c.y); this.layers.ground.addChild(s); c.sprites.push(s); c.land = s; }
+      if (water) { const s = new Sprite(water); s.position.set(c.x, c.y); this.layers.water.addChild(s); c.sprites.push(s); c.water = s; }
       for (const i of c.occ) {
         const o = this.r.occluders[i];
         const t = new Texture({ source: pages.get(o.frame.page)!.source, frame: new Rectangle(o.frame.x, o.frame.y, o.frame.w, o.frame.h) });
@@ -157,6 +167,9 @@ export class ChunkStream {
         const made = this.makeInst(this.r.instances[i]);
         this.layers.objects.addChild(made.s);
         c.sprites.push(made.s);
+        const tile = this.r.instances[i].tile, o = this.look.get(tile);
+        let l = this.byTile.get(tile); if (!l) this.byTile.set(tile, (l = [])); l.push(made.s);
+        if (o !== undefined) dress(made.s, o);
         if (made.sway) c.sway.push(made.sway);
         if (made.anim) c.anims.push(made.anim);
       }
@@ -176,6 +189,8 @@ export class ChunkStream {
 
   private unload(c: Cell) {
     if (c.state === 'loading') { c.cancelled = true; return; }
+    for (const i of c.insts) this.byTile.delete(this.r.instances[i].tile);
+    c.land = c.water = null;
     for (const s of c.sprites) s.destroy();
     // sub-textures share their page's source: destroy the views first, then the sources
     for (const t of c.textures) t.destroy(false);
@@ -183,6 +198,30 @@ export class ChunkStream {
     this.free(c, []);
     c.sprites = []; c.textures = []; c.sway = []; c.anims = [];
     this.changed = true;
+  }
+
+  /** Matches: how the thing on a tile looks now (null: gone); kept for chunks that load later. */
+  private look = new Map<number, Dress | null>();
+  private byTile = new Map<number, Sprite[]>();
+  setTile(tile: number, d: Dress | null) { this.look.set(tile, d); for (const s of this.byTile.get(tile) ?? []) dress(s, d); }
+
+  /** Matches: chunks painted again. */
+  async replace(chunks: Chunk[]) {
+    for (const ch of chunks) {
+      const c = this.cells[ch.cell ?? -1];
+      if (!c) continue;
+      const old = c.chunk;
+      c.chunk = ch;
+      const k = this.r.chunks.findIndex((q) => q.cell === ch.cell);
+      if (k >= 0) this.r.chunks[k] = ch;
+      if (c.state !== 'hot' || !old) continue;
+      const land = ch.png || ch.data.length ? await this.image({ w: ch.w, h: ch.h, data: ch.data, png: ch.png }, c) : null;
+      if (this.destroyed || (c.state as string) !== 'hot' || !c.land || !land) { land?.destroy(true); continue; }
+      const was = c.land.texture;
+      c.land.texture = land;
+      c.textures.splice(c.textures.indexOf(was), 1, land);
+      was.destroy(true);
+    }
   }
 
   /** Numbers for the benchmark. */

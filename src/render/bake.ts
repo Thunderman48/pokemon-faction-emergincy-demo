@@ -3,20 +3,30 @@
 import { CONFIG } from '../config';
 import { buildingModel, buildingHeight } from '../models/buildings';
 import { getPixelPack } from '../packs';
-import type { PackId, PixelPack, Sprite2D } from '../packs/types';
-import { Decor, GameMap, Ground, Prop, type MapData } from '../sim/map';
+import type { BuildingSpec, PackId, PixelPack, Sprite2D } from '../packs/types';
+import { Decor, GameMap, Ground, Prop, type Building, type MapData } from '../sim/map';
 import { packAtlas, type AtlasFrame, type Img } from './atlas';
 import { ShadowGrids, type Caster } from './shadows';
 import { buildEdges, layerAt } from './edges';
 import { buildGroundDetail } from '../sim/groundDetail';
 import { bakeChunk, makeProj, terrainPolys, tileInfo, type Chunk, type OccluderPiece } from './terrain';
 import { traceSprite, type Prim } from './trace';
+import { M } from './materials';
 
 export interface BakeRequest {
   pack: PackId;
   T: number;
   map: MapData;
+  /** Matches: buildings come and go, so they aren't painted here (only their shadows): the view asks for them one by one
+   *  (`traceThing`), and `patch` repaints the ground where something changed. */
+  dyn?: boolean;
 }
+
+/** What changed on a match's map since the last paint: trees felled, rocks used up, and the buildings standing now. */
+export interface PatchRequest { fell: number[]; gone: number[]; buildings: Building[] }
+/** One thing to draw on its own: a building, a Berry bush at a fill stage, a rock of a size. */
+export type TraceRequest = { t: 'building'; spec: BuildingSpec } | { t: 'bush'; color: number; v: number; stage: number } | { t: 'rock'; size: number; v: number };
+export interface TracedThing { w: number; h: number; ax: number; ay: number; data: Uint8ClampedArray }
 
 export type InstKind = 'tree' | 'grass' | 'prop' | 'rail' | 'flame';
 
@@ -162,7 +172,7 @@ export function bake(req: BakeRequest, progress: Progress): BakeResult {
   // ---------------- buildings ----------------
   progress(0.1, 'buildings');
   const buildings: BakeResult['buildings'] = [];
-  for (const b of map.buildings) {
+  if (!req.dyn) for (const b of map.buildings) {
     const spec = { kind: b.kind, w: b.w, h: b.h, tier: b.tier, construction: b.construction, variant: b.variant, team: b.team };
     const prims = buildingModel(spec);
     const spr = traceSprite(prims, pack, traceOpt);
@@ -175,6 +185,9 @@ export function bake(req: BakeRequest, progress: Progress): BakeResult {
       addInst('flame', frames[0], cx, cy, b.level + 0.12, cx + cy + b.level + 0.2, map.idx(b.x, b.y), frames);
     }
   }
+
+  const propCasters = req.dyn ? casters.slice() : casters;
+  if (req.dyn) for (const b of map.buildings) casters.push(buildingCaster(b));
 
   // ---------------- shadows ----------------
   progress(0.16, 'shadows');
@@ -251,6 +264,9 @@ export function bake(req: BakeRequest, progress: Progress): BakeResult {
       done++;
       progress(0.2 + (0.75 * done) / (rows * cols), 'painting');
     }
+
+  if (req.dyn) pristine = { prop: map.prop.slice(), decor: map.decor.slice(), buildings: map.buildings.slice(), casters: propCasters, decorN: decorBuckets.map((l) => l.length) };
+  if (req.dyn) live = { map, pack, proj, base, polyBuckets, decorBuckets, decor, gx0, gy0, gx1, gy1, cols, rows, occ, casters: propCasters, T, H };
 
   // ---------------- atlases ----------------
   progress(0.96, 'packing');
@@ -331,4 +347,85 @@ function tallMask(edges: ReturnType<typeof buildEdges>, k: number, i: number, j:
   for (let a = 0; a < 3; a++)
     for (let c = 0; c < 3; c++) if (layerAt(edges, k, i + (a + 0.5) / 3, j + (c + 0.5) / 3) === 2) m |= 1 << (a * 3 + c);
   return m;
+}
+
+const buildingCaster = (b: Building): Caster => ({
+  kind: 'rect', x0: b.x + 0.1, y0: b.y + 0.1, x1: b.x + b.w - 0.1, y1: b.y + b.h - 0.1, base: b.level,
+  height: b.construction ? 0.8 : buildingHeight({ kind: b.kind, w: b.w, h: b.h, tier: b.tier, construction: false, variant: b.variant, team: b.team }),
+});
+
+/** The last match map painted here, kept so parts of it can be painted again. */
+let live: {
+  map: GameMap; pack: PixelPack; proj: ReturnType<typeof makeProj>; base: Record<string, unknown>; polyBuckets: number[][]; decorBuckets: number[][]; decor: Map<string, Sprite2D | null>;
+  gx0: number; gy0: number; gx1: number; gy1: number; cols: number; rows: number; occ: Map<number, OccluderPiece>; casters: Caster[]; T: number; H: number;
+} | null = null;
+
+let pristine: { prop: Uint8Array; decor: Uint8Array; buildings: Building[]; casters: Caster[]; decorN: number[] } | null = null;
+/** The match map as it was first painted (a new match on the same map). */
+export function resetLive() {
+  if (!live || !pristine) return;
+  live.map.prop.set(pristine.prop); live.map.decor.set(pristine.decor);
+  live.map.buildings.splice(0, live.map.buildings.length, ...pristine.buildings);
+  live.casters = pristine.casters;
+  live.decorBuckets.forEach((l, k) => { l.length = pristine!.decorN[k]; });
+}
+
+/** Paints the chunks again where trees fell or buildings went up or came down (their shadows, the worn ground). */
+export function patch(req: PatchRequest): Chunk[] {
+  if (!live) return [];
+  const L = live, { map } = L, n = map.n;
+  const areas: [number, number, number, number][] = [];
+  const reachB = 6, reachT = 2.6;
+  for (const k of [...req.fell, ...req.gone]) {
+    if (map.prop[k] === Prop.None) continue;
+    const i = k % n, j = (k - i) / n;
+    map.prop[k] = Prop.None;
+    areas.push([i - reachT, j - reachT, i + 1 + reachT, j + 1 + reachT]);
+    L.casters = L.casters.filter((c) => !(c.kind === 'blob' && Math.floor(c.x) === i && Math.floor(c.y) === j));
+  }
+  for (const k of req.fell) {
+    // a stump stays where a tree stood
+    if (map.decor[k] !== Decor.None) continue;
+    map.decor[k] = Decor.Stump;
+    const spr = L.decor.get(`${Decor.Stump}:${map.variant[k] % 3}`);
+    if (!spr) continue;
+    const i = k % n, j = (k - i) / n, [sx, sy] = L.proj.p(i + 0.5, j + 0.5, map.heightAt(i + 0.5, j + 0.5));
+    for (const c of cellsOf(L, sx - spr.ax, sy - spr.ay, sx - spr.ax + spr.w, sy - spr.ay + spr.h)) L.decorBuckets[c].push(k);
+  }
+  const sig = (b: Building) => `${b.id}:${b.tier}:${b.construction}`;
+  const had = new Set(map.buildings.map(sig)), has = new Set(req.buildings.map(sig));
+  for (const b of [...map.buildings.filter((q) => !has.has(sig(q))), ...req.buildings.filter((q) => !had.has(sig(q)))]) areas.push([b.x - reachB, b.y - reachB, b.x + b.w + reachB, b.y + b.h + reachB]);
+  if (!areas.length) return [];
+  map.buildings.splice(0, map.buildings.length, ...req.buildings);
+  map.building.fill(-1);
+  for (const b of map.buildings) for (let j = b.y; j < b.y + b.h; j++) for (let i = b.x; i < b.x + b.w; i++) map.building[map.idx(i, j)] = b.id;
+  const base = { ...L.base, shadows: new ShadowGrids(map, [...L.casters, ...map.buildings.map(buildingCaster)], L.pack.shadow), ground: buildGroundDetail(map) };
+  L.base = base;
+  const cells = new Set<number>();
+  for (const [x0, y0, x1, y1] of areas) {
+    const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => L.proj.p(x, y, 0));
+    for (const q of cellsOf(L, Math.min(...c.map((p) => p[0])), Math.min(...c.map((p) => p[1])) - 2 * L.H, Math.max(...c.map((p) => p[0])), Math.max(...c.map((p) => p[1])))) cells.add(q);
+  }
+  return [...cells].sort((a, b) => a - b).map((cell) => {
+    const c = cell % L.cols, r = (cell - c) / L.cols, cx = L.gx0 + c * CHUNK, cy = L.gy0 + r * CHUNK;
+    const inp = { ...base, polyIds: L.polyBuckets[cell], decorTiles: L.decorBuckets[cell] } as unknown as Parameters<typeof bakeChunk>[0];
+    return { ...bakeChunk(inp, cx, cy, Math.min(CHUNK, L.gx1 - cx), Math.min(CHUNK, L.gy1 - cy), new Map()), cell };
+  });
+}
+function cellsOf(L: { gx0: number; gy0: number; cols: number; rows: number }, x0: number, y0: number, x1: number, y1: number): number[] {
+  const out: number[] = [];
+  for (let r = Math.max(0, Math.floor((y0 - L.gy0 - 2) / CHUNK)); r <= Math.min(L.rows - 1, Math.floor((y1 - L.gy0 + 2) / CHUNK)); r++)
+    for (let c = Math.max(0, Math.floor((x0 - L.gx0 - 2) / CHUNK)); c <= Math.min(L.cols - 1, Math.floor((x1 - L.gx0 + 2) / CHUNK)); c++) out.push(r * L.cols + c);
+  return out;
+}
+
+/** Draws one thing in a pixel style. */
+export function traceThing(packId: PackId, T: number, q: TraceRequest): TracedThing {
+  const pack = getPixelPack(packId), opt = { T, H: T * CONFIG.cliffHeightTiles, scale: 1 };
+  if (q.t === 'building') return traceSprite(buildingModel(q.spec), pack, opt);
+  if (q.t === 'rock') return traceSprite(pack.props.rock(q.size, q.v), pack, opt);
+  // a bush: full, thinning out, nearly picked, bare
+  let parts = pack.props.bush(q.stage === 0 ? 4 : q.color, q.v);
+  if (q.stage > 0 && q.stage < 3) { let left = q.stage === 2 ? 4 : 2; parts = parts.filter((p) => p.mat !== M.Berry || left-- > 0); }
+  return traceSprite(parts, pack, opt);
 }

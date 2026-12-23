@@ -35,6 +35,9 @@ import { drawPos, memberShown, pickSquad, squadsInRect, type ScreenPos } from '.
 import { drawHpBar } from './hpBars';
 import { ringCanvas, SELECTED_COLOR, shadowCanvas, TEAM_COLORS } from './rings';
 import { Ambient } from './ambient';
+import { DynArt } from './dynArt';
+import { MatchOverlay } from './matchOverlay';
+import { MatchFx } from '../vfx/skillFx';
 import { BuildingVfx } from './vfx';
 import { silhouetteTex, Xray } from './xray';
 import type { View, ViewCtx } from './View';
@@ -97,6 +100,10 @@ export class IsoView implements View {
   private bars = new Graphics();
   /** Combat effects in the chosen VFX style (src/vfx/). */
   private combat = new CombatFx();
+  /** Matches: buildings and resources that change, and what is drawn over the map for a match. */
+  private dyn: DynArt | null = null;
+  private overlay = new MatchOverlay(() => this.objects);
+  private matchFx = new MatchFx();
   private corpses: Corpse[] = [];
   /** Team-coloured footprint outline under the selected building (drawn under the buildings, like StarCraft's circle). */
   private footSel = new Graphics();
@@ -139,7 +146,7 @@ export class IsoView implements View {
   constructor(private app: Application, private ctx: ViewCtx) {
     this.canvas = app.canvas;
     this.objects.sortableChildren = true;
-    this.worldLayer.addChild(this.waterLayer, this.groundLayer, this.footSel, this.ambient.low, this.objects, this.xray.layer, this.ambient.high, this.vfx.layer, this.combat.layer, this.debugG, this.queueG);
+    this.worldLayer.addChild(this.waterLayer, this.groundLayer, this.footSel, this.overlay.ground, this.ambient.low, this.objects, this.xray.layer, this.ambient.high, this.vfx.layer, this.combat.layer, this.overlay.over, this.debugG, this.queueG);
     this.root.addChild(this.worldLayer);
     this.top.addChild(this.root);
     for (const f of this.tilt) f.resolution = 'inherit';
@@ -184,6 +191,36 @@ export class IsoView implements View {
     this.fogWarp = null;
   }
 
+  /** Matches: what comes and goes on the map, for the match now shown. */
+  private startDyn() {
+    this.dyn?.destroy();
+    this.dyn = null;
+    this.ctx.known = undefined;
+    this.overlay.clear();
+    if (!this.ctx.world.game) return;
+    const d = (this.dyn = new DynArt(this.ctx, this.client, this.objects, this.fogWorld, this.proj, this.stream));
+    this.ctx.known = d.known;
+    d.onChange = () => {
+      const list = [...d.known.values()].filter((q) => q.art);
+      this.xray.setBuildings(list.map((q) => ({ obj: q.sprite, key: q.sprite.zIndex })));
+      this.pickList = list.map((q) => ({ obj: q.sprite, key: q.sprite.zIndex, id: q.b.id, data: q.art!.data, tw: q.art!.w, th: q.art!.h }));
+      this.fogBuildings = list.map((q) => ({ s: q.fog, b: q.b }));
+      this.portraits.clear();
+      this.fogVersion = -1;
+    };
+    this.ctx.buildingPic = (k) => d.menuPic(k, this.ctx.localTeam);
+    void d.warm(this.ctx.localTeam);
+  }
+
+  /** A new match on the map already painted: everything a match changes starts again. */
+  async newMatch(progress?: (fraction: number, label: string) => void, target?: { x: number; y: number }) {
+    this.clearUnits();
+    if (this.cache.has(this.artKey()) && !GPU_PACKS.has(this.ctx.packId)) await this.client.reset();
+    this.builtFor = '';
+    await this.rebuild(progress, target);
+  }
+
+
   /** Rebuild the art if a setting changed. `target`: where the camera will be (tiles), so those chunks load first. */
   async rebuild(progress?: (fraction: number, label: string) => void, target?: { x: number; y: number }) {
     const key = this.artKey();
@@ -209,7 +246,8 @@ export class IsoView implements View {
       this.builtFor = key;
       this.proj = new Projection(this.ctx.tileSize);
       this.applyGpu(this.gpu);
-      this.vfx.setBuildings(map, this.proj);
+      this.startDyn();
+      if (this.dyn) this.vfx.begin(this.proj); else this.vfx.setBuildings(map, this.proj);
       this.ambient.setScene(map, this.proj, this.objects);
       this.fogVersion = -1;
       if (center) this.setCenter(center.x, center.y);
@@ -217,7 +255,7 @@ export class IsoView implements View {
     }
     let result = this.cache.get(key);
     if (!result) {
-      result = await this.client.bake({ pack: this.ctx.packId, T: this.ctx.tileSize, map: map.toData() }, progress ?? (() => {}));
+      result = await this.client.bake({ pack: this.ctx.packId, T: this.ctx.tileSize, map: map.toData(), dyn: !!this.ctx.world.game }, progress ?? (() => {}));
       this.cache.set(key, result);
       while (this.cache.size > 2) this.cache.delete(this.cache.keys().next().value!);
     }
@@ -225,7 +263,8 @@ export class IsoView implements View {
     this.builtFor = key;
     this.proj = new Projection(this.ctx.tileSize);
     this.applyBake(result);
-    this.vfx.setBuildings(map, this.proj);
+    this.startDyn();
+    if (this.dyn) this.vfx.begin(this.proj); else this.vfx.setBuildings(map, this.proj);
     this.ambient.setScene(map, this.proj, this.objects);
     this.fogVersion = -1;
     const at = target ?? center;
@@ -267,6 +306,8 @@ export class IsoView implements View {
     this.units.clear();
     for (const m of this.markers) m.destroy();
     this.markers = [];
+    this.dyn?.destroy(); this.dyn = null; this.ctx.known = undefined;
+    this.overlay.clear();
     for (const s of this.staticSprites) s.destroy();
     this.staticSprites = [];
     this.waterLayer.removeChildren();
@@ -460,7 +501,11 @@ export class IsoView implements View {
     for (const w of this.stream ? this.stream.sway : this.sway) w.s.skew.x = Math.sin(this.time * 1.3 + w.phase) * w.amp;
     for (const a of this.stream ? this.stream.anims : this.anims) a.s.texture = a.frames[Math.floor(this.time * 9 + a.phase) % a.frames.length];
 
-    this.vfx.update(dt, this.ctx.damaged, this.ctx.tileSize);
+    this.dyn?.update(this.time);
+    const G = this.ctx.world.game;
+    if (G) this.vfx.setBurning(G.structs.filter((b) => !b.construction && b.hp < b.maxHp * 0.5 && (b.team === this.ctx.localTeam || this.ctx.fog.visibleAt(b.x + b.w / 2, b.y + b.h / 2))));
+    this.vfx.update(dt, this.ctx.damaged || !!G, this.ctx.tileSize);
+    this.overlay.update(this.ctx, this.proj, this.dyn, this.time, z);
     this.ambient.update(dt);
     this.syncCombat();
     this.syncUnits();
@@ -549,10 +594,12 @@ export class IsoView implements View {
     g.clear();
     const { world, sprites } = this.ctx;
     const z = this.zoom;
+    this.overlay.bars(this.ctx, this.proj, g, this.dyn, ox, oy, z);
     for (const sq of world.squads) {
+      if (!sprites[sq.species]) continue;
       // your squads that are healing (Reinforce) show a green plus, bar or no bar (owner, 2026-12-09)
       const healing = sq.team === this.ctx.localTeam && world.healing(sq);
-      const bar = this.ctx.showAllBars || this.ctx.sel.has(sq) || this.ctx.hover === sq;
+      const bar = this.ctx.showAllBars || (sq.g && sq.hp < sq.maxHp && world.tick - sq.g.hurtAt < 100 && (sq.team === this.ctx.localTeam || this.ctx.fog.visibleAt(sq.x, sq.y))) || this.ctx.sel.has(sq) || this.ctx.hover === sq;
       if (!bar && !healing) continue;
       let top = Infinity, cx = 0, cnt = 0;
       const a = sprites[sq.species].anims.idle;
@@ -603,6 +650,8 @@ export class IsoView implements View {
     const seen = new Set<number>();
     this.xray.begin();
     for (const m of world.members) {
+      const have = sprites[m.squad.species];
+      if (!have) { this.ctx.needSprites([m.squad.species]); continue; }
       seen.add(m.id);
       let u = this.units.get(m.id);
       if (!u) {
@@ -610,18 +659,20 @@ export class IsoView implements View {
         this.objects.addChild(u.shadow, u.ring, u.body, u.flash);
         this.units.set(m.id, u);
       }
-      const shown = memberShown(this.ctx, m);
+      const ghosted = m.squad.g?.st.some((q) => q.k === 'gone' || q.k === 'hidden') ?? false;
+      const shown = memberShown(this.ctx, m) && !(ghosted && m.squad.team !== this.ctx.localTeam && m.squad.g!.st.some((q) => q.k === 'hidden')) && !(ghosted && m.squad.g!.act?.kind === 'air');
       u.body.visible = u.ring.visible = u.shadow.visible = shown;
       u.flash.visible = false;
       if (!shown) continue;
-      const sp = sprites[m.squad.species];
+      u.body.alpha = ghosted ? 0.45 : 1;
+      const sp = this.formOf(m.squad);
       const [wx, wy, wz] = drawPos(this.ctx, m);
       const [sx, sy] = this.proj.p(wx, wy, wz);
       const [dx, dy] = this.proj.screenDir(m.fx, m.fy);
       const st = this.animate(m);
       const a = sp.anims[st.anim]!;
       const row = pmdRow(dx, dy), fr = frameAt(a, st.t);
-      u.body.texture = this.frameTex(m.squad.species, st.anim, row, fr);
+      u.body.texture = this.frameTex(sp.key, st.anim, row, fr);
       const rx = Math.round(sx), ry = Math.round(sy);
       // stand on the PMD Shadow-sheet marker of this frame; attacks keep only part of their lunge
       const [ax, ay] = frameAnchor(a, row, fr, st.anim === 'attack' || st.anim === 'shoot' ? CONFIG.units.attackLunge : 0);
@@ -641,7 +692,7 @@ export class IsoView implements View {
       const fl = Math.max(this.combat.flashAlpha(m.id, this.time), send ? send.white : 0);
       if (fl > 0 && grow > 0) {
         u.flash.visible = true;
-        u.flash.texture = solidTex(`${m.squad.species}:${st.anim}:${row}:${fr}`, a.img, fr * a.fw, row * a.fh, a.fw, a.fh);
+        u.flash.texture = solidTex(`${sp.key}:${st.anim}:${row}:${fr}`, a.img, fr * a.fw, row * a.fh, a.fw, a.fh);
         u.flash.position.copyFrom(u.body.position);
         u.flash.scale.copyFrom(u.body.scale);
         u.flash.alpha = fl;
@@ -650,7 +701,7 @@ export class IsoView implements View {
         u.flash.zIndex = key + 0.0006;
       }
       const sel = this.ctx.sel.has(m.squad);
-      const sil = silhouetteTex(`${m.squad.species}:${st.anim}:${row}:${fr}`, a.img, fr * a.fw, row * a.fh, a.fw, a.fh);
+      const sil = silhouetteTex(`${sp.key}:${st.anim}:${row}:${fr}`, a.img, fr * a.fw, row * a.fh, a.fw, a.fh);
       this.xray.add(sil, u.body.x, u.body.y, a.fw, a.fh, key + 0.0005, sel ? SELECTED_COLOR : TEAM_COLORS[m.squad.team]);
       const rt = this.ringTex(sp.shadow, sel);
       u.ring.texture = rt.tex;
@@ -668,6 +719,13 @@ export class IsoView implements View {
       for (const [id, u] of this.units) if (!seen.has(id)) { u.body.destroy(); u.ring.destroy(); u.shadow.destroy(); u.flash.destroy(); this.units.delete(id); this.unitAnims.delete(id); }
   }
 
+  /** The sprites a squad shows: Castform changes with its weather. */
+  private formOf(sq: Squad) {
+    const f = sq.g && (sq.g.n.formUntil ?? 0) > this.ctx.world.tick ? ['', 'castformSunny', 'castformRainy', 'castformSnowy'][sq.g.n.form ?? 0] : '';
+    if (f) { if (this.ctx.sprites[f]) return this.ctx.sprites[f]; this.ctx.needSprites([f]); }
+    return this.ctx.sprites[sq.species];
+  }
+
   /** Picks and advances a member's animation from what the simulation did: attacking, walking or standing. */
   private animate(m: Member): { anim: AnimName; t: number } {
     let st = this.unitAnims.get(m.id);
@@ -675,11 +733,14 @@ export class IsoView implements View {
     if (!st) { st = { anim: 'idle', t: hash2(m.id, 0, 11) * 2 }; this.unitAnims.set(m.id, st); }
     const sq = m.squad;
     // an attack plays once from the tick it started, sped up the same way as in the simulation
-    const sp = this.ctx.sprites[sq.species];
+    const sp = this.formOf(sq), q = sq.g;
+    // asleep: at a Campfire, on the ground, from Rest or Yawn
+    if (q && sp.anims.sleep && (q.ph === 'resting' || q.ph === 'ground' || q.act?.kind === 'rest' || q.st.some((x) => x.k === 'sleep'))) { if (st.anim !== 'sleep') { st.anim = 'sleep'; st.t = 0; } else st.t += this.frameDt; return st; }
+    if (st.anim === 'sleep') { st.anim = 'idle'; st.t = 0; }
     const atk: AnimName = DATA.species[sq.species]?.attackAnim === 'shoot' && sp.anims.shoot ? 'shoot' : 'attack';
     if (m.atkStart >= 0) {
       const t = (this.ctx.world.tick - 1 - m.atkStart + this.ctx.alpha) * DT * m.atkScale;
-      if (t >= 0 && t < sp.anims[atk]!.total) { st.anim = atk; st.t = t; return st; }
+      if (t >= 0 && t < sp.anims[atk]!.total && !(q?.act?.kind === 'dash')) { st.anim = atk; st.t = t; return st; }
     }
     // LAB2 (owner, 2026-12-16: small details): with hysteresis, so a Pokémon nudged by a push or easing to a stop
     // doesn't flicker between walking and standing every frame
@@ -722,8 +783,10 @@ export class IsoView implements View {
     const now = performance.now() / 1000;
     for (const e of w.events) {
       this.ctx.alerts?.see(e, w, now);
+      this.ctx.onEvent?.(e);
       if (e.t === 'faint') this.addCorpse(e);
       else if (e.t === 'recallFar') this.addCorpse({ ...e, t: 'faint' }, true);
+      else if (this.matchFx.handle(e, this.time, helpers, w, this.ctx.localTeam)) continue;
       else this.combat.handle(e, this.time, helpers, this.ctx.dmgNumbers);
     }
     w.events.length = 0;
@@ -731,6 +794,7 @@ export class IsoView implements View {
     this.ctx.alerts?.update(w, now);
     const z = this.zoom, ox = this.sw / 2 - this.cam.x * z, oy = this.sh / 2 - this.cam.y * z;
     const r = this.viewRect();
+    this.combat.extra = (p) => this.matchFx.draw(p, this.time);
     this.combat.draw(this.time, {
       renderer: this.app.renderer, proj: this.proj, projectiles: w.projectiles, alpha: this.ctx.alpha, zoom: z,
       rect: { x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 }, screenOf: (x, y) => [x * z + ox, y * z + oy], visible,
@@ -1034,6 +1098,7 @@ export class IsoView implements View {
   pickBuilding(sx: number, sy: number): Building | null {
     const map = this.ctx.world.map, fog = this.ctx.fog;
     const byId = new Map(map.buildings.map((b) => [b.id, b]));
+    if (this.dyn) for (const [id, q] of this.dyn.known) if (!byId.has(id)) byId.set(id, q.b);
     const [wx, wy] = this.toWorldPx(sx, sy);
     let best: Building | null = null, bestKey = -Infinity;
     for (const p of this.pickList) {
@@ -1072,6 +1137,8 @@ export class IsoView implements View {
 
   /** A picture of one building in the current art style, for the HUD portrait (made once per rebuild). */
   buildingPortrait(id: number): string | null {
+    const live = this.dyn?.known.get(id);
+    if (live?.art) return (live.art.tex.source.resource as HTMLCanvasElement).toDataURL();
     const have = this.portraits.get(id);
     if (have) return have;
     const p = this.pickList.find((q) => q.id === id);

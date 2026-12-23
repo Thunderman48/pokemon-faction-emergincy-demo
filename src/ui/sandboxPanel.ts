@@ -12,6 +12,7 @@ import { DEBUG_COLORS, DEBUG_LAYERS } from '../views/debugOverlay';
 import { TEAM_COLORS } from '../views/rings';
 import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
+import type { BuildKey } from '../data/economy';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
 import { pokeName, TEXT } from './strings';
@@ -24,12 +25,15 @@ export interface SandboxActions {
   setDmgNumbers(v: 'off' | 'merged' | 'perHit'): void;
   /** The movement lab (Dev Mode). */
   lab?: LabControl;
+  /** Matches: the computer player for the other side, and plenty of everything. */
+  ai?: { readonly on: boolean; set(on: boolean): void };
+  rich?(): void;
 }
 
 export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'lab' | 'lab2';
 type Tab = SandboxTab;
 /** The tool a click on the map uses, so its button stays marked while it is on. */
-type ToolId = `place:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
+type ToolId = `place:${string}` | `build:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 const RES_ICONS = ['berry', 'stone', 'mega'] as const;
@@ -162,16 +166,17 @@ export class SandboxPanel {
     const grid = el('div', 'sb-grid');
     // every Pokémon that has sprites can be placed (in species order)
     for (const species of Object.keys(DATA.species)) {
-      const sp = this.ctx.sprites[species];
-      if (!sp) continue;
+      const face = this.ctx.portraits[species] ?? (this.ctx.world.game ? this.ctx.portraits.audino : undefined);
+      if (!face) continue;
       const b = el('button', 'sb-mon');
       b.title = pokeName(species);
-      if (sp.portrait) b.appendChild(img(sp.portrait, 'sb-mon-icon'));
+      b.appendChild(img(face, 'sb-mon-icon'));
       b.appendChild(el('span', 'sb-mon-name', pokeName(species)));
       const id: ToolId = `place:${species}`;
       b.addEventListener('click', () => this.useTool(id, (sx, sy) => {
         const g = this.ground(sx, sy);
         if (!g) return;
+        this.ctx.needSprites([species]);
         this.ctx.issue({ t: 'sbSpawn', species, team: this.ctx.localTeam, x: g.x, y: g.y });
         this.ctx.markers.push({ x: g.x, y: g.y, age: 0, color: TEAM_COLORS[this.ctx.localTeam] });
       }));
@@ -179,6 +184,25 @@ export class SandboxPanel {
       grid.appendChild(b);
     }
     p.appendChild(grid);
+    if (!this.ctx.world.game) return;
+    // finished buildings for the chosen side
+    p.appendChild(el('div', 'label sb-sub', TEXT.g.sbBuildings));
+    const bg = el('div', 'sb-grid');
+    for (const key of [...DATA.buildings.buildMenu, 'mine'] as BuildKey[]) {
+      const b = el('button', 'sb-mon');
+      b.title = TEXT.buildings[key];
+      b.append(img(icon(`b:${key}`), 'sb-mon-icon'), el('span', 'sb-mon-name', TEXT.buildings[key]));
+      const id: ToolId = `build:${key}`;
+      b.addEventListener('click', () => this.useTool(id, (sx, sy) => {
+        const g = this.ground(sx, sy), G = this.ctx.world.game!;
+        if (!g) return;
+        const [w, h] = G.foot(key), pt = key === 'mine' ? G.points.find((q) => Math.abs(q.x - g.x) < 4 && Math.abs(q.y - g.y) < 4) : null;
+        this.ctx.issue({ t: 'sbBuild', key, team: this.ctx.localTeam, x: pt ? pt.x - 1 : Math.round(g.x - w / 2), y: pt ? pt.y - 1 : Math.round(g.y - h / 2) });
+      }));
+      this.actives.push(() => b.classList.toggle('active', this.toolId === id));
+      bg.appendChild(b);
+    }
+    p.appendChild(bg);
   }
 
   // ---------------- PLAYERS: resources and tier, per side ----------------
@@ -186,6 +210,7 @@ export class SandboxPanel {
   private buildPlayers() {
     const p = this.pages.get('players')!;
     const labels = [TEXT.berries, TEXT.stones, TEXT.megaStones];
+    this.buildMatchRows(p);
     TEXT.sb.sides.forEach((name, team) => {
       const head = el('div', 'sb-player');
       const sw = el('span', 'swatch');
@@ -213,6 +238,13 @@ export class SandboxPanel {
       for (let t = 1; t <= 6; t++)
         this.opt(rt, `${t}`, () => this.ctx.issue({ t: 'sbSetTier', team, tier: t }), () => this.ctx.world.teams[team]?.tier === t);
     });
+  }
+
+  private buildMatchRows(p: HTMLElement) {
+    const a = this.actions;
+    if (!this.ctx.world.game) return;
+    if (a.rich) this.opt(this.row(p, TEXT.sb.resources), TEXT.g.sbRich, () => a.rich!());
+    if (a.ai) { const r = this.row(p, TEXT.g.sbAi); this.opt(r, TEXT.on, () => a.ai!.set(true), () => a.ai!.on); this.opt(r, TEXT.off, () => a.ai!.set(false), () => !a.ai!.on); }
   }
 
   private setRes(team: number) {
@@ -375,7 +407,7 @@ export class SandboxPanel {
     const v = this.getView();
     if (!v) return;
     const c = v.getCenter();
-    const fighters = Object.keys(DATA.species).filter((sp) => this.ctx.sprites[sp] && canAttack(sp));
+    const fighters = Object.keys(DATA.species).filter((sp) => this.ctx.portraits[sp] && canAttack(sp) && !DATA.species[sp].hero && !DATA.species[sp].megaOf);
     const me = this.ctx.localTeam, them = 1 - me;
     const gap = DATA.sandbox.testFight.gapTiles, apart = DATA.sandbox.testFight.apartTiles;
     fighters.forEach((sp, k) => {

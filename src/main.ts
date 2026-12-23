@@ -15,12 +15,24 @@ import { Selection } from './client/selection';
 import { FixedLoop } from './client/loop';
 import { benchText, runBenchmark } from './client/benchmark';
 import { showBenchResults } from './ui/benchBox';
-import { loadSprites } from './sprites/pmd';
+import { SpriteBank } from './sprites/pmd';
+import { Ai } from './ai/ai';
+import { soundFor, ui, wakeAudio } from './client/audio';
+import { loadParty } from './client/party';
+import { defaultParty } from './data/parties';
+import { EEVEELUTIONS } from './data/kits';
+import { MEGA_OF } from './data/itemsFx';
+import { buildDuel } from './sim/duelMap';
+import type { Party } from './sim/game';
+import { showResults } from './ui/results';
+import { el } from './ui/dom';
+import type { NetGame } from './net/lockstep';
 import { Hud } from './ui/hud';
-import { Screens, type Mode } from './ui/screens';
+import { Screens, type Mode, type StartOptions } from './ui/screens';
 import { SandboxPanel } from './ui/sandboxPanel';
 import { loadDmgNumbers, loadTiltShift, saveDmgNumbers, saveTiltShift, Settings, type SettingsActions } from './ui/settings';
-import { initialLanguage, language, setLanguage, TEXT, type Lang } from './ui/strings';
+import { initialLanguage, language, pokeName, setLanguage, TEXT, type Lang } from './ui/strings';
+import { researchName } from './ui/commandCards';
 import { applyUiStyle, initialUiStyle } from './ui/uiStyles';
 import { applyLayout, initialLayout, layoutPicker } from './ui/layouts';
 import { IsoView } from './views/isoView';
@@ -54,6 +66,19 @@ function layoutRow(signal: AbortSignal) {
   return r;
 }
 
+/** Every form the parties can turn into: what a match needs drawn. */
+function formsOf(parties: Party[]): string[] {
+  const out = new Set<string>();
+  for (const p of parties) for (const s of p.slots) {
+    if (!s.species) continue;
+    const line = s.species === 'eevee' ? ['eevee', ...EEVEELUTIONS] : DATA.species[s.species].line;
+    for (const f of line) { out.add(f); const m = MEGA_OF[f]; if (m && s.item === m.item) out.add(m.to); }
+    if (s.species === 'castform') for (const f of ['castformSunny', 'castformRainy', 'castformSnowy']) out.add(f);
+    if (s.species === 'regigigas') for (const f of ['regirock', 'regice', 'registeel']) out.add(f);
+  }
+  return [...out];
+}
+
 async function main() {
   const host = document.getElementById('game')!;
   const hudRoot = document.getElementById('hud')!;
@@ -76,7 +101,7 @@ async function main() {
       ctx: () => gameCtx,
       setPack: (p) => setPackHook(p),
       openSettings: () => settings?.open('display'),
-      startGame: (m) => startGame(m),
+      startGame: (m, o) => startGame(m, o),
       lobbyRows: (page) => page.appendChild(layoutRow(uiAc.signal)),
     });
     document.body.appendChild(s.el);
@@ -84,13 +109,16 @@ async function main() {
   };
   let screens = makeScreens();
   screens.show('title');
-  let startGame = (_m: Mode) => {};
+  let startGame = (_m: Mode, _o?: StartOptions) => {};
 
   const dataProblems = validateData();
   if (dataProblems.length) throw new Error(TEXT.dataError(dataProblems));
   TextureSource.defaultOptions.scaleMode = 'nearest';
   step(TEXT.loadSteps.sprites);
-  const sprites = await loadSprites('sprites/', (done, total) => step(TEXT.loadSteps.spritesN(done, total)));
+  const bank = new SpriteBank('sprites/');
+  await bank.init();
+  await bank.need(['bidoof'], (done, total) => step(TEXT.loadSteps.spritesN(done, total)));
+  const sprites = bank.loaded;
   step(TEXT.loadSteps.scene);
   // the 64×64 map and the building gallery each keep their own match
   const newSeed = () => (Math.random() * 0x100000000) >>> 0; // a new seed per match (outside the simulation)
@@ -104,19 +132,26 @@ async function main() {
   const sceneState = (name: SceneId) => {
     let st = scenes.get(name);
     if (!st) {
-      const def = name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
+      const def = name === 'duel' ? buildDuel({ parties: [loadParty(), defaultParty()] }) : name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
       // the gallery, the Lab map and the generated measuring maps have no player units to see with, so fog starts off
-      st = { def, ...newMatch(def, name !== 'map') };
+      st = { def, ...newMatch(def, name !== 'map' && name !== 'duel') };
+      void bank.need([...def.squads.map((q) => q.species)]);
       scenes.set(name, st);
     }
     return st;
   };
-  const first = sceneState('map');
+  const first = sceneState('duel');
   let match = first.match;
   let seq = 0;
-  const issue = (c: Cmd) => match.schedule({ tick: match.tick, player: ctx.localTeam, seq: seq++, c });
+  /** The computer player, the other browser, and whether the match stands still (a pause, the results). */
+  let ai: Ai | null = null, net: NetGame | null = null, frozen = false, over = false, started = false;
+  let overlay: HTMLElement | null = null;
+  const issue = (c: Cmd) => {
+    if (net) { net.issue(c); return; }
+    match.schedule({ tick: match.tick, player: ctx.localTeam, seq: seq++, c });
+  };
   const ctx: ViewCtx = {
-    world: first.match.world, fog: first.fog, sel: new Selection(), localTeam: PLAYER, issue, alpha: 1, sprites, scene: 'map', packId: 'classic', tier: 1, construction: false, damaged: false, viewInsetBottom: 0, season: 'summer', tiltShift: loadTiltShift(),
+    world: first.match.world, fog: first.fog, sel: new Selection(), localTeam: PLAYER, issue, alpha: 1, sprites, portraits: bank.portraits, needSprites: (k) => { void bank.need(k).catch(() => {}); }, scene: 'duel', packId: 'classic', tier: 1, construction: false, damaged: false, viewInsetBottom: 0, season: 'summer', tiltShift: loadTiltShift(),
     tileSize: CONFIG.tileSize, markers: [], minimap: null, hover: null, showAllBars: false, shiftHeld: false, dmgNumbers: loadDmgNumbers(), mode: 'solo', debug: newDebugView(),
   };
   gameCtx = ctx;
@@ -210,13 +245,14 @@ async function main() {
     setPack: (p) => { ctx.packId = p; void applyArt(); },
     setDamaged: (d) => { const rebuild = ctx.construction; ctx.construction = false; ctx.damaged = d; if (rebuild && ctx.scene === 'map') void applyArt(); else hud.refresh(); },
     setConstruction: (c) => { ctx.construction = c; ctx.damaged = false; if (ctx.scene === 'map') void applyArt(); else hud.refresh(); },
-    setScene: switchScene,
+    setScene: (n) => { if (ctx.mode === 'sandbox' || ctx.mode === 'dev') switchScene(n); },
     setSeason: (s) => { ctx.season = s; hud.refresh(); },
     setTiltShift: (on) => { ctx.tiltShift = on; saveTiltShift(on); hud.refresh(); },
-    toggleFog: () => { ctx.fog.enabled = !ctx.fog.enabled; hud.refresh(); },
+    toggleFog: () => { if (ctx.mode === 'multi') return; ctx.fog.enabled = !ctx.fog.enabled; hud.refresh(); },
     spawn: () => issue({ t: 'spawnMany', count: DATA.stressSpawn.squadsPerPress }),
     benchmark: () => { void benchmark(); },
     quitToTitle: () => {
+      leaveMatch();
       ctx.sel.clear();
       controls.setTargeting(null);
       setPanel(false);
@@ -243,6 +279,7 @@ async function main() {
   // ---------- Sandbox panel (Sandbox and Dev Mode) ----------
   /** The tier shown (buildings, unlocks) follows the local side's tier in the match (set in the sandbox). */
   const setTier = (t: number) => { ctx.tier = t; if (ctx.scene === 'map') void applyArt(); else hud.refresh(); };
+  // (a match's buildings show their own tier: src/views/dynArt.ts)
   /** Which side the player places and commands (sandbox); the fog follows that side, keeping on/off. */
   const setSide = (team: number) => {
     if (ctx.localTeam === team) return;
@@ -256,6 +293,66 @@ async function main() {
     if (st) st.fog = fog;
     hud.refresh();
   };
+  // ---------- matches: the computer player, the network, pause and results ----------
+  const note = (key: string, arg?: string) => {
+    const name = arg === undefined ? undefined : ['trained', 'heroReady', 'heroFell', 'squadFell', 'evolved', 'megaDone', 'shardDone'].includes(key) ? pokeName(arg) : key === 'researched' ? researchName(arg) : key === 'plateDone' ? TEXT.plates[arg] : arg;
+    hud.say(key, name);
+  };
+  ctx.onEvent = (e) => {
+    if (screens.current !== 'game' || !ctx.world.game) return;
+    if (e.t === 'note' && e.team === ctx.localTeam && e.key !== 'squadFell') note(e.key, e.arg);
+    else if (e.t === 'build' && e.team === ctx.localTeam && (e.what === 'done' || e.what === 'destroyed') && ctx.world.tick > 5) hud.say(e.what === 'done' ? 'buildDone' : 'buildLost', TEXT.buildings[e.kind]);
+    const c = view.getCenter();
+    soundFor(e, ctx.localTeam, (x, y) => (ctx.fog.visibleAt(x, y) ? Math.max(0, 1 - Math.hypot(x - c.x, y - c.y) / (34 / view.zoom)) : 0));
+  };
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, wakeAudio, { capture: true });
+  document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest?.('button')) ui.click(); }, { capture: true });
+  const closeOverlay = () => { overlay?.remove(); overlay = null; };
+  const netBox = el('div', 'box net-box');
+  netBox.style.display = 'none';
+  document.body.appendChild(netBox);
+  const leaveMatch = () => { net?.leave(); net = null; ai = null; frozen = false; over = false; started = false; closeOverlay(); netBox.style.display = 'none'; };
+  /** Every frame: what the two browsers have to say to each other, and the end of the match. */
+  const watchMatch = () => {
+    const G = ctx.world.game;
+    if (net) {
+      const text = net.desync ? TEXT.g.net.desync : net.closed && !over ? TEXT.g.net.lost : net.peerPaused ? TEXT.g.net.paused : net.waitingMs > 700 ? TEXT.g.net.waiting : '';
+      if (netBox.textContent !== text) netBox.textContent = text;
+      netBox.style.display = text && screens.current === 'game' ? '' : 'none';
+      if (net.desync) (window as unknown as { __desync?: string }).__desync = net.desync;
+      // the other side is gone: the match is won
+      if (net.closed && !over && G && G.winner < 0) { over = true; window.setTimeout(() => { if (net) results(ctx.localTeam); }, 1200); }
+    }
+    if (G && G.winner >= 0 && !over && started && ctx.mode !== 'sandbox' && ctx.mode !== 'dev') { over = true; const w = G.winner; window.setTimeout(() => { if (started) results(w); }, 1800); }
+  };
+  const results = (winner: number) => {
+    const G = ctx.world.game;
+    if (!G || overlay) return;
+    const won = winner === ctx.localTeam;
+    (won ? ui.win : ui.lose)();
+    ctx.fog.enabled = false;
+    if (!net) frozen = true;
+    const again = net ? null : () => { const o = lastStart; closeOverlay(); startGame(o.mode, o.opts); };
+    overlay = showResults(G, ctx.localTeam, won, ctx.world.tick / 20, again, () => settingsActions.quitToTitle(), () => { closeOverlay(); frozen = false; });
+    document.body.appendChild(overlay);
+  };
+  let lastStart: { mode: Mode; opts?: StartOptions } = { mode: 'solo' };
+  const setAi = (on: boolean) => { ai = on ? new Ai(ctx.world, 1 - ctx.localTeam, lastStart.opts?.difficulty ?? 1, (c) => match.schedule({ tick: match.tick, player: 1 - ctx.localTeam, seq: aiSeq++, c })) : null; };
+  let aiSeq = 0;
+  /** ?auto: the computer plays this side too (checks and demo recordings). */
+  let auto: Ai | null = null;
+  /** One tick of the match: the computer player's orders, the other browser's, then the simulation. */
+  const tickMatch = (): boolean => {
+    if (frozen || (!net && settings?.isOpen)) return false;
+    if (net) { if (net.closed || !net.ready()) return false; }
+    ai?.step();
+    auto?.step();
+    match.step();
+    net?.after();
+    ctx.fog.onTick();
+    return true;
+  };
+
   let panel: SandboxPanel | null = null;
   const setPanel = (on: boolean) => {
     const tab = panel?.currentTab;
@@ -267,6 +364,8 @@ async function main() {
         toggleFog: () => settingsActions.toggleFog(),
         setDmgNumbers: (v) => { ctx.dmgNumbers = v; saveDmgNumbers(v); },
         lab,
+        ai: { get on() { return !!ai; }, set: setAi },
+        rich: () => { for (const team of [0, 1]) issue({ t: 'sbSetRes', team, res: [5000, 5000, 5000] }); },
       }, tab);
       document.body.appendChild(panel.el);
     }
@@ -315,6 +414,7 @@ async function main() {
   };
   let labBar = new LabBar(lab);
   const labOn = () => ctx.mode === 'dev' && ctx.scene === 'lab' && screens.current === 'game';
+  void labStep;
 
   const benchmark = async () => {
     const r = await runBenchmark(ctx, view, issue, (f) => hud.setStatus(TEXT.benchRunning(Math.round(f * 100))));
@@ -332,11 +432,14 @@ async function main() {
     screens.dispose(); settings!.dispose(); hud.dispose();
     screens = makeScreens();
     settings = makeSettings();
+    const guide = hud.guideOn;
     hud = makeHud(settings);
+    hud.guideOn = guide;
     hud.clockSeconds = clock;
     screens.restore(st);
     if (open) settings.open(open.tab, open);
     if (panel) setPanel(true);
+    hudRef = { refresh: () => hud.refresh() };
     labBar.dispose();
     labBar = new LabBar(lab);
     hud.refresh();
@@ -352,32 +455,61 @@ async function main() {
   win.__gameReady = true;
   setPackHook = (p) => { ctx.packId = p; void applyArt(); };
   const start = first.def.start;
-  startGame = (mode: Mode) => {
-    ctx.mode = mode;
-    // every match starts fresh, with a new seed, on the player's own side
-    if (ctx.scene === 'map') {
-      const st = scenes.get('map')!;
-      Object.assign(st, newMatch(st.def, false));
-      match = st.match;
-      ctx.world = match.world;
-      ctx.fog = st.fog;
-    }
-    if (ctx.localTeam !== PLAYER) setSide(PLAYER);
-    ctx.sel.clear();
-    ctx.markers.length = 0;
-    loop.reset();
-    screens.show('game');
-    setPanel(mode === 'sandbox' || mode === 'dev');
-    view.setZoom(CONFIG.camera.startZoom);
-    view.setCenter(start.x, start.y);
-    hud.resetClock();
-    hud.refresh();
+  let last = performance.now();
+  /** Every match starts fresh: a new map (trees grown back), a new seed, both parties; its sprites load first. */
+  startGame = (mode: Mode, opts?: StartOptions) => { void beginMatch(mode, opts).catch((e) => { console.error(e); hud.setStatus(e instanceof Error ? e.message : String(e)); }); };
+  let starting = false;
+  const beginMatch = async (mode: Mode, opts?: StartOptions) => {
+    if (starting) return;
+    starting = true;
+    try {
+      leaveMatch();
+      lastStart = { mode, opts };
+      const n = opts?.net, parties = n ? n.parties : [loadParty(), defaultParty()];
+      ctx.mode = mode;
+      screens.show('game');
+      hud.setStatus(TEXT.loading);
+      await bank.need(formsOf(parties), (d, t) => hud.setStatus(TEXT.loadSteps.spritesN(d, t)));
+      const team = n ? n.team : PLAYER;
+      if (ctx.scene !== 'duel') { ctx.scene = 'duel'; }
+      const def = buildDuel({ parties });
+      const m = new Match(def, n ? n.seed : newSeed());
+      const fog = new Fog(m.world, team);
+      scenes.set('duel', { def, match: m, fog });
+      match = m;
+      ctx.world = m.world; ctx.fog = fog; ctx.localTeam = team; ctx.tier = 1;
+      ctx.sel.clear();
+      for (const g of ctx.sel.groups) g.length = 0;
+      ctx.markers.length = 0;
+      controls.setTargeting(null);
+      seq = 0; aiSeq = 0;
+      loop.reset();
+      // the HUD names the party of this match
+      hud.dispose(); hud = makeHud(settings!); hudRef = { refresh: () => hud.refresh() };
+      setPanel(mode === 'sandbox' || mode === 'dev');
+      const at = def.bases![team];
+      view.setZoom(CONFIG.camera.startZoom);
+      view.setCenter(at.x + 0.5, at.y + 1.5);
+      hud.setStatus(TEXT.loading);
+      await view.newMatch((f, key) => hud.setStatus(TEXT.painting(TEXT.bakeSteps[key] ?? key, Math.round(f * 100))), { x: at.x + 0.5, y: at.y + 1.5 });
+      hud.setStatus(null);
+      if (n) { net = n.net; net.begin(m); net.onChange = () => {}; }
+      else if (mode === 'solo') setAi(true);
+      auto = params.has('auto') && !n ? new Ai(m.world, team, Number(params.get('auto') || 1), issue) : null;
+      hud.guideOn = mode === 'solo' && (opts?.difficulty ?? 1) < 2 && !params.has('noguide');
+      hud.resetClock();
+      hud.refresh();
+      started = true;
+      last = performance.now();
+    } finally { starting = false; }
   };
   screens.setReady();
-  if (skipMenus) startGame(playMode);
+  if (skipMenus) startGame(playMode, { difficulty: Number(params.get('ai') ?? 1) });
 
-  let last = performance.now();
   let drift = 0, slow = 0;
+  /** ?speed=4: a faster match, for checks. */
+  const speedUp = Number(params.get('speed') ?? 1);
+  loop.maxSteps = Math.max(5, Math.ceil(speedUp * 3));
   const frame = (now: number) => {
     // __timeScale: slow motion for automated checks that film short effects (scripts/checks/vfx.mjs)
     const dt = Math.min(0.25, (now - last) / 1000) * ((window as unknown as { __timeScale?: number }).__timeScale ?? 1);
@@ -387,9 +519,10 @@ async function main() {
     if (inGame) {
       // the movement lab: pause, one tick at a time, and slow motion (the view stays live)
       const inLab = labOn();
+      watchMatch();
       if (inLab && labStep) { match.step(); ctx.fog.onTick(); loop.reset(); }
       labStep = false;
-      loop.frame(inLab ? (lab.paused ? 0 : dt * lab.speed) : dt, () => { match.step(); ctx.fog.onTick(); return true; });
+      loop.frame(inLab ? (lab.paused ? 0 : dt * lab.speed) : ctx.scene === 'duel' && !started ? 0 : dt * speedUp, inLab ? () => { match.step(); ctx.fog.onTick(); return true; } : tickMatch);
       ctx.alpha = loop.alpha;
       ctx.sel.prune(ctx.world);
     } else ctx.alpha = 1;
@@ -416,7 +549,7 @@ async function main() {
   requestAnimationFrame(frame);
 
   // for automated checks and debugging from the browser console
-  (window as unknown as Record<string, unknown>)['pokemon-factions'] = { get world() { return ctx.world; }, get match() { return match; }, get fog() { return ctx.fog; }, ctx, view, switchScene, lab, setDevChoice };
+  (window as unknown as Record<string, unknown>)['pokemon-factions'] = { get world() { return ctx.world; }, get match() { return match; }, get fog() { return ctx.fog; }, ctx, view, switchScene, lab, setDevChoice, get ai() { return ai; }, get net() { return net; }, get hud() { return hud; }, controls, issue, setAi, bank };
 }
 
 main().catch((e) => {

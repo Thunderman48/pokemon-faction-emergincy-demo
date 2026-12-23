@@ -29,7 +29,8 @@ export function pickSquad(ctx: ViewCtx, at: (m: Member) => ScreenPos | null, sx:
     if (!memberShown(ctx, m)) continue;
     const p = at(m);
     if (!p) continue;
-    const box = ctx.sprites[m.squad.species].box;
+    const box = ctx.sprites[m.squad.species]?.box;
+    if (!box || (m.squad.team !== ctx.localTeam && m.squad.g?.st.some((q) => q.k === 'hidden'))) continue;
     // keep a minimum target size so small Pokémon are easy to tap
     const minHalf = 9;
     const l = Math.min(box.left * p.scale, -minHalf), r = Math.max(box.right * p.scale, minHalf);
@@ -48,7 +49,7 @@ export function squadsInRect(ctx: ViewCtx, at: (m: Member) => ScreenPos | null, 
     if (m.squad.team !== team || out.has(m.squad)) continue;
     const p = at(m);
     if (!p) continue;
-    const midY = p.y + (ctx.sprites[m.squad.species].box.top * p.scale) / 2;
+    const midY = p.y + ((ctx.sprites[m.squad.species]?.box.top ?? -20) * p.scale) / 2;
     if (p.x >= lx && p.x <= hx && ((p.y >= ly && p.y <= hy) || (midY >= ly && midY <= hy))) out.add(m.squad);
   }
   return [...out];

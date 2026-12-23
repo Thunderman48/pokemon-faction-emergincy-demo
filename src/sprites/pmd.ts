@@ -4,8 +4,8 @@ import { CONFIG } from '../config';
 import { TEXT } from '../ui/strings';
 
 /** The PMD animations the game uses. Hurt, Faint and Shoot exist only for some species. */
-export type AnimName = 'idle' | 'walk' | 'attack' | 'hurt' | 'faint' | 'shoot';
-const OPTIONAL_ANIMS: AnimName[] = ['hurt', 'faint', 'shoot'];
+export type AnimName = 'idle' | 'walk' | 'attack' | 'hurt' | 'faint' | 'shoot' | 'sleep';
+const OPTIONAL_ANIMS: AnimName[] = ['hurt', 'faint', 'shoot', 'sleep'];
 
 export interface AnimInfo {
   img: HTMLImageElement;
@@ -57,34 +57,58 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   }), src);
 }
 
-export async function loadSprites(base = 'sprites/', onProgress?: (done: number, total: number) => void): Promise<Record<string, SpeciesSprites>> {
-  const res = await withTimeout(fetch(`${base}manifest.json`), `${base}manifest.json`);
-  if (!res.ok) throw new Error(TEXT.loadError(`${base}manifest.json (${res.status})`));
-  const manifest: Record<string, ManifestEntry> = await res.json();
-  const out: Record<string, SpeciesSprites> = {};
-  const want = (e: ManifestEntry) => (['idle', 'walk', 'attack', ...OPTIONAL_ANIMS] as AnimName[]).filter((n) => e.anims[n]);
-  const total = Object.values(manifest).reduce((s, e) => s + want(e).length, 0);
-  let done = 0;
-  onProgress?.(0, total);
-  await Promise.all(
-    Object.entries(manifest).map(async ([key, e]) => {
-      const anims = {} as SpeciesSprites['anims'];
-      for (const name of want(e)) {
-        const a = e.anims[name];
-        const img = await loadImage(`${base}${key}/${a.file}`);
-        onProgress?.(++done, total);
-        const durations = a.durations.map((d) => d * CONFIG.pmdFrameSeconds);
-        const info: AnimInfo = { img, fw: a.fw, fh: a.fh, durations, total: durations.reduce((s, d) => s + d, 0), frames: durations.length, footY: 0, anchor: null };
-        if (a.shadowFile) info.anchor = markers(await loadImage(`${base}${key}/${a.shadowFile}`), info);
-        anims[name] = info;
-      }
-      // feet: the Shadow-sheet marker where there is one, else the lowest pixel of the first facing-down frame
-      for (const a of Object.values(anims) as AnimInfo[]) a.footY = a.anchor ? a.anchor[1] : scan(a).y1 - 1;
-      const { footY, box } = measure(anims.idle, anims.walk);
-      out[key] = { key, name: e.name, shadow: e.shadow, anims, footY, box, portrait: e.portrait ? `${base}${key}/${e.portrait}` : null };
-    }),
-  );
-  return out;
+/** The sprites loaded so far, by Pokémon. The whole roster is hundreds of files, so a Pokémon's sheets are only
+ *  downloaded when a match (or the sandbox) needs it; every portrait is known from the start. */
+export class SpriteBank {
+  readonly loaded: Record<string, SpeciesSprites> = {};
+  readonly portraits: Record<string, string> = {};
+  private manifest: Record<string, ManifestEntry> = {};
+  private going = new Map<string, Promise<void>>();
+  constructor(private base = 'sprites/') {}
+
+  async init() {
+    const res = await withTimeout(fetch(`${this.base}manifest.json`), `${this.base}manifest.json`);
+    if (!res.ok) throw new Error(TEXT.loadError(`${this.base}manifest.json (${res.status})`));
+    this.manifest = await res.json();
+    // (Mega Audino has no PMD Collab sprite yet: it borrows Audino's)
+    if (this.manifest.audino && !this.manifest.audinoMega) this.manifest.audinoMega = this.manifest.audino;
+    for (const [k, e] of Object.entries(this.manifest)) if (e.portrait) this.portraits[k] = `${this.base}${this.dir(k)}/${e.portrait}`;
+  }
+  private dir(key: string) { return key === 'audinoMega' ? 'audino' : key; }
+  has(key: string) { return !!this.loaded[key]; }
+  known(key: string) { return !!this.manifest[key]; }
+
+  /** Loads these Pokémon (those not loaded yet); resolves when they are all here. */
+  async need(keys: readonly string[], onProgress?: (done: number, total: number) => void) {
+    const want = [...new Set(keys)].filter((k) => this.manifest[k] && !this.loaded[k]);
+    let done = 0;
+    onProgress?.(0, want.length);
+    await Promise.all(want.map(async (k) => { await this.one(k); onProgress?.(++done, want.length); }));
+  }
+
+  private one(key: string): Promise<void> {
+    let p = this.going.get(key);
+    if (!p) { p = this.load(key).catch((e) => { this.going.delete(key); throw e; }); this.going.set(key, p); }
+    return p;
+  }
+
+  private async load(key: string) {
+    const e = this.manifest[key], dir = `${this.base}${this.dir(key)}/`;
+    const want = (['idle', 'walk', 'attack', ...OPTIONAL_ANIMS] as AnimName[]).filter((n) => e.anims[n]);
+    const anims = {} as SpeciesSprites['anims'];
+    await Promise.all(want.map(async (name) => {
+      const a = e.anims[name];
+      const [img, sh] = await Promise.all([loadImage(dir + a.file), a.shadowFile ? loadImage(dir + a.shadowFile) : null]);
+      const durations = a.durations.map((d) => d * CONFIG.pmdFrameSeconds);
+      const info: AnimInfo = { img, fw: a.fw, fh: a.fh, durations, total: durations.reduce((s, d) => s + d, 0), frames: durations.length, footY: 0, anchor: null };
+      if (sh) info.anchor = markers(sh, info);
+      anims[name] = info;
+    }));
+    // feet: the Shadow-sheet marker where there is one, else the lowest pixel of the first facing-down frame
+    for (const a of Object.values(anims) as AnimInfo[]) a.footY = a.anchor ? a.anchor[1] : scan(a).y1 - 1;
+    const { footY, box } = measure(anims.idle, anims.walk);
+    this.loaded[key] = { key, name: e.name, shadow: e.shadow, anims, footY, box, portrait: e.portrait ? dir + e.portrait : null };
+  }
 }
 
 /** Centre of the shadow marker in every frame of every row (8 rows), relative to the frame centre. */

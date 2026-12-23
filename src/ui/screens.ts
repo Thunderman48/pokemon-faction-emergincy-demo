@@ -15,16 +15,23 @@ import { pokeName, TEXT } from './strings';
 import { applyUiStyle, UI_STYLES, uiStyle } from './uiStyles';
 import { wordmark } from './wordmark';
 import './screens.css';
+import './party.css';
+import { loadParty, saveParty } from '../client/party';
+import { handshake, type NetStart } from '../net/lockstep';
+import { hostRoom, joinRoom, ManualHost, ManualJoin, newCode, type Link, type Pending } from '../net/link';
+import { PartyMenu } from './partyMenu';
 
-export type Screen = 'title' | 'menu' | 'lobby' | 'game';
+export type Screen = 'title' | 'menu' | 'lobby' | 'party' | 'game';
 export type Mode = 'solo' | 'multi' | 'sandbox' | 'dev';
+
+export interface StartOptions { difficulty?: number; net?: NetStart }
 
 export interface ScreenHooks {
   /** Game state, once loading is done. */
   ctx(): ViewCtx | null;
   setPack(p: PackId): void;
   openSettings(): void;
-  startGame(mode: Mode): void;
+  startGame(mode: Mode, o?: StartOptions): void;
   /** Extra lobby rows (the layout picker). */
   lobbyRows?(page: HTMLElement, refresh: () => void): void;
 }
@@ -54,7 +61,14 @@ export class Screens {
   private startBtn: HTMLButtonElement;
   private multiNote: HTMLDivElement;
   private refreshers: (() => void)[] = [];
-  private difficulty = 1;
+  private static lastDifficulty = 1;
+  private difficulty = Screens.lastDifficulty;
+  private party = loadParty();
+  private partyRow: HTMLDivElement;
+  private partyHost: HTMLDivElement;
+  private room: HTMLDivElement;
+  private pending: Pending | null = null;
+  private manual: { cancel(): void } | null = null;
   current: Screen = 'title';
   private ac = new AbortController();
 
@@ -116,13 +130,19 @@ export class Screens {
     const players = el('div', 'box lobby-players');
     players.appendChild(el('div', 'win-title', TEXT.lobby.players));
     players.appendChild(this.playerRow(0, TEXT.lobby.you));
+    this.partyRow = el('div', 'lobby-party');
+    this.partyRow.style.cursor = 'pointer';
+    this.partyRow.addEventListener('click', () => this.show('party'));
+    players.appendChild(this.partyRow);
+    this.room = el('div', 'room');
+    this.partyHost = el('div', 'party-host');
     this.p2 = el('div', 'lobby-p2');
     players.appendChild(this.p2);
     const mapBox = el('div', 'box lobby-map');
     mapBox.appendChild(el('div', 'win-title', TEXT.lobby.map));
     this.mapCanvas = el('canvas', 'map-preview');
     this.mapCanvas.width = this.mapCanvas.height = 160;
-    mapBox.append(this.mapCanvas, el('div', 'map-name', TEXT.lobby.mapName), el('div', 'map-desc', TEXT.lobby.mapDesc));
+    mapBox.append(this.mapCanvas, el('div', 'map-name', TEXT.g.lobby.mapName), el('div', 'map-desc', TEXT.g.lobby.mapDesc), el('div', 'map-desc', TEXT.g.lobby.how));
     const opts = el('div', 'box lobby-opts');
     opts.appendChild(el('div', 'win-title', TEXT.lobby.options));
     hooks.lobbyRows?.(opts, () => this.refreshOpts());
@@ -134,17 +154,15 @@ export class Screens {
     const lfoot = el('div', 'lobby-foot');
     const lback = el('button', 'box btn', TEXT.back);
     lback.addEventListener('click', () => this.show('menu'));
-    const party = el('button', 'box btn locked-btn');
-    party.append(img(icon('lock'), 'btn-lock'), document.createTextNode(TEXT.lobby.party));
-    party.disabled = true;
-    party.title = TEXT.lobby.partyLong;
-    this.multiNote = el('div', 'multi-note', TEXT.lobby.multiNote);
+    const party = el('button', 'box btn', TEXT.g.lobby.edit);
+    party.addEventListener('click', () => this.show('party'));
+    this.multiNote = el('div', 'multi-note', '');
     this.startBtn = el('button', 'box btn start-btn', TEXT.lobby.start);
-    this.startBtn.addEventListener('click', () => { if (this.canStart()) hooks.startGame(this.mode); });
+    this.startBtn.addEventListener('click', () => { if (this.canStart()) hooks.startGame(this.mode, { difficulty: this.difficulty }); });
     lfoot.append(lback, party, this.multiNote, this.startBtn);
     this.lobby.append(this.lobbyTitle, grid, lfoot);
 
-    this.el.append(this.title, this.menu, this.credits, this.lobby);
+    this.el.append(this.title, this.menu, this.credits, this.lobby, this.partyHost);
     shield(this.el);
     this.el.addEventListener('wheel', (e) => e.stopPropagation());
     window.addEventListener('keydown', this.onKey, { signal: this.ac.signal });
@@ -163,7 +181,7 @@ export class Screens {
   get state() { return { screen: this.current, credits: this.credits.style.display !== 'none', mode: this.mode, ready: this.ready }; }
   restore(st: { screen: Screen; credits: boolean; mode: Exclude<Mode, 'dev'>; ready: boolean }) {
     if (st.ready) this.setReady();
-    if (st.screen === 'lobby') this.openLobby(st.mode);
+    if (st.screen === 'lobby' || st.screen === 'party') this.openLobby(st.mode);
     else this.show(st.credits ? 'credits' : st.screen);
   }
 
@@ -177,6 +195,9 @@ export class Screens {
   }
 
   show(s: Screen | 'credits') {
+    if (s !== 'lobby' && s !== 'party') this.stopRoom();
+    this.partyHost.innerHTML = '';
+    if (s === 'party') this.partyHost.appendChild(new PartyMenu(this.party, this.hooks.ctx()?.portraits ?? {}, (p) => { this.party = p; saveParty(p); }, () => this.show('lobby')).el);
     this.current = s === 'credits' ? 'menu' : s;
     document.body.dataset.screen = s === 'credits' ? 'menu' : s;
     this.title.style.display = s === 'title' ? '' : 'none';
@@ -199,8 +220,8 @@ export class Screens {
     } else if (this.credits.style.display !== 'none' && (k === 'Escape' || k === 'x' || k === 'X')) this.show('menu');
     else if (this.current === 'lobby') {
       if (k === 'Escape') this.show('menu');
-      else if (k === 'Enter' && this.canStart()) this.hooks.startGame(this.mode);
-    }
+      else if (k === 'Enter' && this.canStart() && !(e.target instanceof HTMLInputElement)) this.hooks.startGame(this.mode, { difficulty: this.difficulty });
+    } else if (this.current === 'party' && k === 'Escape') this.show('lobby');
   };
 
   private focus(k: number) {
@@ -223,21 +244,88 @@ export class Screens {
     if (mode === 'solo') {
       this.p2.appendChild(this.playerRow(1, TEXT.lobby.computer));
       const r = this.row(this.p2, TEXT.lobby.difficulty);
-      TEXT.lobby.difficulties.forEach((d, k) => this.choice(r, d, () => { this.difficulty = k; }, () => this.difficulty === k, TEXT.lobby.aiNote));
-      this.p2.appendChild(el('div', 'lobby-note', TEXT.lobby.aiNote));
+      const note = el('div', 'lobby-note', TEXT.g.lobby.ai[this.difficulty]);
+      TEXT.lobby.difficulties.forEach((d, k) => this.choice(r, d, () => { this.difficulty = Screens.lastDifficulty = k; note.textContent = TEXT.g.lobby.ai[k]; }, () => this.difficulty === k, TEXT.g.lobby.ai[k]));
+      this.p2.appendChild(note);
     } else if (mode === 'multi') {
       const r = this.playerRow(1, TEXT.lobby.open);
       r.classList.add('open-slot');
       this.p2.appendChild(r);
-      this.p2.appendChild(el('div', 'lobby-note', TEXT.lobby.multiNote));
+      this.buildRoom();
+      this.p2.appendChild(this.room);
     } else {
-      this.p2.appendChild(el('div', 'lobby-note', TEXT.lobby.sandboxNote));
+      this.p2.appendChild(el('div', 'lobby-note', TEXT.g.sbNote));
     }
     this.multiNote.style.display = mode === 'multi' ? '' : 'none';
     this.show('lobby');
   }
 
   private canStart() { return this.ready && this.mode !== 'multi'; }
+
+  // ---------------- multiplayer: a room code, or copy-and-paste codes (Roadmap D5) ----------------
+
+  private stopRoom() { this.pending?.cancel(); this.pending = null; this.manual?.cancel(); this.manual = null; }
+
+  private buildRoom() {
+    const L = TEXT.g.lobby, box = this.room;
+    this.stopRoom();
+    box.innerHTML = '';
+    const status = el('div', 'room-status', ''), say = (t: string) => { status.textContent = t; };
+    const play = (link: Link, host: boolean) => {
+      say(L.connected);
+      this.pending = null; this.manual = null; // (the link lives on in the match)
+      handshake(link, host, this.party).then((net) => this.hooks.startGame('multi', { net }), () => say(L.failed));
+    };
+    const fail = (e: unknown) => { say(e instanceof Error && e.message === 'noServer' ? L.noServer : L.failed); hostBtn.disabled = joinBtn.disabled = false; };
+    // host
+    const top = el('div', 'line'), hostBtn = el('button', 'box btn', L.host), code = el('span', 'room-code', '');
+    hostBtn.addEventListener('click', () => {
+      this.stopRoom();
+      const c = newCode();
+      hostBtn.disabled = joinBtn.disabled = true;
+      say(L.connecting);
+      this.pending = hostRoom(c, () => { code.textContent = c; say(`${L.codeHint}. ${L.waiting}`); });
+      this.pending.promise.then((l) => play(l, true), fail);
+    });
+    top.append(hostBtn, code);
+    // join
+    const line = el('div', 'line'), inp = el('input'), joinBtn = el('button', 'box btn', L.join);
+    inp.maxLength = 5; inp.placeholder = L.code; inp.autocapitalize = 'characters'; inp.spellcheck = false;
+    inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') joinBtn.click(); });
+    joinBtn.addEventListener('click', () => {
+      if (inp.value.trim().length < 5) { say(L.enter); return; }
+      this.stopRoom();
+      hostBtn.disabled = joinBtn.disabled = true;
+      say(L.connecting);
+      this.pending = joinRoom(inp.value);
+      this.pending.promise.then((l) => play(l, false), fail);
+    });
+    line.append(inp, joinBtn);
+    // no server: codes by hand
+    const man = el('details'), body = el('div', 'room');
+    man.append(el('summary', '', L.manual), body);
+    const area = (ro: boolean) => { const t = el('textarea'); t.readOnly = ro; t.addEventListener('keydown', (e) => e.stopPropagation()); return t; };
+    const copyBtn = (t: HTMLTextAreaElement) => { const b = el('button', 'opt', L.copy); b.addEventListener('click', () => { t.select(); void navigator.clipboard?.writeText(t.value).catch(() => document.execCommand('copy')); }); return b; };
+    const pick = el('div', 'line'), a = el('button', 'opt', L.manualHost), b = el('button', 'opt', L.manualJoin), steps = el('div', 'room');
+    a.addEventListener('click', () => {
+      this.stopRoom(); steps.innerHTML = '';
+      const h = new ManualHost(), out = area(true), ans = area(false), ok = el('button', 'opt', L.ok);
+      this.manual = h;
+      steps.append(el('div', '', L.step1), out, copyBtn(out), el('div', '', L.step2), ans, ok);
+      void h.offer().then((c) => { out.value = c; });
+      ok.addEventListener('click', () => { h.accept(ans.value).then((l) => play(l, true), () => say(L.bad)); });
+    });
+    b.addEventListener('click', () => {
+      this.stopRoom(); steps.innerHTML = '';
+      const j = new ManualJoin(), inC = area(false), out = area(true), ok = el('button', 'opt', L.ok);
+      this.manual = j;
+      steps.append(el('div', '', L.step1j), inC, ok, el('div', '', L.step2j), out, copyBtn(out));
+      ok.addEventListener('click', () => { j.answer(inC.value).then((c) => { out.value = c; say(L.waiting); return j.opened(); }).then((l) => play(l, false), () => say(L.bad)); });
+    });
+    pick.append(a, b);
+    body.append(pick, steps);
+    box.append(top, line, status, man);
+  }
 
   /** One player slot: team colour, name, faction (Normal; Fire and Bug locked until the owner says), team. */
   private playerRow(team: number, name: string) {
@@ -277,6 +365,9 @@ export class Screens {
   }
 
   refreshOpts() {
+    const faces = this.hooks.ctx()?.portraits ?? {};
+    this.partyRow.innerHTML = '';
+    for (const s of this.party.slots) if (s.species) { const i = img(faces[s.species] ?? icon('hero'), ''); i.title = pokeName(s.species); this.partyRow.appendChild(i); }
     for (const f of this.refreshers) f();
     this.startBtn.disabled = !this.canStart();
     this.startBtn.textContent = this.ready ? TEXT.lobby.start : TEXT.loading;

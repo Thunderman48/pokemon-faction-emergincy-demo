@@ -1,10 +1,14 @@
 // English text. Every string the player sees is here (Korean in ko.ts, same keys); nothing is written in code.
+import { gameEn } from './gameEn';
+
 export const en = {
+  /** The match: skills, passives, items, notes, party menu, lobby, results. */
+  g: gameEn,
   // title, main menu, lobby
   gameName: 'Pokémon Factions',
   pressStart: 'PRESS START',
   tapToStart: 'TAP TO START',
-  titleSub: 'Pokémon real-time strategy · art and UI prototype 2.1',
+  titleSub: 'Pokémon real-time strategy · emergency demo',
   language: 'LANGUAGE',
   languages: { en: 'English', ko: '한국어' } as Record<string, string>,
   languageLong: 'Language of all text in the game',
@@ -32,10 +36,10 @@ export const en = {
   titleFoot: 'Fan project, not for sale. Pokémon © Nintendo, Game Freak, Creatures. Sprites: PMD Collab artists (see Credits).',
   mainMenu: { solo: 'SOLO VS AI', multi: 'MULTIPLAYER', sandbox: 'SANDBOX', settings: 'SETTINGS', credits: 'CREDITS' } as Record<string, string>,
   mainMenuHelp: {
-    solo: 'Play against the computer on the test map.',
-    multi: 'Two computers. Coming later: needs the peer-to-peer or server decision first.',
-    sandbox: 'Free testing on the test map, with the test tools.',
-    settings: 'Layout, UI style, art style and test options.',
+    solo: 'A full match against the computer. Three difficulties.',
+    multi: 'A match between two computers: one makes a room, the other enters its code.',
+    sandbox: 'The whole game with test tools: place Pokémon and buildings, set resources and tiers.',
+    settings: 'Layout, language, sound, UI and art style.',
     credits: 'The PMD Collab artists whose sprites this test uses.',
   } as Record<string, string>,
   creditsTitle: 'CREDITS',
@@ -128,7 +132,7 @@ export const en = {
   tiltShiftNote: 'Miniature style only: soft blur at the top and bottom of the screen, like a photo of a tiny model',
   stress: 'STRESS',
   aboutLines: [
-    'Pokémon Factions view test: a Pokémon real-time strategy prototype (art and UI only).',
+    'Pokémon Factions: a Pokémon real-time strategy demo. Normal against Normal.',
     'Pokémon sprites and portraits: PMD Collab artists (see Credits).',
     'Fan project, not for sale. Pokémon belongs to Nintendo, Game Freak and Creatures.',
   ],
@@ -148,7 +152,7 @@ export const en = {
     party: 'Party Bar: your 10 party slots as big rows down the left side, like the Pokémon party screen; click one to select its squads',
   } as Record<string, string>,
   version: 'VERSION',
-  versionNow: '2.4 (Miniature art style)',
+  versionNow: 'Emergency demo (2026-12-24)',
   // ---------- HUD parts used by the layouts ----------
   tierBadge: (t: number) => `TIER ${t}`,
   tierLong: 'Command Center tier (1–6): each tier unlocks the next evolution stage and heroes',
@@ -312,6 +316,7 @@ export const en = {
     guts: ['Guts', '+Attack while debuffed.'],
   } as Record<string, [string, string]>,
   pokeNames: {
+    kangaskhanMega: 'Mega Kangaskhan', audinoMega: 'Mega Audino', lopunnyMega: 'Mega Lopunny', regirock: 'Regirock', regice: 'Regice', registeel: 'Registeel',
     bidoof: 'Bidoof', bibarel: 'Bibarel', skwovet: 'Skwovet', greedent: 'Greedent', aipom: 'Aipom', ambipom: 'Ambipom',
     bunnelby: 'Bunnelby', diggersby: 'Diggersby', tandemaus: 'Tandemaus', maushold: 'Maushold',
     munchlax: 'Munchlax', snorlax: 'Snorlax', wooloo: 'Wooloo', dubwool: 'Dubwool',
@@ -344,7 +349,7 @@ export const en = {
   berries: 'Berries',
   stones: 'Stones',
   megaStones: 'Mega Stones',
-  resourcesNote: 'Not gathered in this art test yet',
+  resourcesNote: 'gathered by your workers',
   // selection panel
   noSelection: 'Select a squad or a building',
   squadInfo: (n: number) => `Squad · ${n} Pokémon`,

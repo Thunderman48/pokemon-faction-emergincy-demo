@@ -51,6 +51,94 @@ const ICONS: Record<string, string[]> = {
     '....KKKK....', '..KKPPPPKK..', '.KPWWPPPPPK.', '.KPWPPYYPPK.', 'KPPPPYPPYPPK', 'KPPPYPPPPYPK',
     'KPPYPPPPYPPK', 'KPPPYYPYPPPK', '.KPPPPYPPPK.', '.KPPPPPPPPK.', '..KKPPPPKK..', '....KKKK....',
   ],
+  log: [
+    '............', '............', '.......KKKK.', '....KKKNNNNK', '.KKKNNNNNNNK', 'KyyKNNNNNNNK',
+    'KyNyKNNNNKK.', 'KyNyKNNKK...', 'KyyyKKK.....', '.KKK........', '............', '............',
+  ],
+  zzz: [
+    '............', '.BBBBB......', '....BB......', '...BB.......', '..BB...WWW..', '.BBBBB...W..',
+    '........W...', '.......WWW..', '............', '............', '............', '............',
+  ],
+  chevron: [
+    '............', '............', '.....KK.....', '....KYYK....', '...KYYYYK...', '..KYYKKYYK..',
+    '.KYYK..KYYK.', '.KYK....KYK.', '..K......K..', '............', '............', '............',
+  ],
+  wrenchUp: [
+    '............', '.....KK.....', '....KLLK....', '...KLLLLK...', '..KLLLLLLK..', '..KKKLLKKK..',
+    '....KLLK....', '....KLLK....', '....KKKK....', '............', '............', '............',
+  ],
+  surrender: [
+    '.KK.........', '.KWKKKKKK...', '.KWKWWWWWK..', '.KWKWWWWWWK.', '.KWKWWWWWWK.', '.KWKKWWWWK..',
+    '.KWK.KKKK...', '.KWK........', '.KWK........', '.KWK........', 'KKKKK.......', '............',
+  ],
+  star: [
+    '.....KK.....', '.....cc.....', '....KccK....', 'KKKKccccKKKK', 'KccccWWccccK', '.KcccWWcccK.',
+    '..KccccccK..', '..KccccccK..', '.KccKKKKccK.', '.KKK....KKK.', '............', '............',
+  ],
+  drop: [
+    '.....KK.....', '.....KcK....', '....KccK....', '....KcccK...', '...KccccK...', '..KccccccK..',
+    '..KcWccccK..', '.KccWccccdK.', '.KcccccccdK.', '..KcccccdK..', '...KddddK...', '....KKKK....',
+  ],
+  flameI: [
+    '.....K......', '....KcK.....', '....KccK.K..', '...KcccKcK..', '..KcccccccK.', '.KccYccccccK',
+    '.KcYYYccccdK', '.KcYYYYcYcdK', '.KccYWYYYddK', '..KcYWWYcdK.', '...KcYYcdK..', '....KKKKK...',
+  ],
+  shieldI: [
+    '.KKKKKKKKKK.', 'KccccccccccK', 'KcWWccccddcK', 'KcWcccccddcK', 'KcccccccddcK', 'KcccccccddcK',
+    '.KcccccddcK.', '.KccccdddcK.', '..KccdddcK..', '...KcddcK...', '....KccK....', '.....KK.....',
+  ],
+  heartI: [
+    '............', '..KKK..KKK..', '.KcccKKcccK.', 'KcWcccccccdK', 'KcWcccccccdK', 'KcccccccccdK',
+    '.KccccccddK.', '..KccccddK..', '...KccddK...', '....KcdK....', '.....KK.....', '............',
+  ],
+  fistI: [
+    '............', '..KKKKKKK...', '.KccKccKccK.', 'KccccccccccK', 'KcWcccccccdK', 'KccccccccddK',
+    'KKKKcccccddK', 'KcccKccccdK.', '.KKKcccddK..', '..KcccddK...', '..KKKKKK....', '............',
+  ],
+  soundI: [
+    '........K...', '.....K...K..', '...KKcK.K.K.', '..KccccK.K.K', 'KKcccccK.K.K', 'KccccccK.K.K',
+    'KccccccK.K.K', 'KKcccccK.K.K', '..KccccK.K.K', '...KKcK.K.K.', '.....K...K..', '........K...',
+  ],
+  dashI: [
+    '............', '.....KKKK...', '......KcccK.', 'KKKK...KcccK', '.cc..KKKcccK', 'KKKKKccccccK',
+    '.cccccccccdK', 'KKKKKccccddK', '.cc..KKKcddK', 'KKKK...KcdK.', '......KddK..', '.....KKKK...',
+  ],
+  leafI: [
+    '.........KK.', '.....KKKKcK.', '...KKcccccK.', '..KcccccWcK.', '.KccccccWcK.', '.KccccWWccK.',
+    'KccccWccccK.', 'KcccWccccdK.', 'KccWccccdK..', '.KWcccddK...', 'KWKKKKK.....', 'KK..........',
+  ],
+  iceI: [
+    '.....WW.....', '..W..WW..W..', '...W.cc.W...', '....WccW....', '.W..cccc..W.', 'WWcccWWcccWW',
+    'WWcccWWcccWW', '.W..cccc..W.', '....WccW....', '...W.cc.W...', '..W..WW..W..', '.....WW.....',
+  ],
+  boltI: [
+    '......KKKK..', '.....KcccK..', '....KcccK...', '...KcccK....', '..KccccKKK..', '.KcccccccK..',
+    '.KKKKcccK...', '....KccK....', '...KccK.....', '..KccK......', '..KcK.......', '..KK........',
+  ],
+  eyeI: [
+    '............', '............', '...KKKKKK...', '.KKccccccKK.', 'KccWWKKccccK', 'KcWWKKKKcccK',
+    'KccWKKKKcccK', '.KKccKKccKK.', '...KKKKKK...', '............', '............', '............',
+  ],
+  gearI: [
+    '............', '.....KK.....', '..KKKccKKK..', '..KcccccccK.', '..KccKKccK..', '.KccKWWKccK.',
+    '.KccKWWKccK.', '..KccKKccK..', '..KcccccccK.', '..KKKccKKK..', '.....KK.....', '............',
+  ],
+  tierUpC: [
+    '.....KK.....', '....KccK....', '...KccccK...', '..KccccccK..', '.KKKKccKKKK.', '....KccK....',
+    '.....KK.....', '....KccK....', '...KccccK...', '..KKKccKKK..', '....KddK....', '....KKKK....',
+  ],
+  stoneC: [
+    '............', '....KKKK....', '...KccWcKK..', '..KccWWcccK.', '.KccccccccK.', '.KcccccccdK.',
+    'KcccccccdddK', 'KcccccccdddK', 'KddccccddddK', '.KdddddddK..', '..KKKKKKK...', '............',
+  ],
+  zzzC: [
+    '............', '.ccccc......', '....cc......', '...cc.......', '..cc...WWW..', '.ccccc...W..',
+    '........W...', '.......WWW..', '............', '...cc.......', '............', '............',
+  ],
+  orbI: [
+    '............', '...KKKKKK...', '..KccccccK..', '.KcWWccccdK.', '.KcWccccddK.', '.KcccccccdK.',
+    '.KccccccddK.', '.KcccccdddK.', '..KccddddK..', '...KKKKKK...', '............', '............',
+  ],
   // ---------- command card (2.1) ----------
   gather: [
     '.....LL.....', '....KBBK....', '...KBWBBK...', '..KKKKKKKK..', '.KNyNyNyNyK.', '.KyNyNyNyNK.',
@@ -170,16 +258,29 @@ const ROOF: Record<string, string> = {
   command: '#e04848', center: '#f85888', storehouse: '#a06830', training: '#f08030', lab: '#5088e8', altar0: '#b8a038',
   altar1: '#f8d038', mine: '#705898', watchtower: '#8890a0', safehouse: '#308828', campfire: '#f8a030', converter: '#b058d8',
 };
+/** Held items: a shape and a colour each (drawn in code like the rest; no game art is copied). */
+const ITEM_ICON: Record<string, [string, string]> = {
+  muscleBand: ['fistI', '#f08030'], lifeOrb: ['orbI', '#c060e8'], choiceBand: ['fistI', '#e04848'], choiceScarf: ['dashI', '#5088e8'], metronome: ['soundI', '#c08818'],
+  loadedDice: ['gem', '#f8f8f8'], punchingGlove: ['fistI', '#c03028'], everstone: ['stone', '#6c6c78'], leftovers: ['heartI', '#e04848'], shellBell: ['orbI', '#f8d8a8'],
+  assaultVest: ['shieldI', '#c03028'], eviolite: ['gem', '#a890f0'], rockyHelmet: ['shieldI', '#b8a038'], focusSash: ['star', '#f8a030'], clearAmulet: ['gem', '#98e0f0'],
+  covertCloak: ['shieldI', '#705898'], quickClaw: ['dashI', '#f8d038'], kingsRock: ['hero', '#f8d038'], brightPowder: ['star', '#f8f8a0'], bigRoot: ['leafI', '#a06830'],
+  throatSpray: ['soundI', '#58b8f8'], smokeBall: ['orbI', '#8890a0'], shedShell: ['leafI', '#d8c090'], whiteHerb: ['leafI', '#e8f8e8'], mentalHerb: ['leafI', '#78c850'],
+  sitrusBerry: ['drop', '#f8d030'], lumBerry: ['drop', '#78c850'], flameOrb: ['orbI', '#f08030'], toxicOrb: ['orbI', '#a040a0'],
+  kangaskhanite: ['gem', '#c08850'], audinite: ['gem', '#f8a8c8'], lopunnite: ['gem', '#a06830'], amuletCoin: ['orbI', '#f8d038'], luckyEgg: ['orbI', '#f8f0d8'],
+};
 const SKILL = ['#f8d038', '#58b8f8', '#f878b8'];
 
 /** `base:arg` names pick a shape and a tint colour ('c' pixels; 'd' is a darker shade). */
 function resolve(name: string): [string[] | undefined, string | null] {
-  const [base, arg] = name.split(':');
+  const at = name.indexOf(':'), base = at < 0 ? name : name.slice(0, at), arg = at < 0 ? undefined : name.slice(at + 1);
   if (base === 'plate' && arg) return [ICONS.plate, TYPE[PLATE_TYPE[arg]] ?? TYPE.normal];
   if (base === 'type' && arg) return [ICONS.gem, TYPE[EVO_TYPE[arg]] ?? TYPE.normal];
   if (base === 'b' && arg) return [ICONS.house, ROOF[arg] ?? '#e04848'];
   const sk = /^skill([123])$/.exec(name);
   if (sk) return [ICONS.skill, SKILL[+sk[1] - 1]];
+  if (base === 'fx' && arg) { const [sh, col] = arg.split('#'); return [ICONS[sh], `#${col}`]; }
+  if (base === 'st' && arg) return ({ stun: [ICONS.star, '#f8d038'], freeze: [ICONS.iceI, '#98e0f0'], burn: [ICONS.flameI, '#f08030'], poison: [ICONS.drop, '#a040a0'], taunt: [ICONS.fistI, '#e04848'], root: [ICONS.eyeI, '#a02830'] } as Record<string, [string[], string]>)[arg] ?? [ICONS.star, '#fff'];
+  if (base === 'item' && arg) return [ICONS[ITEM_ICON[arg]?.[0] ?? 'orbI'], ITEM_ICON[arg]?.[1] ?? '#a8a878'];
   if (base === 'shard') return [ICONS.shard, '#b8b8d0'];
   return [ICONS[name], null];
 }
