@@ -72,7 +72,7 @@ It gets no extra resources and only knows what its own fog of war shows. Easy at
 
 - **A real iPad.** Everything ran on a computer without a graphics card, so I can't say how fast it is on one.
 - **The real public room service**, and two computers on different networks. Try this before showing it to anyone.
-- **Balance with people.** I only watched CPU against CPU, with the starter party on both sides.
+- **Balance with people.** I only watched CPU against CPU: mostly the starter party on both sides, and six matches with random parties (8–13 minutes each, all played to a finish).
 
 # Known gaps
 
