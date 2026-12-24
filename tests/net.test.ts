@@ -5,7 +5,7 @@ import { defaultParty } from '../src/data/parties';
 import type { Link } from '../src/net/link';
 import { handshake, type NetGame } from '../src/net/lockstep';
 import type { Cmd } from '../src/sim/commands';
-import { buildDuel } from '../src/sim/duelMap';
+import { buildDuel } from './duelMap';
 import { hashWorld } from '../src/sim/hash';
 import { Match } from '../src/sim/match';
 
@@ -49,7 +49,7 @@ describe('multiplayer', () => {
     const { w, sides } = await pair(() => 1);
     sides[1].net.issue({ t: 'sbRes', team: 1 } as unknown as Cmd);
     sides[1].net.issue({ t: 'move', squads: 'all', x: 1, y: 1 } as unknown as Cmd);
-    sides[1].net.issue({ t: 'move', squads: [sides[1].m.world.squads.find((q) => q.team === 0)!.id], x: Number.NaN, y: 3 } as unknown as Cmd);
+    sides[1].net.issue({ t: 'move', squads: [sides[1].m.world.squads.find((q) => q.team === 0)?.id ?? 1], x: Number.NaN, y: 3 } as unknown as Cmd);
     runTo(sides.slice(0, 1).concat(sides[1]), w.pump, 60);
     expect(sides[0].m.world.squads.every((q) => Number.isFinite(q.x))).toBe(true);
     sides[0].m.world.teams[0].res[0] += 1;

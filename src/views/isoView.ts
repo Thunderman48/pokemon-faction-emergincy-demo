@@ -11,6 +11,7 @@ import { makeCanvas } from '../art/pixel';
 import { fbm } from '../render/util';
 import { getPixelPack } from '../packs';
 import { CHUNK, type BakeResult } from '../render/bake';
+import type { SceneDef } from '../sim/scene';
 import { DATA } from '../data';
 import { ChunkStream, type Anim, type Sway } from './chunkStream';
 import { CombatFx } from '../vfx/combatFx';
@@ -174,7 +175,8 @@ export class IsoView implements View {
   private gpuSeason = '';
 
   private artKey(): string {
-    const c = this.ctx;
+    const c = this.ctx, id = c.world.scene.mapId;
+    if (id) return `${id}:${c.packId}:${c.tileSize}`;
     if (GPU_PACKS.has(c.packId)) return `${c.scene}:${c.packId}:${c.tileSize}:${c.scene === 'map' ? `${c.tier}:${c.construction}` : ''}`;
     return `${c.scene}:${c.packId}:${c.tileSize}:${c.scene === 'map' ? `${c.tier}:${c.construction}` : ''}`;
   }
@@ -215,11 +217,24 @@ export class IsoView implements View {
   /** A new match on the map already painted: everything a match changes starts again. */
   async newMatch(progress?: (fraction: number, label: string) => void, target?: { x: number; y: number }) {
     this.clearUnits();
+    // (painted ahead, while the ready screen showed it; a map that was played on is never used again)
     if (this.cache.has(this.artKey()) && !GPU_PACKS.has(this.ctx.packId)) await this.client.reset();
     this.builtFor = '';
     await this.rebuild(progress, target);
   }
 
+
+  /** Paints a match's map ahead of time (the ready screen), so the match starts at once. */
+  async prebake(def: SceneDef, progress?: (fraction: number, label: string) => void) {
+    const pack = this.ctx.packId, T = this.ctx.tileSize, key = `${def.mapId}:${pack}:${T}`;
+    if (GPU_PACKS.has(pack) || this.cache.has(key)) return;
+    const r = await this.client.bake({ pack, T, map: def.map.toData(), dyn: true }, progress ?? (() => {}));
+    this.keepArt(key, r);
+  }
+  private keepArt(key: string, r: BakeResult) {
+    this.cache.set(key, r);
+    for (const k of [...this.cache.keys()]) if (this.cache.size > 2 && k !== key && k !== this.builtFor) this.cache.delete(k);
+  }
 
   /** Rebuild the art if a setting changed. `target`: where the camera will be (tiles), so those chunks load first. */
   async rebuild(progress?: (fraction: number, label: string) => void, target?: { x: number; y: number }) {
@@ -256,8 +271,7 @@ export class IsoView implements View {
     let result = this.cache.get(key);
     if (!result) {
       result = await this.client.bake({ pack: this.ctx.packId, T: this.ctx.tileSize, map: map.toData(), dyn: !!this.ctx.world.game }, progress ?? (() => {}));
-      this.cache.set(key, result);
-      while (this.cache.size > 2) this.cache.delete(this.cache.keys().next().value!);
+      this.keepArt(key, result);
     }
     this.lastBakeMs = result.ms;
     this.builtFor = key;

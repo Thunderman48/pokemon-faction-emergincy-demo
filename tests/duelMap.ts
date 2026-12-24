@@ -1,16 +1,17 @@
-// The 1v1 map, "Twin Rivers" (emergency demo): 97 × 97 (odd, so the middle point is one tile), point-symmetric, so both sides have exactly the same ground
+// A fixed 1v1 map for the unit tests (the emergency demo's "Twin Rivers"; matches use src/sim/mapGen now): 97 × 97 (odd, so the middle point is one tile), point-symmetric, so both sides have exactly the same ground
 // while each half still looks grown rather than laid out (wiki/Match-and-Map.md, Economy.md: resources placed by terrain,
 // the same basic set close to each Command Center). Shape from StarCraft and Warcraft III 1v1 maps: a home plateau's worth
 // of room in a corner, a natural expansion near by, a contested river in the middle, side paths, and five capture points
 // (one near each home, one on each flank, one in the middle). One half is designed and turned by 180° for the other.
-import { fbm, hash2 } from '../render/util';
-import { embedInBoundary } from './boundary';
-import { len, sin } from './fmath';
-import { placeDecor } from './groundDetail';
-import { GameMap, Ground, Prop, TreeKind, type Ramp } from './map';
-import { mulberry32 } from './rng';
-import type { MatchRules } from './game';
-import type { SceneDef } from './scene';
+import { fbm, hash2 } from '../src/render/util';
+import { embedInBoundary } from '../src/sim/boundary';
+import { len, sin } from '../src/sim/fmath';
+import { placeDecor } from '../src/sim/groundDetail';
+import { GameMap, Ground, Prop, TreeKind, type Ramp } from '../src/sim/map';
+import type { Match } from '../src/sim/match';
+import { mulberry32 } from '../src/sim/rng';
+import type { MatchRules } from '../src/sim/game';
+import type { SceneDef } from '../src/sim/scene';
 
 export const DUEL_SIZE = 97;
 /** Tiles of the first side's half (the other side's are turned round): its Command Center and capture points. */
@@ -169,4 +170,14 @@ export function buildDuel(rules: MatchRules, seed = 5): SceneDef {
     points: [POINTS[0], twin(POINTS[0]), POINTS[1], twin(POINTS[1]), MIDDLE].map(at),
     stress: { player: { x: 30, y: 70 }, enemy: { x: 66, y: 26 } },
   };
+}
+
+/** The four worker squads a side that tests start with (matches start with none since 2026-12-24), already picking. */
+export function giveWorkers(m: Match, count = 4): Match {
+  const w = m.world, G = w.game!;
+  w.scene.bases!.forEach((b, team) => {
+    const near = [...G.bushes.keys()].sort((p, q) => G.tileD2(p, b.x, b.y) - G.tileD2(q, b.x, b.y) || p - q);
+    for (let k = 0; k < count; k++) { const t = near[k * 2], [i, j] = w.nearestWalkable(b.x + 4, b.y + 4); G.smartWork([w.addSquad('bidoof', team, i + 0.5, j + 0.5)], { bush: t }); }
+  });
+  return m;
 }

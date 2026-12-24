@@ -5,7 +5,7 @@ import { ITEM_ORDER, MEGA_OF } from '../src/data/itemsFx';
 import { defaultParty } from '../src/data/parties';
 import { SKILLS } from '../src/data/skills';
 import { firstForm, kitOf, stageCap, type Party } from '../src/sim/game';
-import { buildDuel } from '../src/sim/duelMap';
+import { buildDuel } from './duelMap';
 import { hashWorld } from '../src/sim/hash';
 import { Match } from '../src/sim/match';
 import type { Cmd } from '../src/sim/commands';

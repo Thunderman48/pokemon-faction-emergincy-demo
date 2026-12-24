@@ -129,8 +129,8 @@ export class Ai {
     if (this.w.tick - this.lastPlace < 6 * T || ws.some((s) => s.g!.job?.k === 'place')) return;
     const n = (k: BuildKey) => this.structs(k, false).length, sec = this.sec, army = this.army().length;
     const goals: [BuildKey, boolean, P?][] = [
-      ['campfire', n('campfire') < 1],
-      ['training', n('training') < 1],
+      ['campfire', n('campfire') < 1 && ws.length >= 4],
+      ['training', n('training') < 1 && ws.length >= 4],
       ['mine', n('mine') < 1 && this.pointFree() !== null],
       ['lab', n('lab') < 1 && army >= 2],
       ['campfire', n('campfire') < Math.ceil(ws.length / 7)],

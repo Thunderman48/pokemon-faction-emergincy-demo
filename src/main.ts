@@ -22,7 +22,9 @@ import { loadParty } from './client/party';
 import { defaultParty } from './data/parties';
 import { EEVEELUTIONS } from './data/kits';
 import { MEGA_OF } from './data/itemsFx';
-import { buildDuel } from './sim/duelMap';
+import { buildMatchMap, kindOf, type MatchMap } from './sim/mapGen';
+import { makeMap, withRules } from './client/maps';
+import { MAP_KINDS, type MapKind, type MapSize } from './data/mapGen';
 import type { Party } from './sim/game';
 import { showResults } from './ui/results';
 import { el } from './ui/dom';
@@ -129,10 +131,15 @@ async function main() {
     if (noFog) fog.enabled = false;
     return { match, fog };
   };
+  /** A new random map (always random: owner, 2026-12-24). ?seed= ?kind= ?size= fix it, for checks. */
+  const rollMap = (size: MapSize): MatchMap => {
+    const seed = Number(params.get('seed') ?? newSeed() % 1e9), kind = params.get('kind') as MapKind | null;
+    return { seed, size: (params.get('size') as MapSize | null) ?? size, kind: kind && MAP_KINDS.includes(kind) ? kind : kindOf(seed) };
+  };
   const sceneState = (name: SceneId) => {
     let st = scenes.get(name);
     if (!st) {
-      const def = name === 'duel' ? buildDuel({ parties: [loadParty(), defaultParty()] }) : name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
+      const def = name === 'duel' ? buildMatchMap({ parties: [loadParty(), defaultParty()] }, rollMap('small')) : name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
       // the gallery, the Lab map and the generated measuring maps have no player units to see with, so fog starts off
       st = { def, ...newMatch(def, name !== 'map' && name !== 'duel') };
       void bank.need([...def.squads.map((q) => q.species)]);
@@ -485,7 +492,7 @@ async function main() {
       await bank.need(formsOf(parties), (d, t) => hud.setStatus(TEXT.loadSteps.spritesN(d, t)));
       const team = n ? n.team : PLAYER;
       if (ctx.scene !== 'duel') { ctx.scene = 'duel'; }
-      const def = buildDuel({ parties });
+      const def = withRules(await makeMap(opts?.map ?? rollMap('small')), { parties });
       const m = new Match(def, n ? n.seed : newSeed());
       const fog = new Fog(m.world, team);
       scenes.set('duel', { def, match: m, fog });
@@ -513,6 +520,9 @@ async function main() {
       hud.resetClock();
       hud.refresh();
       started = true;
+      // the first thing to do is train workers: their buttons are there at once
+      const cc = m.world.game!.structs.find((b) => b.team === team && b.kind === 'command');
+      if (cc && mode !== 'dev') ctx.sel.selectBuilding(cc);
       last = performance.now();
     } finally { starting = false; }
   };

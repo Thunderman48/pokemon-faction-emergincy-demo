@@ -31,6 +31,8 @@ export interface SceneDef {
   start: { x: number; y: number };
   /** Where the stress test puts each side's squads (play-area tile coords). */
   stress?: { player: { x: number; y: number }; enemy: { x: number; y: number } };
+  /** Matches: which random map this is (its art is painted once per map). */
+  mapId?: string;
   /** A real match (economy, real stats, skills); without it the scene runs on the placeholder numbers. */
   rules?: MatchRules;
   /** Matches: each side's start tile, and the capture points (centre tiles). */

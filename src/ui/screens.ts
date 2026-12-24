@@ -18,13 +18,14 @@ import './screens.css';
 import './party.css';
 import { loadParty, saveParty } from '../client/party';
 import { handshake, type NetStart } from '../net/lockstep';
+import type { MatchMap } from '../sim/mapGen';
 import { hostRoom, joinRoom, ManualHost, ManualJoin, newCode, type Link, type Pending } from '../net/link';
 import { PartyMenu } from './partyMenu';
 
 export type Screen = 'title' | 'menu' | 'lobby' | 'party' | 'game';
 export type Mode = 'solo' | 'multi' | 'sandbox' | 'dev';
 
-export interface StartOptions { difficulty?: number; net?: NetStart }
+export interface StartOptions { difficulty?: number; net?: NetStart; map?: MatchMap }
 
 export interface ScreenHooks {
   /** Game state, once loading is done. */

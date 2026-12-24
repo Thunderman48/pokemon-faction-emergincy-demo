@@ -518,7 +518,7 @@ export class Hud {
     if (!this.guideOn) { if (this.guide.style.display !== 'none') this.guide.style.display = 'none'; return; }
     const mine = w.squads.filter((s) => s.team === team), has = (k: string) => G.structs.some((b) => b.team === team && b.key === k);
     const done = [
-      mine.filter((s) => DATA.species[s.species].class === 'worker').length > ECON.start.workers, G.tg[team].stats.stones > 0 || mine.some((s) => s.g!.job?.k === 'gather' && s.g!.job.res === 'stone'),
+      mine.filter((s) => DATA.species[s.species].class === 'worker').length > 1, G.tg[team].stats.stones > 0 || mine.some((s) => s.g!.job?.k === 'gather' && s.g!.job.res === 'stone'),
       has('campfire') || has('center'), mine.some((s) => DATA.species[s.species].class !== 'worker'), has('mine'), mine.some((s) => DATA.species[s.species].stage !== 'first' && DATA.species[s.species].stage !== 'single'), false,
     ];
     const step = done.indexOf(false);

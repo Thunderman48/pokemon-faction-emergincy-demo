@@ -22,8 +22,8 @@ export interface BuildingStats {
 }
 
 export const ECON = {
-  /** Almost none, like StarCraft (wiki): one worker squad (50 Berries) and a little for upkeep; Stones for the first Campfire. */
-  start: { res: [60, 60, 0] as Cost3, workers: 4 },
+  /** Only a Command Center and Berries for two worker squads (owner, 2026-12-24); Stones for the first Campfire. */
+  start: { res: [100, 60, 0] as Cost3, workers: 0 },
   /** Berry bushes: capacity, Berries regrown a minute, and the share an emptied bush needs before it is picked again. */
   bush: { max: 520, regrowPerMin: 26, readyShare: 0.08 },
   /** Stones in a rock by its size (small, middle, big). */

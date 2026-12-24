@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'vitest';
 import { defaultParty } from '../src/data/parties';
-import { buildDuel } from '../src/sim/duelMap';
+import { buildDuel, giveWorkers } from './duelMap';
 import { hashWorld } from '../src/sim/hash';
 import { Match } from '../src/sim/match';
 import type { Cmd } from '../src/sim/commands';
 
-export const duel = (seed = 1) => new Match(buildDuel({ parties: [defaultParty(), defaultParty()] }), seed);
+export const duel = (seed = 1) => giveWorkers(new Match(buildDuel({ parties: [defaultParty(), defaultParty()] }), seed));
 const run = (m: Match, ticks: number) => { for (let k = 0; k < ticks; k++) m.step(); };
 let seq = 0;
 const give = (m: Match, player: number, c: Cmd) => m.schedule({ tick: m.tick, player, seq: seq++, c });
 
 describe('a match', () => {
-  test('the map is fair: both halves are the same ground', () => {
-    const s = buildDuel({ parties: [defaultParty(), defaultParty()] }), m = s.map, P = m.play;
-    let bad = 0;
-    for (let j = P.y0; j < P.y1; j++) for (let i = P.x0; i < P.x1; i++) {
-      const a = m.idx(i, j), b = m.idx(P.x0 + P.x1 - 1 - i, P.y0 + P.y1 - 1 - j);
-      if (m.level[a] !== m.level[b] || m.ground[a] !== m.ground[b] || m.prop[a] !== m.prop[b]) bad++;
-    }
-    expect(bad).toBe(0);
+  test('it starts with a Command Center and Berries for two worker squads, and nobody to work yet', () => {
+    const m = new Match(buildDuel({ parties: [defaultParty(), defaultParty()] }), 3), w = m.world, G = w.game!;
+    expect([w.squads.length, G.structs.length, ...w.teams.slice(0, 2).map((t) => t.res[0])]).toEqual([0, 2, 100, 100]);
+    const cc = G.structs.find((b) => b.team === 0)!;
+    for (let k = 0; k < 2; k++) give(m, 0, { t: 'train', b: cc.id, species: 'bidoof' });
+    run(m, 20 * 60);
+    expect(w.squads.filter((s) => s.team === 0).length).toBe(2);
+    expect(G.tg[0].stats.berries).toBeGreaterThan(0); // (they went to the Berries by themselves)
   });
   test('workers bring Berries on their own from the start, on both sides alike', () => {
     const m = duel(); run(m, 20 * 60);
