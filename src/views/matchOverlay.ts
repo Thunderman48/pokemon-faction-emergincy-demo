@@ -2,7 +2,7 @@
 // rally point's line, the ghost of a building being placed (Warcraft III: green and red tiles), skill areas while aiming,
 // zones on the ground, sleeping and status marks, and the bars over buildings. View only: read from the match each frame.
 import { DATA } from '../data';
-import { siteWaits } from '../client/economy';
+import { inTheWay, siteWaits } from '../client/economy';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { ECON } from '../data/economy';
 import { SKILLS, type ZoneKind } from '../data/skills';
@@ -207,9 +207,11 @@ export class MatchOverlay {
     const pl = ctx.placing;
     if (pl) {
       const [bw, bh] = G.foot(pl.key), z = map.level[map.idx(Math.min(map.n - 1, Math.max(0, pl.x)), Math.min(map.n - 1, Math.max(0, pl.y)))];
+      const mine = pl.key === 'mine'; // (it stands on a point: the words say what is missing)
       for (let j = pl.y; j < pl.y + bh; j++) for (let i = pl.x; i < pl.x + bw; i++) {
-        const ok = pl.ok || map.canBuild(i, j, 1, 1);
-        g.poly([[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].flatMap(([x, y]) => proj.p(x + (x === i ? 0.05 : -0.05), y + (y === j ? 0.05 : -0.05), z))).fill({ color: ok && pl.ok ? 0x58e858 : ok ? 0xe8c040 : 0xf04040, alpha: 0.45 });
+        // (what is in the way shows in red over the ghost building)
+        const bad = !pl.ok && !mine && inTheWay(w, i, j, z, (a, b) => !ctx.fog.enabled || ctx.fog.drawState(a, b) > 0);
+        (bad ? o : g).poly([[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].flatMap(([x, y]) => proj.p(x + (x === i ? 0.05 : -0.05), y + (y === j ? 0.05 : -0.05), z))).fill({ color: pl.ok ? 0x58e858 : bad ? 0xf03030 : 0xe8c040, alpha: bad ? 0.7 : 0.45 });
       }
       if (pl.key === 'watchtower') ellipse(g, pl.x + bw / 2, pl.y + bh / 2, ECON.tower.range + (G.has(ctx.localTeam, 'longRangeTowers') ? ECON.tower.longRange : 0), z).stroke({ color: 0xf8f8f0, width: 2, alpha: 0.6 }).fill({ color: 0xf8f8f0, alpha: 0.06 });
       const variant = pl.key === 'altar1' ? 1 : 0, kind = pl.key.startsWith('altar') ? 'altar' : pl.key;

@@ -355,6 +355,7 @@ export const gameEn = {
     } as Record<string, string>,
   },
   spot: {
+    blocks: { bush: 'A Berry bush is in the way', rock: 'A rock is in the way', tree: 'Trees or plants are in the way', building: 'Another building is in the way', water: 'Not on water or a bridge', slope: 'The ground isn\'t flat here', point: 'Keep capture points free', unseen: 'Something you can\'t see yet is in the way', edge: 'Outside the map' },
     deposits: (b: number, s: number) => `Near ${[b ? `${b} bush${b > 1 ? 'es' : ''}` : '', s ? `${s} rock${s > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ')}`, noDeposits: 'No bushes or rocks close by',
     saves: (n: number) => `Saves about ${n} tiles on every load`, savesNone: 'No shorter than the drop-off you have',
     rest: (n: number, d: number) => `${n} working squad${n > 1 ? 's' : ''} about ${d} tiles away`, restNone: 'No workers work near here', covers: (n: number) => `Guards ${n} of your buildings`,

@@ -1,6 +1,6 @@
 // Words beside things on the map: what a building would get from the spot it is about to stand on (and why it can't stand
 // there), and what a bush, a rock, a mine or a capture point holds. It keeps to the side, so it never hides the spot.
-import { spotInfo } from '../client/economy';
+import { spotInfo, whatBlocks } from '../client/economy';
 import { DATA } from '../data';
 import { ECON } from '../data/economy';
 import type { Controls, Thing } from '../input/controls';
@@ -36,7 +36,10 @@ export class FieldInfo {
   private spot(): Line[] {
     const G = this.ctx.world.game!, pl = this.ctx.placing!, H = TEXT.g.spot, team = this.ctx.localTeam, fog = this.ctx.fog, out: Line[] = [];
     const why = G.placeProblem(team, pl.key, pl.x, pl.y);
-    if (why) { out.push(['stop', (TEXT.g.note[why] ?? (() => why))(''), 'bad']); return out; }
+    if (why) {
+      const by = why === 'blocked' ? whatBlocks(this.ctx.world, pl.key, pl.x, pl.y, (a, b) => !fog.enabled || fog.drawState(a, b) > 0) : null;
+      return [['stop', by ? H.blocks[by] : (TEXT.g.note[why] ?? (() => why))(''), 'bad']];
+    }
     const among = this.ctx.sel.squads(this.ctx.world).filter((s: Squad) => s.team === team && DATA.species[s.species].class === 'worker');
     const i = spotInfo(this.ctx.world, team, pl.key, pl.x, pl.y, (a, b) => !fog.enabled || fog.drawState(a, b) > 0, among.length ? among : undefined);
     if (pl.key === 'storehouse' || pl.key === 'command') {

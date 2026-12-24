@@ -9,7 +9,10 @@ import { Match } from '../src/sim/match';
 test('sides', () => {
   for (const seed of (process.env.SEEDS ?? '1').split(',').map(Number)) {
     const size = (process.env.SIZE ?? 'small') as MapSize, kind = kindOf(seed);
-    const m = new Match(buildMatchMap({ parties: [defaultParty(), defaultParty()] }, { seed, size, kind }), seed), w = m.world, G = w.game!, seq = [0, 0];
+    const def = buildMatchMap({ parties: [defaultParty(), defaultParty()] }, { seed, size, kind });
+    // (SPOTS: the same land with the two start spots exchanged, to tell the land's advantage from the code's)
+    if (process.env.SPOTS) def.bases!.reverse();
+    const m = new Match(def, seed), w = m.world, G = w.game!, seq = [0, 0];
     const ais = [0, 1].map((p) => new Ai(w, p, 1, (c) => m.schedule({ tick: m.tick, player: p, seq: seq[p]++, c })));
     // (SWAP: the second player thinks first, to tell the map's advantage from the order's)
     const order = process.env.SWAP ? [1, 0] : [0, 1];

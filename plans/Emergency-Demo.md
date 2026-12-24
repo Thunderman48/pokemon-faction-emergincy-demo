@@ -105,6 +105,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 **Maps**
 
 - The two sides may differ by about 15 % in Berries, Stones and walking distances, and by 45 % in wood nearby. A map outside those limits is thrown away and made again. All limits are in `src/data/mapGen.ts`.
+- Which player gets which start spot is a coin flip for each map. In CPU against CPU on 24 Small maps, played twice with the spots exchanged, the same spot won both times on 16 (chance alone would give about 12). So one map can still favour a spot a little. Tighter limits in the fairness check are possible, but maps would take longer to make.
 - Five capture points on every map, also on Large.
 
 **Economy bar**
@@ -133,3 +134,10 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 
 - Start: no workers, 100 Berries, 60 Stones.
 - Maps: random, four kinds (River Valley, Highlands, Lake Land, Deep Forest), two sizes, sides differ but are checked fair.
+
+## Checked
+
+- All automatic tests pass. When three groups ran at once, two tests hit their time limit; both pass on their own.
+- 46 full matches between two CPUs on 46 different random maps: all finished, most in 8 to 14 minutes, the longest in 28.
+- In a browser: the opening with mouse and with touch, both layouts, Korean, the Gen 5 menu style, a phone upright, home screen to Large match, sandbox on new maps, and two browsers in one multiplayer room.
+- Not checked: a real iPad, and two computers on different networks.

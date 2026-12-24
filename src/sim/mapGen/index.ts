@@ -40,6 +40,8 @@ export function buildMatchMap(rules: MatchRules, o: MatchMap): SceneDef & { info
   const world = embedInBoundary(land.m, land.rnd), R = world.play.x0;
   const at = (p: P) => ({ x: Math.floor(p.x) + R, y: Math.floor(p.y) + R });
   const bases = land.of('base').map(at), n = land.n;
+  // who gets which spot is the seed's coin flip: whatever small edge a spot has, it is nobody's for good
+  if (land.rnd() < 0.5) bases.reverse();
   return {
     name: 'duel', map: world, squads: [], rules, bases, points: [...land.of('point'), ...land.of('middle')].map(at),
     start: { x: bases[0].x + 0.5, y: bases[0].y + 1 },

@@ -277,6 +277,7 @@ export const gameKo: GameStrings = {
     },
   },
   spot: {
+    blocks: { bush: '열매 덤불이 막고 있습니다', rock: '바위가 막고 있습니다', tree: '나무나 풀이 막고 있습니다', building: '다른 건물이 막고 있습니다', water: '물이나 다리 위에는 지을 수 없습니다', slope: '땅이 평평하지 않습니다', point: '점령 지점은 비워 두어야 합니다', unseen: '아직 보이지 않는 것이 막고 있습니다', edge: '지도 밖입니다' },
     deposits: (b, s) => `근처: ${[b ? `덤불 ${b}개` : '', s ? `바위 ${s}개` : ''].filter(Boolean).join(', ')}`, noDeposits: '가까운 덤불이나 바위가 없음',
     saves: (n) => `나를 때마다 약 ${n}칸 덜 걷습니다`, savesNone: '지금 하역장보다 가깝지 않음',
     rest: (n, d) => `일하는 부대 ${n}개, 약 ${d}칸 거리`, restNone: '근처에서 일하는 일꾼이 없음', covers: (n) => `내 건물 ${n}개를 지킴`,
