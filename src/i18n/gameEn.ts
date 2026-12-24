@@ -256,7 +256,7 @@ export const gameEn = {
   // short messages over the console, and what an alert says
   note: {
     needBerries: () => 'Not enough Berries', needStones: () => 'Not enough Stones', needMega: () => 'Not enough Mega Stones', queueFull: () => 'The queue is full',
-    blocked: () => 'Can\'t build there', needTier: () => 'Needs a higher Command Center tier', needPoint: () => 'Mines go on a capture point', needCapture: () => 'Capture the point first: stand a squad on it',
+    blocked: () => 'Can\'t build there', noWorker: () => 'You have no worker to build it', noRest: () => 'Tired workers sleep on the ground: build a Campfire', hungry: () => 'No Berries left for upkeep: send more workers to the bushes', needTier: () => 'Needs a higher Command Center tier', needPoint: () => 'Mines go on a capture point', needCapture: () => 'Capture the point first: stand a squad on it',
     cantReach: () => 'Can\'t get there', noMore: () => 'No more to gather near by', tired: () => 'A worker squad is worn out: build a Campfire or Pokémon Center so they can rest',
     trained: (a: string) => `${a} is ready`, heroReady: (a: string) => `${a} has come!`, heroFell: (a: string) => `${a} has fallen`, squadFell: (a: string) => `A ${a} squad fainted`,
     tierDone: (a: string) => `Command Center: tier ${a}`, researched: (a: string) => `Research done: ${a}`, evolved: (a: string) => `Evolved into ${a}`, megaDone: (a: string) => `${a} has Mega Evolved!`,
@@ -329,6 +329,39 @@ export const gameEn = {
     whatItDoes: 'What it does',
     roles: { worker: 'Gathers, builds and carries. It can\'t fight.', tank: 'Soaks up damage and holds the front line.', bruiser: 'Tough and strong up close.', ranged: 'Hits hard from a distance, but falls quickly.', supporter: 'Heals and strengthens the squads around it.', assassin: 'Fast. Hunts workers and the back line.', none: 'Can become almost anything by evolving.', hero: 'A single, very powerful hero for the late game.' } as Record<string, string>,
     tips: ['Idle workers bring nothing home. Tap the worker button to find them.', 'Berries run low in the bushes near home. Spread out early.', 'Workers tire. A Campfire close to the bushes saves long walks.', 'Capture points give Mega Stones, which pay for evolving.', 'High ground sees down, but low ground can\'t see up.', 'A forest hides whatever is inside it.'],
+  },
+  // the economy bar, the build menu and words beside things on the map
+  eco: {
+    idle: 'Workers with nothing to do (F1): click to find the next one', rest: 'Workers resting', build: 'Workers building or repairing',
+    gathered: 'Coming in, a minute', upkeep: 'Upkeep of your squads', net: 'Left over, a minute', workersOn: 'Worker squads on it', carry: 'Average way to a drop-off', tiles: (n: number) => `${n} tiles`,
+    use: ['pay for Pokémon and upkeep', 'pay for buildings and research', 'pay for evolving and strong upgrades'],
+    nobody: ['Nobody is picking Berries. Send workers to a bush.', 'Nobody is mining. Send workers to a rock.', 'Capture a point, build a Mega Stone Mine on it and send workers in.'],
+    farCarry: 'A long way to carry. A Storehouse next to them would help.', noRest: 'Tired workers are lying on the ground. Build a Campfire near them.', manyRest: 'Many workers are resting. Another Campfire or a Pokémon Center helps.',
+    idleTip: (n: number) => `${n} worker squad${n > 1 ? 's have' : ' has'} nothing to do.`, losing: 'Your squads eat more Berries than you pick.', selectThem: 'SELECT THESE WORKERS',
+    waits: { wood: 'waiting for wood', builder: 'nobody is building it' } as Record<string, string>, jumpTip: 'Click: go there. Right click or long press: cancel.',
+    making: (what: string, sec: number) => `${what} · ${sec} s left`, bringing: (n: number) => (n ? `${n} worker squad${n > 1 ? 's' : ''} bring${n > 1 ? '' : 's'} loads here` : 'No workers bring loads here yet'),
+  },
+  build: {
+    title: 'BUILD', button: 'BUILD', buttonTip: 'Build something (B). The nearest suitable worker goes.', hint: 'Pick a building. The nearest suitable worker goes and builds it.',
+    rows: { economy: 'Economy', army: 'Army', defense: 'Defense' } as Record<string, string>, res: ['Berries', 'Stones', 'Mega Stones'],
+    needTier: (n: number) => `Upgrade your Command Center to tier ${n} first.`, short: (what: string) => `You still need ${what}.`,
+    why: {
+      campfire: 'Workers get tired and rest here. Put it close to where they work.', storehouse: 'A second place to drop off Berries and Stones. Put it beside bushes or rocks that are far from home.',
+      mine: 'Stands on a capture point you own. Workers bring out Mega Stones, which you need to evolve.', center: 'Workers rest faster here, and hurt squads can heal inside.',
+      command: 'A second home: trains workers, takes loads, and you only lose when all of them are gone.', converter: 'Turns spare Stones into a few Mega Stones, late in the match.',
+      training: 'Trains your fighters. Build a second one to train twice as fast.', lab: 'Unlocks skills and upgrades for your Pokémon.',
+      altar0: 'Where Regigigas is called, after its three shards are made.', altar1: 'Where the Plates are made and Arceus is called.',
+      watchtower: 'Shoots enemies that come close and sees far.', safehouse: 'Hides many workers during a raid. Very tough, but it does not attack.',
+    } as Record<string, string>,
+  },
+  spot: {
+    deposits: (b: number, s: number) => `Near ${[b ? `${b} bush${b > 1 ? 'es' : ''}` : '', s ? `${s} rock${s > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ')}`, noDeposits: 'No bushes or rocks close by',
+    saves: (n: number) => `Saves about ${n} tiles on every load`, savesNone: 'No shorter than the drop-off you have',
+    rest: (n: number, d: number) => `${n} working squad${n > 1 ? 's' : ''} about ${d} tiles away`, restNone: 'No workers work near here', covers: (n: number) => `Guards ${n} of your buildings`,
+    wood: (n: number) => (n < 2 ? 'Trees right next to it' : `Trees ${n} tiles away`), woodFar: 'No trees near: wood takes long to bring',
+    builder: (who: string, d: number) => `${who} goes, ${d} tiles away`, noBuilder: 'You have no worker to build it',
+    bush: 'Berry bush', rock: 'Rock', point: 'Capture point', left: (n: number, m: number) => `${n} of ${m} Berries left`, leftOnly: (n: number) => `${n} Stones left`, regrows: 'Grows back slowly', crew: (n: number, m: number) => `${n} of ${m} squad${m > 1 ? 's' : ''} working`,
+    pointFree: 'Stand a squad here to capture it', pointMine: 'Yours: build a Mega Stone Mine on it', pointFoe: 'The enemy holds it',
   },
   cancel: 'Cancel',
   net: { waiting: 'Waiting for the other player…', lost: 'The other player left the match.', desync: 'The two games no longer match (desync). The report was saved: Settings → Test → Copy report.', ping: (ms: number) => `${ms} ms`, paused: 'Paused by the other player', copyReport: 'COPY REPORT' },

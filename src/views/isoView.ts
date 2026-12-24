@@ -1097,6 +1097,8 @@ export class IsoView implements View {
     return { x, y };
   }
 
+  screenAt(x: number, y: number) { const m = this.ctx.world.map, [wx, wy] = this.proj.p(x, y, m.heightAt(x, y)), [sx, sy] = this.toScreen(wx, wy); return { x: sx, y: sy }; }
+
   private memberScreen = (m: Member): ScreenPos | null => {
     const [mx, my, mz] = drawPos(this.ctx, m);
     const [wx, wy] = this.proj.p(mx, my, mz);

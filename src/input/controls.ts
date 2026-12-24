@@ -13,11 +13,15 @@ import { quant } from '../sim/commands';
 import type { Squad } from '../sim/world';
 import type { BuildKey } from '../data/economy';
 import { SKILLS } from '../data/skills';
+import { pickBuilder } from '../client/economy';
 import { Prop } from '../sim/map';
 import type { View, ViewCtx } from '../views/View';
 
 type TouchMode = 'pending' | 'pan' | 'box' | 'attackBox' | 'pinch' | 'done';
 export type Targeting = 'move' | 'moveOnly' | 'attack' | 'patrol' | 'gather' | 'rally';
+
+/** Something on the map with words of its own. */
+export interface Thing { b?: number; team?: number; bush?: number; rock?: number; point?: number; x: number; y: number }
 
 export class Controls {
   private keys = new Set<string>();
@@ -167,7 +171,11 @@ export class Controls {
     // one worker squad goes (the nearest of those selected), like StarCraft; the others go on working
     const [w, h] = G.foot(p.key), workers = this.selection().filter((s) => DATA.species[s.species].class === 'worker');
     workers.sort((a, b) => (a.g!.job?.k === 'place' || a.g!.job?.k === 'build' ? 1e6 : 0) + (a.x - p.x - w / 2) ** 2 + (a.y - p.y - h / 2) ** 2 - ((b.g!.job?.k === 'place' || b.g!.job?.k === 'build' ? 1e6 : 0) + (b.x - p.x - w / 2) ** 2 + (b.y - p.y - h / 2) ** 2));
-    if (workers.length) this.ctx.issue({ t: 'place', squads: [workers[0].id], key: p.key, x: p.x, y: p.y });
+    // (nobody selected: the nearest suitable worker goes; owner, 2026-12-24)
+    const who = workers[0] ?? pickBuilder(this.ctx.world, this.ctx.localTeam, p.x + w / 2, p.y + h / 2);
+    if (!who) { this.ctx.say?.('noWorker'); return; }
+    this.ctx.markers.push({ x: p.x + w / 2, y: p.y + h / 2, age: 0, color: 0x78f858 });
+    this.ctx.issue({ t: 'place', squads: [who.id], key: p.key, x: p.x, y: p.y });
     if (!keep) this.setTargeting(null);
   }
 
@@ -293,6 +301,7 @@ export class Controls {
   private onMove = (e: PointerEvent) => {
     if (e.pointerType === 'touch') { this.touchMove(e); return; }
     this.mouse = { x: e.clientX, y: e.clientY, inside: true };
+    this.overMap = this.host.contains(e.target as Node);
     if (this.midDrag) {
       this.getView()?.panBy(this.midDrag.x - e.clientX, this.midDrag.y - e.clientY);
       this.midDrag = { x: e.clientX, y: e.clientY };
@@ -485,7 +494,7 @@ export class Controls {
   }
 
   /** Matches: what lies under a point: a building, a Berry bush or a rock (and what is built on a capture point). */
-  private thingAt(sx: number, sy: number): { b?: number; team?: number; bush?: number; rock?: number; x: number; y: number } | null {
+  private thingAt(sx: number, sy: number, points = false): Thing | null {
     const v = this.getView(), G = this.ctx.world.game, map = this.ctx.world.map;
     if (!v || !G) return null;
     const b = v.pickBuilding(sx, sy);
@@ -500,8 +509,17 @@ export class Controls {
       if (map.prop[k] === Prop.Bush && G.bushes.has(k)) return { bush: k, x: i + 0.5, y: j + 0.5 };
       if (map.prop[k] === Prop.Rock && G.rocks.has(k)) return { rock: k, x: i + 0.5, y: j + 0.5 };
     }
+    if (points) { const p = G.points.findIndex((q) => (q.x + 0.5 - g.x) ** 2 + (q.y + 0.5 - g.y) ** 2 < 4 && (!this.ctx.fog.enabled || this.ctx.fog.drawState(q.x, q.y) > 0)); if (p >= 0) return { point: p, x: G.points[p].x + 0.5, y: G.points[p].y + 0.5 }; }
     return null;
   }
+
+  /** The bush, rock, building or point under the mouse, or the one last tapped (for a few seconds). */
+  pointed(): Thing | null {
+    if (this.touchUsed) return this.tapped && performance.now() - this.tapped.at < 3500 ? this.tapped.t : null;
+    return this.mouse.inside && this.overMap && !this.leftDown && !this.midDrag && !this.targetDown ? this.thingAt(this.mouse.x, this.mouse.y, true) : null;
+  }
+  private tapped: { t: Thing; at: number } | null = null;
+  private overMap = false;
 
   /** The rally point of the selected building(s): the ground, or a resource for workers. */
   private setRally(sx: number, sy: number) {
@@ -586,6 +604,8 @@ export class Controls {
       else sel.set([sq]);
       return;
     }
+    const t = this.thingAt(sx, sy, true);
+    this.tapped = t ? { t, at: performance.now() } : null;
     // with squads selected a tap is an order; otherwise it selects the building under it (or clears)
     if (sel.size) { this.command(sx, sy); return; }
     if (this.ctx.sel.building && this.ctx.world.game && !sq && !v.pickBuilding(sx, sy) && ['command', 'training', 'altar'].includes(this.ctx.sel.building.kind) && this.thingAt(sx, sy)) { this.setRally(sx, sy); return; }

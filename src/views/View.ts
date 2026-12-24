@@ -68,7 +68,7 @@ export interface ViewCtx {
   /** A small picture of a building for the build menu (null until it is drawn). */
   buildingPic?: (key: string) => string | null;
   /** Shows a short message over the console (a key of TEXT.g.note). */
-  say?: (key: string, arg?: string) => void;
+  say?: (key: string, arg?: string, x?: number, y?: number) => void;
   /** Every simulation event as the view reads it (messages, sounds). */
   onEvent?: (e: SimEvent) => void;
   /** Matches: buildings as the local player last saw them (enemy ones under the fog). */
@@ -95,6 +95,9 @@ export interface View {
   setZoom(z: number): void;
   panBy(dxPx: number, dyPx: number): void;
   zoomAt(factor: number, sx: number, sy: number): void;
+
+  /** Where a map point is on screen (CSS px). */
+  screenAt(x: number, y: number): { x: number; y: number };
 
   // picking (screen px in CSS pixels)
   screenToGround(sx: number, sy: number): { x: number; y: number } | null;

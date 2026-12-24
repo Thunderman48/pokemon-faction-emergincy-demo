@@ -1,6 +1,8 @@
 // What a match draws over the map besides Pokémon and buildings: flags on the capture points, what workers carry, the
 // rally point's line, the ghost of a building being placed (Warcraft III: green and red tiles), skill areas while aiming,
 // zones on the ground, sleeping and status marks, and the bars over buildings. View only: read from the match each frame.
+import { DATA } from '../data';
+import { siteWaits } from '../client/economy';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { ECON } from '../data/economy';
 import { SKILLS, type ZoneKind } from '../data/skills';
@@ -164,6 +166,28 @@ export class MatchOverlay {
       if (q.passive === 'multitype') { const c = PLATE_COLOR[G.fx.plateOf(m.squad)] ?? 0xffffff, [sx, sy] = proj.p(wx, wy, wz); g.ellipse(sx, sy, 24, 12).fill({ color: c, alpha: 0.25 }).stroke({ color: c, width: 2, alpha: 0.7 }); }
     }
 
+    // ---- worker squads with nothing to do, sites that wait, and who brings loads to the selected drop-off
+    for (const s of w.squads) {
+      if (s.team !== ctx.localTeam || !s.g || s.g.job || s.order || s.g.evo || s.g.inside || !s.members.length || DATA.species[s.species].class !== 'worker') continue;
+      const m = s.members[0], [wx, wy, wz] = drawPos(ctx, m), [sx, sy] = proj.p(wx, wy, wz), a = ctx.sprites[s.species]?.box;
+      this.mark('fx:bangI#f89030', sx, sy + (a ? a.top : -20) - 4 + Math.abs(Math.sin(time * 4)) * -3, 0.9);
+    }
+    for (const b of G.structs) {
+      if (b.team !== ctx.localTeam || !b.construction) continue;
+      const why = siteWaits(w, b);
+      if (!why || time % 1.4 > 1) continue;
+      const [sx, sy] = proj.p(b.x + b.w / 2, b.y + b.h / 2, b.level + 0.6);
+      this.mark(why === 'wood' ? 'log' : 'build', sx, sy, 1.3);
+    }
+    const drop = ctx.sel.building ? G.struct(ctx.sel.building.id) : undefined;
+    if (drop && drop.team === ctx.localTeam && !drop.construction && (drop.kind === 'command' || drop.kind === 'storehouse')) for (const s of w.squads) {
+      const j = s.g?.job;
+      if (s.team !== ctx.localTeam || j?.k !== 'gather' || G.dropOff(s) !== drop) continue;
+      const mine = j.res === 'mega' ? G.struct(j.node) : undefined, x = mine ? mine.x + mine.w / 2 : (j.node % map.n) + 0.5, y = mine ? mine.y + mine.h / 2 : Math.floor(j.node / map.n) + 0.5;
+      const [ax, ay] = proj.p(x, y, map.heightAt(x, y)), [bx, by] = proj.p(drop.x + drop.w / 2, drop.y + drop.h / 2, drop.level), n = Math.max(1, Math.floor(Math.hypot(bx - ax, by - ay) / 12)), c = j.res === 'berry' ? 0x78b0f8 : j.res === 'stone' ? 0xe0e0e8 : 0xe0a0f8;
+      for (let k = 0; k < n; k++) { const f = ((k + (time * 1.2) % 1) / n) % 1; g.circle(ax + (bx - ax) * f, ay + (by - ay) * f, 1.5).fill({ color: c, alpha: 0.75 }); }
+    }
+
     // ---- the selected building's rally point
     const sel = ctx.sel.building ? G.struct(ctx.sel.building.id) : undefined;
     if (sel?.rally && sel.team === ctx.localTeam) {
@@ -187,6 +211,7 @@ export class MatchOverlay {
         const ok = pl.ok || map.canBuild(i, j, 1, 1);
         g.poly([[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].flatMap(([x, y]) => proj.p(x + (x === i ? 0.05 : -0.05), y + (y === j ? 0.05 : -0.05), z))).fill({ color: ok && pl.ok ? 0x58e858 : ok ? 0xe8c040 : 0xf04040, alpha: 0.45 });
       }
+      if (pl.key === 'watchtower') ellipse(g, pl.x + bw / 2, pl.y + bh / 2, ECON.tower.range + (G.has(ctx.localTeam, 'longRangeTowers') ? ECON.tower.longRange : 0), z).stroke({ color: 0xf8f8f0, width: 2, alpha: 0.6 }).fill({ color: 0xf8f8f0, alpha: 0.06 });
       const variant = pl.key === 'altar1' ? 1 : 0, kind = pl.key.startsWith('altar') ? 'altar' : pl.key;
       const a = dyn?.readyArt(`${kind}:1:${variant}:${ctx.localTeam}:`);
       if (a) { const [sx, sy] = proj.p(pl.x, pl.y, z); this.ghost.visible = true; this.ghost.texture = a.tex; this.ghost.tint = pl.ok ? 0xc8ffc8 : 0xffb0b0; this.ghost.position.set(Math.round(sx - a.ax), Math.round(sy - a.ay)); }

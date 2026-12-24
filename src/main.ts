@@ -338,14 +338,14 @@ async function main() {
     hud.refresh();
   };
   // ---------- matches: the computer player, the network, pause and results ----------
-  const note = (key: string, arg?: string) => {
+  const note = (key: string, arg?: string, x?: number, y?: number) => {
     const name = arg === undefined ? undefined : ['trained', 'heroReady', 'heroFell', 'squadFell', 'evolved', 'megaDone', 'shardDone'].includes(key) ? pokeName(arg) : key === 'researched' ? researchName(arg) : key === 'plateDone' ? TEXT.plates[arg] : arg;
-    hud.say(key, name);
+    hud.say(key, name, x, y);
   };
   ctx.onEvent = (e) => {
     if (screens.current !== 'game' || !ctx.world.game) return;
-    if (e.t === 'note' && e.team === ctx.localTeam && e.key !== 'squadFell') note(e.key, e.arg);
-    else if (e.t === 'build' && e.team === ctx.localTeam && (e.what === 'done' || e.what === 'destroyed') && ctx.world.tick > 5) hud.say(e.what === 'done' ? 'buildDone' : 'buildLost', TEXT.buildings[e.kind]);
+    if (e.t === 'note' && e.team === ctx.localTeam && e.key !== 'squadFell') note(e.key, e.arg, e.x, e.y);
+    else if (e.t === 'build' && e.team === ctx.localTeam && (e.what === 'done' || e.what === 'destroyed') && ctx.world.tick > 5) hud.say(e.what === 'done' ? 'buildDone' : 'buildLost', TEXT.buildings[e.kind], e.x + e.w / 2, e.y + e.h / 2);
     const c = view.getCenter();
     soundFor(e, ctx.localTeam, (x, y) => (ctx.fog.visibleAt(x, y) ? Math.max(0, 1 - Math.hypot(x - c.x, y - c.y) / (34 / view.zoom)) : 0));
   };

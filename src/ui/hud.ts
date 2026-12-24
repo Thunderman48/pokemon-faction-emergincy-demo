@@ -17,6 +17,13 @@ import type { View, ViewCtx } from '../views/View';
 import { CARD_SLOTS, cardFor, researchName, type Card, type Cmd, type Selection } from './commandCards';
 import { el, hpBar, img, shield } from './dom';
 import { icon } from './icons';
+import { isWorkerSquad, siteWaits, workforce } from '../client/economy';
+import { ui as sound } from '../client/audio';
+import './eco.css';
+import { BuildPanel } from './buildPanel';
+import { EcoBar } from './ecoBar';
+import { FieldInfo } from './fieldInfo';
+import { itemName, Production } from './production';
 import { Minimap } from './minimap';
 import type { Settings } from './settings';
 import { pokeName, TEXT } from './strings';
@@ -42,8 +49,6 @@ export class Hud {
   private tierEl: HTMLSpanElement;
   private clockEl: HTMLSpanElement;
   private partyCells: { btn: HTMLButtonElement; species: string | null; tier: number; count: HTMLSpanElement }[] = [];
-  private idleBtn: HTMLButtonElement;
-  private idleCount: HTMLSpanElement;
   private idleNext = 0;
 
   private card: Card = [];
@@ -56,14 +61,17 @@ export class Hud {
   private frames = 0;
   private fpsAcc = 0;
   private slowAcc = 1;
-  private resVals: HTMLSpanElement[] = [];
-  private upkeepVal: HTMLSpanElement;
-  private pointVal: HTMLSpanElement;
   private toast: HTMLDivElement;
   private toastTimer = 0;
   private cardLook = '';
   private guide: HTMLDivElement;
   private guideStep = -1;
+  private eco: EcoBar;
+  private buildBtn: HTMLButtonElement;
+  private panel: BuildPanel;
+  private making: Production;
+  private field: FieldInfo;
+  private feed: HTMLDivElement;
   /** Set by main: pause, and whether the guide shows (solo). */
   guideOn = false;
   private groupBars: HTMLDivElement[];
@@ -106,24 +114,8 @@ export class Hud {
       topCenter.style.setProperty('--tight-left', `${Math.round(l.right - at + 8)}px`);
     };
 
-    // ---------- resources, upkeep, points, help ----------
-    const res = el('div', 'box resources');
-    const resItem = (ic: string, title: string, cls = '') => {
-      const r = el('span', `res ${cls}`.trim());
-      r.title = title;
-      const v = el('span', 'res-val', '0');
-      r.append(img(icon(ic), 'res-icon'), v);
-      res.appendChild(r);
-      return v;
-    };
-    // Berries, Stones and Mega Stones show the local side's stock in the match (set in the sandbox for now)
-    this.resVals = [
-      resItem('berry', `${TEXT.berries}: ${TEXT.resourcesNote}`),
-      resItem('stone', `${TEXT.stones}: ${TEXT.resourcesNote}`),
-      resItem('mega', `${TEXT.megaStones}: ${TEXT.resourcesNote}`),
-    ];
-    this.upkeepVal = resItem('upkeep', TEXT.upkeepLong, 'extra');
-    this.pointVal = resItem('point', TEXT.pointsLong, 'extra');
+    // ---------- the economy, and help ----------
+    this.eco = new EcoBar(ctx, { select: (l, next) => this.goTo(next ? [l[this.idleNext++ % l.length]] : l, !!next) });
     const helpBtn = el('button', 'box help-btn', TEXT.help);
     this.help = el('div', 'box help');
     this.help.style.display = 'none';
@@ -136,7 +128,7 @@ export class Hud {
       }
     });
     const topRight = el('div', 'top-right');
-    topRight.append(res, helpBtn);
+    topRight.append(this.eco.el, helpBtn);
 
     // ---------- party strip (own layout): the 10 party slots ----------
     const party = el('div', 'box party-strip');
@@ -155,14 +147,15 @@ export class Hud {
       party.appendChild(b);
     }
 
-    // ---------- idle workers (StarCraft II) ----------
-    this.idleBtn = el('button', 'box idle-btn');
-    this.idleBtn.title = TEXT.idleLong;
-    const worker = this.partySlots().find((p) => p.kind === 'worker')!.species!;
-    if (ctx.portraits[worker]) this.idleBtn.appendChild(img(ctx.portraits[worker], 'idle-icon'));
-    this.idleCount = el('span', 'idle-count', '0');
-    this.idleBtn.appendChild(this.idleCount);
-    this.idleBtn.addEventListener('click', () => this.selectIdleWorker());
+    // ---------- building without looking for a worker, and what is being made (owner, 2026-12-24) ----------
+    this.buildBtn = el('button', 'build-btn');
+    this.buildBtn.append(img(icon('build'), 'build-btn-icon'), el('span', '', TEXT.g.build.button), el('kbd', '', 'B'));
+    this.buildBtn.title = TEXT.g.build.buttonTip;
+    this.panel = new BuildPanel(ctx, (k) => controls.startPlacing(k));
+    this.buildBtn.addEventListener('click', () => this.toggleBuild());
+    this.making = new Production(ctx, (b) => { ctx.sel.selectBuilding(b); this.getView()?.setCenter(b.x + b.w / 2, b.y + b.h / 2); });
+    this.field = new FieldInfo(ctx, controls, getView);
+    this.feed = el('div', 'feed');
 
     // ---------- control groups (StarCraft II's group tabs above the console; rows in the Party Bar) ----------
     this.groupBars = [el('div', 'box group-bar sc'), el('div', 'group-bar party-groups')];
@@ -220,8 +213,8 @@ export class Hud {
     this.guide.style.display = 'none';
     ctx.say = (k, a) => this.say(k, a);
     controls.cardKey = (k) => this.cardKey(k);
-    root.append(this.toast, this.guide, topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.status, this.hint, this.console, this.tooltip.el, this.deselect);
-    shield(this.guide, topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.console, this.tooltip.el, this.deselect);
+    root.append(this.toast, this.guide, topLeft, topCenter, topRight, this.help, party, this.groupBars[0], this.status, this.hint, this.console, this.making.el, this.feed, this.buildBtn, this.panel.el, this.field.el, this.eco.pop, this.tooltip.el, this.deselect);
+    shield(this.guide, topLeft, topCenter, topRight, this.help, party, this.groupBars[0], this.console, this.making.el, this.feed, this.buildBtn, this.panel.el, this.eco.pop, this.tooltip.el, this.deselect);
 
     // keep the camera centred on the part of the screen the layout's bottom block leaves free
     const inset = () => this.measureInset();
@@ -234,6 +227,7 @@ export class Hud {
     // Esc closes an open sub-card first (StarCraft's Build menu), before it cancels targeting
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || document.body.dataset.screen !== 'game') return;
+      if (this.panel.isOpen) { this.panel.close(); e.stopImmediatePropagation(); return; }
       if (!this.subs.length) return;
       this.subs.pop();
       this.tooltip.hide();
@@ -246,23 +240,45 @@ export class Hud {
     return G ? G.rules.parties[this.ctx.localTeam].slots.map((p) => ({ kind: p.kind, species: p.species, tier: p.kind === 'sub' ? 4 : p.kind === 'legend' ? 5 : 1 })) : DATA.party;
   }
 
-  /** A short message over the console (Warcraft III's yellow lines). */
-  say(key: string, arg?: string) {
+  /** News with a place goes to the list at the side (click: go there); the rest is a short message over the console
+   *  (Warcraft III's yellow lines). */
+  say(key: string, arg?: string, x?: number, y?: number) {
     const f = TEXT.g.note[key];
     if (!f) return;
+    if (x !== undefined && y !== undefined && !['cantReach', 'needBerries'].includes(key)) { this.news(key, f(arg ?? ''), x, y); return; }
     this.toast.textContent = f(arg ?? '');
+    this.toast.classList.toggle('bad', key.startsWith('need') || ['blocked', 'noTarget', 'queueFull', 'cantReach', 'noWorker'].includes(key));
+    if (key.startsWith('need') || key === 'blocked') sound.error();
     this.toast.classList.remove('show');
     void this.toast.offsetWidth;
     this.toast.classList.add('show');
     clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => this.toast.classList.remove('show'), 2600);
   }
+  private news(key: string, text: string, x: number, y: number) {
+    const bad = ['tired', 'noMore', 'pointLost', 'heroFell', 'buildLost', 'noRest', 'hungry'].includes(key), b = el('button', `news${bad ? ' bad' : ''}`);
+    b.append(img(icon(NEWS_ICON[key] ?? 'star'), 'news-icon'), el('span', '', text));
+    b.addEventListener('click', () => { this.getView()?.setCenter(x, y); b.remove(); });
+    // (the same news again only counts up)
+    const same = [...this.feed.children].find((c) => (c as HTMLElement).dataset.text === text) as HTMLElement | undefined;
+    if (same) { const n = Number(same.dataset.n ?? 1) + 1; same.remove(); b.dataset.n = String(n); b.appendChild(el('b', '', `×${n}`)); }
+    b.dataset.text = text;
+    this.feed.prepend(b);
+    while (this.feed.children.length > 4) this.feed.lastChild!.remove();
+    window.setTimeout(() => b.classList.add('old'), bad ? 9000 : 5500);
+    window.setTimeout(() => b.remove(), bad ? 9600 : 6100);
+  }
+
+  private toggleBuild() { this.controls.setTargeting(null); this.eco.close(); this.tooltip.hide(); this.panel.toggle(); }
+  private goTo(l: Squad[], camera: boolean) { this.ctx.sel.set(l); if (camera && l[0]) this.getView()?.setCenter(l[0].x, l[0].y); }
 
   /** A hotkey of the open card (matches). */
   private cardKey(key: string): boolean {
     if (document.body.dataset.screen !== 'game') return false;
     if (key === 'F1') { this.selectIdleWorker(); return true; }
     if (key === 'Tab') { this.nextLead(); return true; }
+    if (this.panel.key(key)) return true;
+    if (key === 'B' && this.ctx.world.game && !this.card.some((c) => c?.key === 'B')) { this.toggleBuild(); return true; }
     if (!this.ctx.world.game || key.length !== 1) return false;
     const i = this.card.findIndex((c) => c?.key === key);
     if (i < 0) return false;
@@ -374,6 +390,7 @@ export class Hud {
     const touch = this.controls.touchUsed;
     if (c.lock) { this.showTip(c, true); return; }
     if (c.id === 'back') { this.subs.pop(); this.tooltip.hide(); return; }
+    if (c.sub === 'build' && this.ctx.world.game) { this.toggleBuild(); return; }
     if (c.sub) { this.subs.push(c.sub); this.tooltip.hide(); return; }
     if (c.wired === 'stop') { this.controls.stopSelected(); return; }
     if (c.wired === 'hold') { this.controls.holdSelected(); return; }
@@ -476,6 +493,8 @@ export class Hud {
       if (look !== this.cardLook || !inMatch) { this.cardLook = look; this.drawCard(); }
       this.cardEl.classList.toggle('sub-open', !!sub);
     }
+    this.field.update();
+    this.pointer();
     if (inMatch) this.liveCard();
     const t = this.controls.targeting;
     // Reinforce shows when it's working (owner, 2026-12-09): lit while the repeat is on, pulsing while healing
@@ -498,19 +517,36 @@ export class Hud {
       this.updateTop();
       this.fitTop();
       this.updateGroups();
-      const res = this.ctx.world.teams[this.ctx.localTeam]?.res;
-      const G = this.ctx.world.game;
-      if (G) {
-        const up = G.upkeep(this.ctx.localTeam), held = G.points.filter((p) => p.team === this.ctx.localTeam).length;
-        this.setText(this.upkeepVal, `-${Math.round(up)}`); this.upkeepVal.parentElement!.title = TEXT.g.upkeepVal(Math.round(up));
-        this.setText(this.pointVal, `${held}/${G.points.length}`); this.pointVal.parentElement!.title = TEXT.g.pointsVal(held, G.points.length);
-        this.stepGuide();
-      }
-      if (res) this.resVals.forEach((v, k) => { const t = String(Math.floor(res[k])); if (v.textContent !== t) v.textContent = t; });
+      this.eco.update(); this.making.update(); this.panel.update();
+      this.buildBtn.style.display = this.ctx.world.game ? '' : 'none';
+      this.buildBtn.classList.toggle('on', this.panel.isOpen);
+      if (this.ctx.world.game) { this.stepGuide(); this.warn(); }
     }
   }
 
-  private setText(e: HTMLElement, t: string) { if (e.textContent !== t) e.textContent = t; }
+  /** Trouble the player should hear about, each at most once in a while. */
+  private warn() {
+    const w = this.ctx.world, G = w.game!, team = this.ctx.localTeam, t = w.tick / 20, f = workforce(w, team), due = (k: string, every: number) => { if (t - (this.warned[k] ?? -1e9) < every && t >= (this.warned[k] ?? 0)) return false; this.warned[k] = t; return true; };
+    const at = f.onGround[0];
+    if (at && !G.structs.some((b) => b.team === team && (b.kind === 'campfire' || b.kind === 'center')) && due('rest', 90)) this.news('noRest', TEXT.g.note.noRest(''), at.x, at.y);
+    const cc = G.structs.find((b) => b.team === team && b.kind === 'command');
+    if (cc && t > 40 && w.teams[team].res[0] < 1 && G.upkeep(team) > 0 && due('hungry', 75)) this.news('hungry', TEXT.g.note.hungry(''), cc.x + 2, cc.y + 2);
+  }
+  private warned: Record<string, number> = {};
+
+  /** What a right click would do, shown by the pointer (StarCraft's and Age of Empires' cursors). */
+  private pointer() {
+    const sel = this.ctx.sel.squads(this.ctx.world), G = this.ctx.world.game;
+    let c = '';
+    if (G && !this.controls.touchUsed && sel.length && sel[0].team === this.ctx.localTeam && !this.aiming()) {
+      const t = this.controls.pointed(), foe = this.ctx.hover && this.ctx.hover.team !== this.ctx.localTeam, workers = sel.some(isWorkerSquad), b = t?.b !== undefined ? G.struct(t.b) : undefined;
+      if (foe || (b && b.team !== this.ctx.localTeam)) c = workers && !sel.some((s) => !isWorkerSquad(s)) ? '' : 'attack';
+      else if (workers && (t?.bush !== undefined || t?.rock !== undefined || b?.kind === 'mine' && !b.construction)) c = 'gather';
+      else if (workers && b && (b.construction || b.hp < b.maxHp - 1)) c = 'build';
+    }
+    if (c !== this.cursor) { this.cursor = c; document.body.dataset.cur = c; }
+  }
+  private cursor = '';
 
   /** The short guide for new players (solo): one step at a time, done by doing it. */
   private stepGuide() {
@@ -565,9 +601,6 @@ export class Hud {
       const kind = TEXT.partySlot[this.partySlots()[this.partyCells.indexOf(p)].kind];
       p.btn.title = !p.species ? `${kind}: ${TEXT.partyEmpty}` : tier < p.tier ? `${kind}: ${TEXT.heroLocked(name, p.tier)}` : `${kind}: ${name}. ${TEXT.partyAlive(n)}`;
     }
-    const idle = this.idleWorkers().length;
-    this.idleCount.textContent = `${idle}`;
-    this.idleBtn.classList.toggle('none', idle === 0);
   }
 
   // ---------------- selection panel and portrait ----------------
@@ -680,7 +713,8 @@ export class Hud {
       const c = el('div', 'build-bar');
       c.style.setProperty('--p', `${Math.round(st.progress * 100)}%`);
       c.appendChild(el('span', '', TEXT.g.progress(Math.round(st.progress * 100))));
-      info.append(c, el('div', 'sel-order', TEXT.g.woodLeft(st.wood, st.woodNeed)));
+      const wait = player ? siteWaits(w, st) : null;
+      info.append(c, el('div', `sel-order${wait ? ' waits' : ''}`, `${TEXT.g.woodLeft(st.wood, st.woodNeed)}${wait === 'builder' ? ` · ${TEXT.g.eco.waits.builder}` : ''}`));
     } else if (player && st.queue.length) {
       const row = el('div', 'queue');
       row.title = TEXT.g.queueTip;
@@ -694,7 +728,8 @@ export class Hud {
         b.addEventListener('click', () => this.ctx.issue({ t: 'cancelItem', b: st.id, k }));
         row.appendChild(b);
       });
-      info.appendChild(row);
+      const q0 = st.queue[0];
+      info.append(el('div', 'sel-order now', TEXT.g.eco.making(itemName(q0), Math.ceil(q0.left / 20))), row);
     } else {
       const inside = w.squads.filter((s) => s.team === st.team && (s.g?.inside === st.id || (s.g?.ph === 'resting' && s.g.job && 'b' in s.g.job && s.g.job.b === st.id)));
       const room = st.kind === 'center' ? ECON.slots.center : st.kind === 'campfire' ? ECON.slots.campfire : st.kind === 'mine' ? ECON.slots.mine : BUILDINGS[st.key].shelter;
@@ -704,9 +739,9 @@ export class Hud {
         row.appendChild(el('span', 'sel-order', `${inside.length}/${room}`));
         info.appendChild(row);
       }
+      if (player && (st.kind === 'command' || st.kind === 'storehouse')) { const n = w.squads.filter((s) => s.team === st.team && s.g?.job?.k === 'gather' && G.dropOff(s) === st).length; info.appendChild(el('div', 'sel-order now', TEXT.g.eco.bringing(n))); }
       info.appendChild(el('div', 'sel-desc', TEXT.buildingDesc[st.key] ?? ''));
     }
-    void G;
     this.selPanel.appendChild(info);
   }
 
@@ -733,4 +768,12 @@ export class Hud {
     info.appendChild(el('div', 'sel-desc', TEXT.buildingDesc[key] ?? ''));
     this.selPanel.appendChild(info);
   }
+}
+
+const NEWS_ICON: Record<string, string> = { trained: 'fx:star#58b060', heroReady: 'hero', tierDone: 'tierUp', researched: 'research', buildDone: 'build', buildLost: 'fx:flameI#f08030', evolved: 'evolve', megaDone: 'mega', tired: 'zzz', noRest: 'zzz', hungry: 'berry', noMore: 'fx:bangI#f89030', pointTaken: 'point', pointLost: 'fx:bangI#e84848', shardDone: 'shard', heroFell: 'fx:bangI#e84848', plateDone: 'plate' };
+/** Pointer pictures: the 12-pixel icons at twice their size. */
+for (const [id, name] of [['gather', 'gather'], ['build', 'build'], ['attack', 'attack']] as const) {
+  const i = new Image();
+  i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 26; const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; g.drawImage(i, 1, 1, 24, 24); document.documentElement.style.setProperty(`--cur-${id}`, `url(${c.toDataURL()}) 4 4`); };
+  i.src = icon(name);
 }
