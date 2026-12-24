@@ -1,15 +1,9 @@
-/* The home screen: placed in whole picture pixels by index.ts; the looks are drawn there too. */
-.home6 { position: absolute; inset: 0; overflow: hidden; background: #101420; }
-.home-pic { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
-.home-logo { position: absolute; pointer-events: none; } .home-logo canvas { image-rendering: pixelated; display: block; }
-.home-btn, .home-small, .home-mons { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; touch-action: manipulation; }
-.home-btn { display: flex; align-items: center; background-size: 100% 100%; image-rendering: pixelated; font-weight: 600; letter-spacing: 0.04em; outline: none; }
-.home-btn[data-state="2"] .home-words, .home-btn[data-state="2"] .home-icon { transform: translateY(var(--px)); }
-.home-words { display: flex; flex-direction: column; line-height: 1.05; white-space: nowrap; text-align: left; } .home-sub { font-size: 0.5em; font-weight: 400; letter-spacing: 0; opacity: 0.9; margin-top: 0.25em; }
-.home-icon { width: 1.25em; height: 1.25em; image-rendering: pixelated; margin-right: 0.45em; }
-.home-small { font-weight: 600; letter-spacing: 0.03em; background: var(--rest, none); background-size: 100% 100%; image-rendering: pixelated; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45); } .home-small:hover, .home-small:focus-visible { background: var(--hot, none); background-size: 100% 100%; outline: none; }
-.home-mons { border-radius: 8px; } .home-mons:focus-visible { outline: var(--px) solid #f8f0a0; }
-.home6:not(.ready) { visibility: hidden; }
-.scr-title .home6 { visibility: hidden; }
-/* (the UI fonts' C looks like an O; Galmuri's letters are clear, and it is bundled) */
-.home6 .home-btn, .home6 .home-small { font-family: 'Galmuri9', var(--font); }
+/* A plain list on one flat colour. */
+.home { position: absolute; inset: 0; overflow: auto; background: #3a4868; color: #f8f8f8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; box-sizing: border-box; padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b)); }
+.home-name, .home-btn, .home-small, .title-name { font-family: 'Galmuri9', var(--font); }
+.home-name { font-size: 36px; font-weight: 400; text-align: center; }
+.home-list { display: flex; flex-direction: column; gap: 6px; width: min(420px, 100%); }
+.home-btn { font-size: 20px; font-weight: 400; color: var(--text); text-align: left; padding: 11px 18px; min-height: 50px; opacity: 0.6; } .home-btn.on { opacity: 1; }
+.home-foot { display: flex; gap: 24px; } .home-small { font-size: 16px; color: inherit; background: none; border: 0; padding: 12px 8px; } .home-small:hover, .home-small:focus-visible { text-decoration: underline; outline: none; }
+.title-name { color: #f8f8f8; font-size: min(48px, 10vw); text-align: center; text-shadow: 2px 2px 0 #202838; }
+@media (max-height: 500px) { .home { gap: 10px; } .home-name { font-size: 24px; } .home-btn { min-height: 44px; padding: 6px 14px; font-size: 17px; } .home-list { gap: 4px; } .home-small { padding: 6px 8px; } }

@@ -32,7 +32,6 @@ import type { World } from './sim/world';
 import type { NetGame } from './net/lockstep';
 import { Hud } from './ui/hud';
 import { Screens, type Mode, type StartOptions } from './ui/screens';
-import { STYLES } from './ui/home/styles';
 import { SandboxPanel } from './ui/sandboxPanel';
 import { loadDmgNumbers, loadTiltShift, saveDmgNumbers, saveTiltShift, Settings, type SettingsActions } from './ui/settings';
 import { initialLanguage, language, pokeName, setLanguage, TEXT, type Lang } from './ui/strings';
@@ -120,7 +119,6 @@ async function main() {
   let setPackHook: (p: PackId) => void = () => {};
   // the menus, Settings and HUD are rebuilt when the language changes; this ends the old ones' listeners
   let uiAc = new AbortController();
-  const homeArt = new Map<string, Promise<HTMLCanvasElement | null>>();
   const makeScreens = () => {
     const s = new Screens({
       ctx: () => gameCtx,
@@ -129,8 +127,6 @@ async function main() {
       startGame: (m, o) => startGame(m, o),
       nextMap: (size) => nextMap(size),
       thisMap: (o) => mapOf(o),
-      // (once drawn it is kept; if the painter is busy with a new match, the home screen does without)
-      art: (key, tier, team = 0) => { const id = `${key}${tier}${team}`; let q = homeArt.get(id); if (!q) { q = Promise.race([gameCtx?.buildingArt?.(key, tier, team) ?? Promise.resolve(null), new Promise<null>((r) => setTimeout(() => r(null), 5000))]).catch(() => null); homeArt.set(id, q); void q.then((c) => { if (!c) homeArt.delete(id); }); } return q; },
     });
     document.body.appendChild(s.el);
     return s;
@@ -138,9 +134,6 @@ async function main() {
   let screens = makeScreens();
   screens.show('title');
   let startGame = (_m: Mode, _o?: StartOptions) => {};
-  // ?home=1..6 (or its name): the home screen's version until the owner picks one
-  const wantHome = STYLES.find((s, k) => [s.id, String(k + 1)].includes(params.get('home') ?? ''));
-  if (wantHome) setDevChoice('homeStyle', wantHome.id);
   // ---- the next match's random map: made in a worker while the ready screen shows it, and painted ahead
   const made = new Map<string, Promise<MatchDef>>(), upcoming: Partial<Record<MapSize, MatchMap>> = {};
   const mapOf = (o: MatchMap): Promise<MatchDef> => {

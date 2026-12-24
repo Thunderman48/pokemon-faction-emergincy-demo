@@ -1,10 +1,8 @@
 // Title, home, ready screen, multiplayer room, party and credits (owner, 2026-12-24: like real RTS menus: simple, clean).
-// The home screen is a picture of its own (src/ui/home, six versions until the owner picks one: Dev Mode → DEV tab, or
-// ?home=1..6). The pages behind it share one top bar until they are rebuilt in the chosen style.
+// The home screen is in src/ui/home (a plain list for now); the pages behind it share one top bar.
 import credits from '../../CREDITS.md?raw';
 import type { PackId } from '../packs/types';
 import type { MapSize } from '../data/mapGen';
-import { devChoice } from '../dev/devChoices';
 import { hostRoom, joinRoom, ManualHost, ManualJoin, newCode, type Link, type Pending } from '../net/link';
 import { NetLobby, type NetStart } from '../net/lockstep';
 import { loadParty, saveParty } from '../client/party';
@@ -17,9 +15,7 @@ import { icon } from './icons';
 import { drawMap } from './mapPreview';
 import { PartyMenu } from './partyMenu';
 import { pokeName, TEXT } from './strings';
-import { HomeScreen, type HomeHooks } from './home';
-import { logo as drawLogo } from './home/paint';
-import { STYLES } from './home/styles';
+import { HomeScreen } from './home';
 import './screens.css';
 
 export type Mode = 'solo' | 'multi' | 'sandbox' | 'dev';
@@ -33,8 +29,6 @@ export interface ScreenHooks {
   setPack(p: PackId): void;
   openSettings(): void;
   startGame(mode: Mode, o?: StartOptions): void;
-  /** A building's picture (Classic art), for the home screen. */
-  art: HomeHooks['art'];
   /** The next match's random map of a size (the same one until it is played), or a given one (the host's). */
   nextMap(size: MapSize): { o: MatchMap; def: Promise<MatchDef> };
   thisMap(o: MatchMap): Promise<MatchDef>;
@@ -49,7 +43,6 @@ export class Screens {
   private press: HTMLDivElement;
   private load: HTMLDivElement;
   private homeScr: HomeScreen | null = null;
-  private homeKey = '';
   private ready = false;
   private page: Page = 'home';
   private static difficulty = 1;
@@ -65,12 +58,10 @@ export class Screens {
     this.el = el('div', 'screens');
     // ---------- title ----------
     this.title = el('div', 'scr scr-title');
-    const logo = img('', 'wordmark');
-    void drawLogo(TEXT.gameName, 180, (STYLES.find((q) => q.id === this.look) ?? STYLES[0]).logo).then((c) => { const u = (this.logo = c.toDataURL()); for (const l of [logo, ...this.el.querySelectorAll<HTMLImageElement>('.wordmark')]) l.src = u; });
     this.press = el('div', 'press', matchMedia('(pointer: coarse)').matches ? TEXT.tapToStart : TEXT.pressStart);
     this.press.style.visibility = 'hidden';
     const loading = document.getElementById('loading');
-    this.title.append(logo, el('div', 'title-sub', TEXT.titleSub), this.press);
+    this.title.append(el('div', 'title-name', TEXT.gameName), el('div', 'title-sub', TEXT.titleSub), this.press);
     if (loading) this.title.appendChild(loading);
     this.title.appendChild(el('div', 'title-foot', TEXT.titleFoot));
     // Dev Mode: the sandbox plus the DEV tab with the owner's open choices (small button, bottom right)
@@ -88,13 +79,11 @@ export class Screens {
     this.el.addEventListener('wheel', (e) => e.stopPropagation());
     window.addEventListener('keydown', this.onKey, { signal: this.ac.signal });
   }
-  private logo = '';
 
   /** Removes the screens (they are rebuilt when the language changes); the loading box is handed back to the page. */
   dispose() {
     this.ac.abort();
     this.leaveRoom();
-    this.homeScr?.dispose();
     const l = document.getElementById('loading');
     if (l) document.body.appendChild(l);
     this.el.remove();
@@ -111,8 +100,6 @@ export class Screens {
   /** Loading finished: PRESS START can be used. */
   setReady() {
     this.ready = true;
-    // the home picture is painted while the title shows, so it is there at once
-    if (this.current === 'title') this.title.prepend(this.homeScreen().el);
     this.press.style.visibility = 'visible';
     const l = document.getElementById('loading');
     if (l) l.style.display = 'none';
@@ -133,9 +120,8 @@ export class Screens {
 
   // ---------------- the frame: navigation, and one page at a time ----------------
 
-  private get look() { return devChoice('homeStyle') || STYLES[0].id; }
-  /** The home picture covers the whole screen: the living base behind it needn't be drawn. */
-  get covered() { return this.current === 'menu' && this.page === 'home' && !!this.homeScr?.ready; }
+  /** The home screen covers everything: the living base behind it needn't be drawn. */
+  get covered() { return this.current === 'menu' && this.page === 'home'; }
 
   private go(page: Page) {
     if (page !== 'multi') this.leaveRoom();
@@ -143,30 +129,18 @@ export class Screens {
     const root = this.shell;
     root.innerHTML = '';
     root.className = `shell page-${page}`;
-    if (page === 'home') { root.appendChild(this.homeScreen().el); return; }
+    if (page === 'home') { this.homeScr ??= new HomeScreen({ go: (g) => this.go(g), settings: () => this.hooks.openSettings() }); root.appendChild(this.homeScr.el); return; }
     this.body = el('div', 'shell-body');
     root.append(this.nav(), this.body);
     ({ solo: () => this.soloPage(), multi: () => this.multiPage(), sandbox: () => this.sandboxPage(), party: () => this.partyPage(), credits: () => this.creditsPage() })[page]();
   }
 
-  /** Kept while the pages behind it are open, so coming back is instant; a changed party or style makes a new one. */
-  private homeScreen(): HomeScreen {
-    const mons = this.party.slots.map((s) => s.species).filter((s): s is string => !!s), key = `${this.look}|${mons}`;
-    if (!this.homeScr || key !== this.homeKey) {
-      this.homeScr?.dispose();
-      this.homeKey = key;
-      this.homeScr = new HomeScreen(this.look, { go: (g) => this.go(g), settings: () => this.hooks.openSettings(), party: () => mons, art: (...a) => this.hooks.art(...a) });
-    }
-    return this.homeScr;
-  }
-
   private nav(): HTMLElement {
-    const H = TEXT.g.home, nav = el('nav', 'nav'), logo = img(this.logo, 'wordmark nav-logo'), b = el('button', 'nav-back', `◀ ${TEXT.back}`);
+    const H = TEXT.g.home, nav = el('nav', 'nav'), b = el('button', 'nav-back', `◀ ${TEXT.back}`);
     b.addEventListener('click', () => this.go('home'));
-    logo.addEventListener('click', () => this.go('home'));
     const foot = el('div', 'nav-foot'), set = el('button', 'nav-small');
     set.append(img(icon('fx:gearI#d0d8e8'), 'nav-icon'), el('span', '', H.settings)); set.addEventListener('click', () => this.hooks.openSettings()); foot.appendChild(set);
-    nav.append(b, el('span', 'nav-here', H.nav[this.page] ?? TEXT.creditsTitle), foot, logo);
+    nav.append(b, el('span', 'nav-here', H.nav[this.page] ?? TEXT.creditsTitle), foot);
     return nav;
   }
 

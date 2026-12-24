@@ -48,12 +48,20 @@ Pictures on Interface In Game, looked at for structure only (nothing copied):
 - Northgard: build list in named rows, with the explanation beside it.
 - Against the Storm: a small panel on a resource with what is left and who works there.
 
-## Home screens, second round (2026-12-24)
+## Home screens (2026-12-24)
 
-Looked at for structure only (Interface In Game): the main menus or start screens of StarCraft II, Wargroove, Northgard, Company of Heroes 2, Bad North and Pokémon: Let's Go. Nothing is copied from them.
+The owner rejected two rounds: first web-like pages over the game, then six painted scenes that looked AI-made (stock scenes, effects on everything, scenery made from noise, one template six times). From now on: no scenery drawn by code, no decoration by habit, and sizes measured on real menus.
 
-- **They show a horizon, not the game's own camera.** A big sky with the logo on it, one strong light, and figures in front. My first three used the top-down camera, which is why they looked like gameplay screenshots.
-- **The logo is large** (a third to a half of the width) and the menu is small and compact.
-- **One thing is the star:** Northgard's warriors on the ledge, StarCraft II's planet, Wargroove's running team.
+**FireRed main menu** (positions from the fan-made source, [pret/pokefirered main_menu.c](https://github.com/pret/pokefirered/blob/master/src/main_menu.c)). Screen 240 × 160.
 
-Read: Game Developer, [Main Menus are the Game](https://www.gamedeveloper.com/design/setting-the-tone-main-menus-are-the-game) (the menu is the opening scene) and [Thematic Storytelling Through Menu Design](https://www.gamedeveloper.com/design/thematic-storytelling-through-menu-design); PopMatters, [A Good Menu Sets the Mood](https://www.popmatters.com/182374-a-good-menu-sets-the-mood-part-5-2495654564.html) (the simplest are often the best); players on the [Age of Empires II](https://forums.ageofempires.com/t/new-main-menu-and-user-interface/108580) and [Warcraft III: Reforged](https://us.forums.blizzard.com/en/warcraft3/t/new-ui-sucks/24872) menus (no extra clicks, no slow transitions, no "mobile" look, no grating loops).
+- Three windows of the same width, stacked with nothing between them. Inside 192 wide, with an 8-pixel frame: 208 outside, 87 % of the screen, centred.
+- Inside heights: Continue 80, New Game 16, Mystery Gift 16. Text starts 2 pixels in from the top left; lines are 16 apart; the values in Continue start at 62.
+- The chosen window stays as it is. Everything else is darkened by 7/16 (44 %). There is no arrow and no colour change.
+
+**Black 2 / White 2 main menu** (measured on the small picture in [Nintendo's manual](https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/DS_pokemon_white_2), page "Main Menu", so within a pixel or two of the DS's 256 × 192).
+
+- Six equal bars, about 72 % of the width, starting about 13 % from the left. Each is about 11.5 % of the height, with a gap of about 2 %.
+- Dark grey bars with white capitals at the left. The chosen one is a lighter blue-grey with a thin turquoise edge.
+- White background with one large flat shape in pink and grey, partly off the screen, and two thin lines.
+
+**StarCraft main menu:** no real picture could be opened (MobyGames, StrategyWiki, TCRF and others refuse automated reading). Nothing is built until there is one.

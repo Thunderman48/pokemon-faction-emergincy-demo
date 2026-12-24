@@ -78,10 +78,6 @@ export class DynArt {
     }
     return p;
   }
-  async picture(kind: string, tier: number, team: number): Promise<HTMLCanvasElement | null> {
-    const [w, h] = DATA.buildings.footprint[kind as Building['kind']];
-    return (await this.artOf({ kind: kind as Building['kind'], w, h, tier, construction: false, variant: 0, team } as Parameters<DynArt['artOf']>[0])).tex.source.resource as HTMLCanvasElement;
-  }
   /** A small picture of a building for the build menu, once it has been drawn. */
   menuPic(key: string, team: number): string | null {
     const k = `${key.startsWith('altar') ? 'altar' : key}:1:${key === 'altar1' ? 1 : 0}:${team}:`, a = this.ready.get(k);

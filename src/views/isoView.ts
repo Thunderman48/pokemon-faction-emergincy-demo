@@ -211,7 +211,6 @@ export class IsoView implements View {
       this.fogVersion = -1;
     };
     this.ctx.buildingPic = (k) => d.menuPic(k, this.ctx.localTeam);
-    this.ctx.buildingArt = (k, tier, team) => d.picture(k, tier, team);
     void d.warm(this.ctx.localTeam);
   }
 

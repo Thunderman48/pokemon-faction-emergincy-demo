@@ -585,7 +585,6 @@ export const en = {
     testFightBtn: 'One of each vs. one of each',
     testFightLong: 'Places one squad of every Pokémon that can attack, facing the same row of enemies, at the middle of the screen',
     devShort: {
-      homeStyle: 'The home screen (leave to the title to see it)',
       pingStyle: 'How an alert pings the minimap',
       pingSize: 'Minimap ping size',
       pingTime: 'How long a ping lasts',
@@ -600,7 +599,6 @@ export const en = {
     } as Record<string, string>,
     devNote: 'Choices waiting for the owner. Try each one; they last only for this session.',
     devLabels: {
-      homeStyle: 'Home screen',
       pingStyle: 'Alert ping', pingSize: 'Ping size', pingTime: 'Ping time',
       porygonBeam: 'Porygon beam', porygonHit: 'Porygon hit',
       reviveWait: 'Revive wait', squadSizes: 'Squad sizes',
@@ -611,7 +609,6 @@ export const en = {
       sc2Range: 'SC2 range measured', sc2Melee: 'SC2 melee reach', sc2GoRound: 'SC2 go round', sc2RoundPast: 'SC2 go round past', sc2GroupWalk: 'SC2 group walk', lab2Version: 'Version', v3Squad: 'In a squad', v3Squads: 'Between squads', v3Patience: 'Never give up', v3BreakAway: 'Break away',
     } as Record<string, string>,
     devOptions: {
-      'homeStyle.dawn': '1 Dawn Battle', 'homeStyle.night': '2 Night Command', 'homeStyle.journey': '3 Journey', 'homeStyle.rival': '4 Rival', 'homeStyle.campfire': '5 Campfire', 'homeStyle.warmap': '6 War Map',
       'pingStyle.ringsIn': 'Rings closing in', 'pingStyle.ringsOut': 'Rings opening out', 'pingStyle.dot': 'Flashing dot',
       'pingSize.6': 'Small', 'pingSize.10': 'Medium', 'pingSize.14': 'Large',
       'pingTime.1.5': '1.5 s', 'pingTime.3': '3 s', 'pingTime.5': '5 s',
