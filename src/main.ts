@@ -423,6 +423,7 @@ async function main() {
         lab,
         ai: { get on() { return !!ai; }, set: setAi },
         rich: () => { for (const team of [0, 1]) issue({ t: 'sbSetRes', team, res: [5000, 5000, 5000] }); },
+        newMap: ctx.mode === 'sandbox' ? (size, kind) => { const seed = newSeed() % 1e9; startGame('sandbox', { ...lastStart.opts, map: { seed, size, kind: kind ?? kindOf(seed) } }); } : undefined,
       }, tab);
       document.body.appendChild(panel.el);
     }

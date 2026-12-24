@@ -159,7 +159,8 @@ export class Hud {
 
     // ---------- control groups (StarCraft II's group tabs above the console; rows in the Party Bar) ----------
     this.groupBars = [el('div', 'box group-bar sc'), el('div', 'group-bar party-groups')];
-    for (const bar of this.groupBars)
+    for (const bar of this.groupBars) {
+      const all = el('button', 'group-all', TEXT.g.army); all.title = TEXT.g.armyTip; all.addEventListener('click', () => this.selectArmy()); bar.appendChild(all);
       for (let g = 1; g <= 9; g++) {
         const b = el('button', 'group-btn');
         b.title = TEXT.groupLong(g);
@@ -173,6 +174,7 @@ export class Hud {
         b.addEventListener('click', (e) => { if (saved) return; this.controls.group(g, e.ctrlKey || e.metaKey ? 'save' : e.shiftKey ? 'add' : 'select'); });
         bar.appendChild(b);
       }
+    }
     party.appendChild(this.groupBars[1]);
 
     this.status = el('div', 'box status');
@@ -184,7 +186,7 @@ export class Hud {
     this.console = el('div', 'console');
     this.console.dataset.inset = '';
     const mm = el('div', 'box minimap-box');
-    this.minimap = new Minimap(ctx, getView);
+    this.minimap = new Minimap(ctx, getView, (x, y, right, queue) => controls.orderAt(x, y, right, queue));
     mm.appendChild(this.minimap.el);
     this.selPanel = el('div', 'box selection');
     this.portraitBox = el('div', 'box portrait-box');
@@ -269,6 +271,18 @@ export class Hud {
     window.setTimeout(() => b.remove(), bad ? 9600 : 6100);
   }
 
+  /** Every fighter (F2, StarCraft II; the ALL button by the groups). */
+  private selectArmy() {
+    const l = this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && !isWorkerSquad(s) && !s.g?.until && s.members.length);
+    if (l.length) this.goTo(l, false); else this.say('noArmy');
+  }
+  /** Backspace: the camera to each Command Center in turn (StarCraft II). */
+  private nextBase() {
+    const l = this.ctx.world.game?.structs.filter((b) => b.team === this.ctx.localTeam && b.kind === 'command') ?? [], b = l[this.baseNext++ % Math.max(1, l.length)];
+    if (b) this.getView()?.setCenter(b.x + b.w / 2, b.y + b.h / 2);
+  }
+  private baseNext = 0;
+
   private toggleBuild() { this.controls.setTargeting(null); this.eco.close(); this.tooltip.hide(); this.panel.toggle(); }
   private goTo(l: Squad[], camera: boolean) { this.ctx.sel.set(l); if (camera && l[0]) this.getView()?.setCenter(l[0].x, l[0].y); }
 
@@ -276,6 +290,8 @@ export class Hud {
   private cardKey(key: string): boolean {
     if (document.body.dataset.screen !== 'game') return false;
     if (key === 'F1') { this.selectIdleWorker(); return true; }
+    if (key === 'F2') { this.selectArmy(); return true; }
+    if (key === 'Backspace') { this.nextBase(); return true; }
     if (key === 'Tab') { this.nextLead(); return true; }
     if (this.panel.key(key)) return true;
     if (key === 'B' && this.ctx.world.game && !this.card.some((c) => c?.key === 'B')) { this.toggleBuild(); return true; }
@@ -396,6 +412,8 @@ export class Hud {
     if (c.wired === 'hold') { this.controls.holdSelected(); return; }
     if (c.wired === 'reinforce') { this.controls.reinforceSelected(); return; }
     if (c.price && !this.canPay(c)) return;
+    // Shift: five at once, as far as the Berries go (StarCraft II)
+    if (c.give?.t === 'train' && this.ctx.shiftHeld) for (let k = 1, left = this.ctx.world.teams[this.ctx.localTeam].res[0] - c.price![0]; k < 5 && left >= c.price![0]; k++, left -= c.price![0]) this.ctx.issue(c.give);
     if (c.give) { this.ctx.issue(c.give); if (touch) this.showTip(c, true); if (c.give.t === 'evolve' || c.give.t === 'plate') { this.subs = []; this.tooltip.hide(); } return; }
     if (c.place) { this.subs = []; this.tooltip.hide(); this.controls.startPlacing(c.place); return; }
     if (c.skill !== undefined) { this.tooltip.hide(); this.controls.startCast(c.skill); return; }
@@ -409,17 +427,20 @@ export class Hud {
   /** Says what is missing when a price can't be paid. */
   private canPay(c: Cmd): boolean {
     const res = this.ctx.world.teams[this.ctx.localTeam].res;
-    for (let k = 0; k < 3; k++) if (res[k] < c.price![k]) { this.say(['needBerries', 'needStones', 'needMega'][k]); return false; }
+    for (let k = 0; k < 3; k++) if (res[k] < c.price![k]) { this.say(['needBerries', 'needStones', 'needMega'][k]); this.eco.flash(k); return false; }
     return true;
   }
 
   /** Cooldowns, what can be paid, and auto-cast marks, kept up between redraws. */
   private liveCard() {
     const res = this.ctx.world.teams[this.ctx.localTeam]?.res, sq = this.ctx.sel.squads(this.ctx.world)[0], t = this.ctx.world.tick;
+    // (nobody working and nobody on the way: the worker buttons glow)
+    const team = this.ctx.localTeam, none = !this.ctx.world.squads.some((s) => s.team === team && isWorkerSquad(s)) && !this.ctx.world.game?.structs.some((b) => b.team === team && b.queue.length);
     this.card.forEach((c, i) => {
       if (!c) return;
       const b = this.slots[i];
       if (c.price && res) b.classList.toggle('poor', !c.lock && c.price.some((v, k) => res[k] < v));
+      if (c.give?.t === 'train') b.classList.toggle('first-step', none && !c.lock && DATA.species[c.give.species].class === 'worker' && !b.classList.contains('poor'));
       if (c.skill !== undefined && sq?.g) {
         const s = SKILLS[sq.g.skills[c.skill]], left = Math.max(0, sq.g.cd[c.skill] - t) / 20;
         b.style.setProperty('--cd', `${s && left > 0 ? Math.min(100, (left / s.cd) * 100) : 0}%`);

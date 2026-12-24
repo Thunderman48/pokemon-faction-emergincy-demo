@@ -65,3 +65,18 @@ body[data-cur="gather"] #game { cursor: var(--cur-gather), pointer; } body[data-
   .making { top: 44px; } .making-item { width: 40px; height: 40px; } .making-pic { height: 29px; } .feed { max-width: 40%; } .news { font-size: 12px; padding: 3px 7px; }
 }
 @media (max-width: 480px) { .eco-who, .eco-c.point { display: none; } .making { top: 100px; } }
+
+.eco-res.short { animation: short 0.5s steps(2) 2; } @keyframes short { 50% { background: #f88870; } }
+.group-all { font: inherit; font-size: 12px; font-weight: 600; color: var(--text); background: var(--slot-bg); border: 2px solid var(--slot-border); border-radius: var(--slot-radius); padding: 0 8px; min-height: 30px; cursor: pointer; } .group-all:hover { border-color: var(--active); } .party-groups .group-all { grid-column: 1 / -1; }
+
+/* the sandbox panel takes a quarter of a tablet's width: the same short bar as on a small screen */
+@media (max-width: 1400px) { body.docked .eco-res { padding: 3px 7px; gap: 5px; } body.docked .eco-c { padding: 0 6px; min-width: 34px; } body.docked .eco-c.build, body.docked .eco-c.rest { display: none; } }
+/* no workers yet: train them first */
+.slot.first-step { animation: firststep 1s steps(2) infinite; } @keyframes firststep { 50% { border-color: var(--active); box-shadow: 0 0 0 3px #f8d048; } }
+/* a phone held upright: tier and clock beside the menu, Build above the group tabs */
+@media (max-width: 480px) { body[data-layout="sc1"] .top-center, body[data-layout="party"] .top-center { top: calc(var(--safe-t, 0px) + 10px) !important; left: auto !important; right: 54px !important; transform: none !important; } .build-btn, .deselect { bottom: calc(var(--inset, 124px) + 50px); } .feed { bottom: calc(var(--inset, 124px) + 50px); } }
+@media (min-width: 701px) { body[data-layout="party"] .top-center { top: calc(var(--safe-t, 0px) + 62px); } body[data-layout="party"] .minimap-box { top: calc(102px + var(--safe-t)); } }
+/* the guide keeps clear of the production strip, the party rows and the resource bar */
+body .guide { top: calc(var(--safe-t, 0px) + 114px); } body[data-layout="party"] .guide { left: calc(var(--pb) + 18px); top: calc(var(--safe-t, 0px) + 68px); }
+@media (max-width: 480px) { body .guide, body[data-layout="party"] .guide { top: calc(var(--safe-t, 0px) + 148px); } }
+@media (max-height: 500px) { body .guide, body[data-layout="party"] .guide { top: calc(var(--safe-t, 0px) + 90px); } }

@@ -93,5 +93,43 @@ I compared every kit, item, Plate and research with the wiki again and fixed wha
 # Known gaps
 
 - In Retro, Toon, Painted and Miniature, buildings use the Classic drawings.
-- One map, 1 v 1 only.
+- 1 v 1 only.
 - No unlocks yet: everything is open.
+
+# Polish round (2026-12-24)
+
+Your answers I built from: start with no workers, 100 Berries and 60 Stones; make the economy clear without new rules; random maps with different sides, checked fair; four kinds, always random; Small or Large chosen on the ready screen; a Build button that sends the nearest suitable worker. The research is in `research/RTS-Polish.md`.
+
+## What I chose (tell me what to change)
+
+**Maps**
+
+- The two sides may differ by about 15 % in Berries, Stones and walking distances, and by 45 % in wood nearby. A map outside those limits is thrown away and made again. All limits are in `src/data/mapGen.ts`.
+- Five capture points on every map, also on Large.
+
+**Economy bar**
+
+- The number beside each stock is the income a minute over the last 45 seconds. For Berries, the upkeep is already taken off.
+- Workers: with nothing to do (flashing), resting, building. Click to select them. F1 goes to the next free one.
+
+**Which worker builds**
+
+- The nearest one, with free workers first. Bidoof and Aipom are preferred a little, because the wiki calls them builders. Tired ones and ones already building go last.
+
+**Keys**
+
+- B build, F2 all fighters, Backspace your Command Centers, Shift + train five at once, right click on the minimap to send squads there. All are StarCraft II's, except B with nobody selected, which is this game's own.
+
+**Sandbox**
+
+- Tools → New map starts again on a map of the kind and size you pick. This is for testing. Matches stay random.
+
+## Waiting for you
+
+- **Home screen:** A (scene), B (cards) or C (tabs). All three are in Dev Mode → DEV. The game shows A until you choose.
+- **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
+
+## For the wiki (I didn't edit it)
+
+- Start: no workers, 100 Berries, 60 Stones.
+- Maps: random, four kinds (River Valley, Highlands, Lake Land, Deep Forest), two sizes, sides differ but are checked fair.

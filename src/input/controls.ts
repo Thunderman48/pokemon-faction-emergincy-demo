@@ -513,6 +513,17 @@ export class Controls {
     return null;
   }
 
+  /** An order given on the minimap: a right click, or a click with an order chosen. False: nothing to order. */
+  orderAt(x: number, y: number, right: boolean, queue: boolean): boolean {
+    const ids = this.selection().filter((s) => s.team === this.ctx.localTeam).map((s) => s.id), kind = right ? 'move' : this.targeting;
+    if (!ids.length || !kind || kind === 'gather' || kind === 'rally') return false;
+    const at = { squads: ids, x: quant(x), y: quant(y), ...(queue ? { queue: true as const } : {}) };
+    this.ctx.issue(kind === 'attack' ? { t: 'attackMove', ...at } : { t: kind, ...at });
+    this.ctx.markers.push({ x, y, age: 0, color: kind === 'attack' ? 0xf04848 : 0x78f858 });
+    if (!queue) this.setTargeting(null);
+    return true;
+  }
+
   /** The bush, rock, building or point under the mouse, or the one last tapped (for a few seconds). */
   pointed(): Thing | null {
     if (this.touchUsed) return this.tapped && performance.now() - this.tapped.at < 3500 ? this.tapped.t : null;

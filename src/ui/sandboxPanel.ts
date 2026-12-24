@@ -13,6 +13,7 @@ import { TEAM_COLORS } from '../views/rings';
 import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
+import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
 import { pokeName, TEXT } from './strings';
@@ -28,6 +29,8 @@ export interface SandboxActions {
   /** Matches: the computer player for the other side, and plenty of everything. */
   ai?: { readonly on: boolean; set(on: boolean): void };
   rich?(): void;
+  /** The sandbox again on a new random map (a testing tool; in matches the kind is always random). */
+  newMap?(size: MapSize, kind: MapKind | null): void;
 }
 
 export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'lab' | 'lab2';
@@ -35,6 +38,8 @@ type Tab = SandboxTab;
 /** The tool a click on the map uses, so its button stays marked while it is on. */
 type ToolId = `place:${string}` | `build:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
 
+/** The size the next sandbox map gets (kept when the panel is rebuilt). */
+let mapSize: MapSize = 'small';
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 const RES_ICONS = ['berry', 'stone', 'mega'] as const;
 
@@ -285,6 +290,13 @@ export class SandboxPanel {
     const rn = this.row(p, TEXT.dmgNumbers, TEXT.dmgNumbersLong);
     for (const v of ['off', 'merged', 'perHit'] as const)
       this.opt(rn, TEXT.dmgNumberModes[v], () => this.actions.setDmgNumbers(v), () => this.ctx.dmgNumbers === v, TEXT.dmgNumbersLong);
+    const newMap = this.actions.newMap;
+    if (newMap) {
+      const rm = this.row(p, TEXT.g.sbMap, TEXT.g.sbMapTip);
+      for (const s of ['small', 'large'] as const) this.opt(rm, TEXT.g.home.sizes[s], () => { mapSize = s; }, () => mapSize === s);
+      const rk = this.row(p, '');
+      for (const k of [null, ...MAP_KINDS]) this.opt(rk, k ? TEXT.g.home.kinds[k][0] : TEXT.g.sbAnyMap, () => newMap(mapSize, k), undefined, TEXT.g.sbMapTip);
+    }
     const rr = this.row(p, TEXT.sb.reset);
     this.opt(rr, TEXT.sb.resetBtn, () => { this.stopTool(); this.ctx.sel.clear(); this.ctx.issue({ t: 'sbReset' }); }, undefined, TEXT.sb.resetLong);
   }

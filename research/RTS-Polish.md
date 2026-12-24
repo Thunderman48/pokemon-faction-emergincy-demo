@@ -39,3 +39,11 @@ What real RTS games, developers, mapmakers and studies say about menus, economy 
 ## Couldn't be read
 
 TL.net's mapmaking threads, PokéCommunity's and Eevee Expo's mapping guides, the 0 A.D. generator notes, Hive Workshop and Envato Tuts+ refused automated reading. Nothing here is taken from them.
+
+## Screens studied for the layout
+
+Pictures on Interface In Game, looked at for structure only (nothing copied):
+
+- StarCraft II: Legacy of the Void: menu column on the left edge with the sub-screen beside it; tabs, portrait grid and one orange READY button.
+- Northgard: build list in named rows, with the explanation beside it.
+- Against the Storm: a small panel on a resource with what is left and who works there.

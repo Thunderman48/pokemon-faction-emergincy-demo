@@ -56,6 +56,8 @@ export class EcoBar {
     b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !this.pinned) { this.open = -1; this.drawPop(); } });
     b.addEventListener('click', () => { if (this.pinned && this.open === k) { this.pinned = false; this.open = -1; } else { this.pinned = true; this.open = k; } this.drawPop(); });
   }
+  /** Too little of it for what was just clicked. */
+  flash(k: number) { const b = this.res[k].b; b.classList.remove('short'); void b.offsetWidth; b.classList.add('short'); }
   close() { if (this.open < 0) return; this.pinned = false; this.open = -1; this.drawPop(); }
 
   /** A few times a second. */

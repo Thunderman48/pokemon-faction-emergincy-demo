@@ -22,7 +22,7 @@ export class Minimap {
   private fogLayer = document.createElement('canvas');
   private fogFrom: { fog: unknown; version: number; enabled: boolean } = { fog: null, version: -1, enabled: false };
 
-  constructor(private ctx: ViewCtx, private getView: () => View | null) {
+  constructor(private ctx: ViewCtx, private getView: () => View | null, private order?: (x: number, y: number, right: boolean, queue: boolean) => boolean) {
     const size = CONFIG.minimap.sizePx;
     this.el = document.createElement('canvas');
     this.el.className = 'minimap';
@@ -31,15 +31,21 @@ export class Minimap {
     this.base = document.createElement('canvas');
     this.base.width = this.base.height = 1;
 
-    const jump = (e: PointerEvent) => {
+    const spot = (e: PointerEvent): [number, number] => {
       const r = this.el.getBoundingClientRect();
       const p = this.ctx.world.map.play;
       const x = p.x0 + ((e.clientX - r.left) / r.width) * (p.x1 - p.x0);
       const y = p.y0 + ((e.clientY - r.top) / r.height) * (p.y1 - p.y0);
-      this.getView()?.setCenter(x, y);
+      return [x, y];
     };
+    const jump = (e: PointerEvent) => this.getView()?.setCenter(...spot(e));
     let down = false;
-    this.el.addEventListener('pointerdown', (e) => { down = true; this.el.setPointerCapture(e.pointerId); jump(e); e.stopPropagation(); });
+    this.el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      // right click: an order there; so does a click with an order chosen (StarCraft)
+      if (this.order?.(...spot(e), e.button === 2, e.shiftKey) || e.button === 2) return;
+      down = true; this.el.setPointerCapture(e.pointerId); jump(e);
+    });
     this.el.addEventListener('pointermove', (e) => { if (down) jump(e); });
     this.el.addEventListener('pointerup', () => { down = false; });
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -53,7 +59,8 @@ export class Minimap {
     if (this.acc < 0.1 && !pinging) return;
     this.acc = 0;
     const { world, fog } = this.ctx;
-    if (this.ctx.minimap && this.ctx.minimap !== this.baseFrom) {
+    // (a new match on another size of map: its picture comes when the ground is painted)
+    if (this.ctx.minimap && this.ctx.minimap !== this.baseFrom && this.ctx.minimap.length === world.map.n * world.map.n * 4) {
       this.baseFrom = this.ctx.minimap;
       const n = world.map.n;
       if (this.base.width !== n) this.base.width = this.base.height = n;

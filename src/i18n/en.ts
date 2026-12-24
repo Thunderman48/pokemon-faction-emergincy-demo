@@ -370,13 +370,15 @@ export const en = {
     'M move (fights on the way), G move only, A attack, P patrol, S stop, H hold · Double-click or Ctrl+click: all of that Pokémon on screen',
     'Shift + an order: do it after the ones before (Shift+H: hold at the end) · Space: jump to the last alert (again: the ones before)',
     'Ctrl+1–9: save a group · 1–9: select it (twice: jump to it) · Shift+1–9: add to it',
-    'Alt: show every HP bar',
+    'B: build · F1: next free worker · F2: all fighters · Backspace: your Command Centers · Shift + train: five at once · Tab: next kind in the selection',
+    'Minimap: click to look there, right click to send the selection · Alt: show every HP bar',
     'Pan: screen edge, arrow keys or middle-drag · Zoom: wheel',
   ],
   helpTouch: [
     'Tap your squad: select · Tap ground: move · Tap enemy: attack',
     'Hold, then drag: box select · Double-tap your squad: all of that Pokémon on screen',
     'Attack, then drag: attack every enemy in the box · Group buttons: tap selects, long press saves',
+    'BUILD: pick a building, tap a spot, tap it again · Tap a resource at the top for details · Tap a bush or rock to see what is left',
     'Drag: pan · Pinch: zoom',
   ],
   // sandbox panel (AoE II scenario-editor style, docked right) and Dev Mode

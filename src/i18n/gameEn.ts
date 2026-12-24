@@ -256,7 +256,7 @@ export const gameEn = {
   // short messages over the console, and what an alert says
   note: {
     needBerries: () => 'Not enough Berries', needStones: () => 'Not enough Stones', needMega: () => 'Not enough Mega Stones', queueFull: () => 'The queue is full',
-    blocked: () => 'Can\'t build there', noWorker: () => 'You have no worker to build it', noRest: () => 'Tired workers sleep on the ground: build a Campfire', hungry: () => 'No Berries left for upkeep: send more workers to the bushes', needTier: () => 'Needs a higher Command Center tier', needPoint: () => 'Mines go on a capture point', needCapture: () => 'Capture the point first: stand a squad on it',
+    blocked: () => 'Can\'t build there', noArmy: () => 'You have no fighters yet', noWorker: () => 'You have no worker to build it', noRest: () => 'Tired workers sleep on the ground: build a Campfire', hungry: () => 'No Berries left for upkeep: send more workers to the bushes', needTier: () => 'Needs a higher Command Center tier', needPoint: () => 'Mines go on a capture point', needCapture: () => 'Capture the point first: stand a squad on it',
     cantReach: () => 'Can\'t get there', noMore: () => 'No more to gather near by', tired: () => 'A worker squad is worn out: build a Campfire or Pokémon Center so they can rest',
     trained: (a: string) => `${a} is ready`, heroReady: (a: string) => `${a} has come!`, heroFell: (a: string) => `${a} has fallen`, squadFell: (a: string) => `A ${a} squad fainted`,
     tierDone: (a: string) => `Command Center: tier ${a}`, researched: (a: string) => `Research done: ${a}`, evolved: (a: string) => `Evolved into ${a}`, megaDone: (a: string) => `${a} has Mega Evolved!`,
@@ -363,6 +363,7 @@ export const gameEn = {
     bush: 'Berry bush', rock: 'Rock', point: 'Capture point', left: (n: number, m: number) => `${n} of ${m} Berries left`, leftOnly: (n: number) => `${n} Stones left`, regrows: 'Grows back slowly', crew: (n: number, m: number) => `${n} of ${m} squad${m > 1 ? 's' : ''} working`,
     pointFree: 'Stand a squad here to capture it', pointMine: 'Yours: build a Mega Stone Mine on it', pointFoe: 'The enemy holds it',
   },
+  army: 'ALL', armyTip: 'Select every fighter (F2)',
   cancel: 'Cancel',
   net: { waiting: 'Waiting for the other player…', lost: 'The other player left the match.', desync: 'The two games no longer match (desync). The report was saved: Settings → Test → Copy report.', ping: (ms: number) => `${ms} ms`, paused: 'Paused by the other player', copyReport: 'COPY REPORT' },
   surrender: 'SURRENDER', surrenderSure: 'Give up this match?', yes: 'YES', no: 'NO', pause: 'PAUSED',
@@ -373,14 +374,15 @@ export const gameEn = {
     title: 'GUIDE', close: 'GOT IT',
     steps: [
       'You start with a Command Center and 100 Berries. Train two worker squads with the buttons at the bottom right. They go and pick Berries by themselves.',
-      'Send a worker squad to a rock (right click): Stones pay for buildings.',
-      'Workers get tired. Select one, press Build and put up a Campfire near the Berries.',
+      'Select a worker squad, then right click (or tap) a rock. Stones pay for buildings.',
+      'Workers get tired. Press the green BUILD button and put a Campfire near the Berries. A worker goes there by itself.',
       'Build a Training Ground, then train fighters there. It cuts nearby trees for its wood.',
       'Stand a squad on a flag near your base to capture it, then build a Mega Stone Mine there.',
       'Mega Stones evolve your squads. Upgrade the Command Center to tier 2 first.',
-      'The Pokémon Lab unlocks skills and upgrades. Now take your army across the river and destroy the enemy Command Center!',
+      'The Pokémon Lab unlocks skills and upgrades. Now take your army and destroy the enemy Command Center!',
     ],
   },
+  sbMap: 'NEW MAP', sbMapTip: 'Starts the sandbox again on a new random map', sbAnyMap: 'Any',
   sbNote: 'Economy, skills and the enemy base work here too. Units placed for either side.', sbBuildings: 'BUILDINGS', sbRich: 'RICH', sbAi: 'ENEMY AI',
 };
 export type GameStrings = typeof gameEn;
