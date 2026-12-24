@@ -47,3 +47,13 @@ Pictures on Interface In Game, looked at for structure only (nothing copied):
 - StarCraft II: Legacy of the Void: menu column on the left edge with the sub-screen beside it; tabs, portrait grid and one orange READY button.
 - Northgard: build list in named rows, with the explanation beside it.
 - Against the Storm: a small panel on a resource with what is left and who works there.
+
+## Home screens, second round (2026-12-24)
+
+Looked at for structure only (Interface In Game): the main menus or start screens of StarCraft II, Wargroove, Northgard, Company of Heroes 2, Bad North and Pokémon: Let's Go. Nothing is copied from them.
+
+- **They show a horizon, not the game's own camera.** A big sky with the logo on it, one strong light, and figures in front. My first three used the top-down camera, which is why they looked like gameplay screenshots.
+- **The logo is large** (a third to a half of the width) and the menu is small and compact.
+- **One thing is the star:** Northgard's warriors on the ledge, StarCraft II's planet, Wargroove's running team.
+
+Read: Game Developer, [Main Menus are the Game](https://www.gamedeveloper.com/design/setting-the-tone-main-menus-are-the-game) (the menu is the opening scene) and [Thematic Storytelling Through Menu Design](https://www.gamedeveloper.com/design/thematic-storytelling-through-menu-design); PopMatters, [A Good Menu Sets the Mood](https://www.popmatters.com/182374-a-good-menu-sets-the-mood-part-5-2495654564.html) (the simplest are often the best); players on the [Age of Empires II](https://forums.ageofempires.com/t/new-main-menu-and-user-interface/108580) and [Warcraft III: Reforged](https://us.forums.blizzard.com/en/warcraft3/t/new-ui-sucks/24872) menus (no extra clicks, no slow transitions, no "mobile" look, no grating loops).

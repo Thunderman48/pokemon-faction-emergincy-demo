@@ -1,9 +1,6 @@
 // Title, home, ready screen, multiplayer room, party and credits (owner, 2026-12-24: like real RTS menus: simple, clean).
-// References: Northgard's main menu (a column of modes on the left edge, sub-screens open beside it, the scene stays
-// bright), StarCraft II since Legacy of the Void (tabs on top, portraits in a grid, one orange READY button), modern
-// Pokémon games' big picture cards, and the Pokémon windows of the UI style. research/RTS-Polish.md has the notes.
-// The home screen has three versions until the owner picks one (Dev Mode → DEV tab, or ?home=scene|cards|tabs); the
-// pages behind it are the same in all three.
+// The home screen is a picture of its own (src/ui/home, six versions until the owner picks one: Dev Mode → DEV tab, or
+// ?home=1..6). The pages behind it share one top bar until they are rebuilt in the chosen style.
 import credits from '../../CREDITS.md?raw';
 import type { PackId } from '../packs/types';
 import type { MapSize } from '../data/mapGen';
@@ -20,7 +17,9 @@ import { icon } from './icons';
 import { drawMap } from './mapPreview';
 import { PartyMenu } from './partyMenu';
 import { pokeName, TEXT } from './strings';
-import { wordmark } from './wordmark';
+import { HomeScreen, type HomeHooks } from './home';
+import { logo as drawLogo } from './home/paint';
+import { STYLES } from './home/styles';
 import './screens.css';
 
 export type Mode = 'solo' | 'multi' | 'sandbox' | 'dev';
@@ -34,13 +33,13 @@ export interface ScreenHooks {
   setPack(p: PackId): void;
   openSettings(): void;
   startGame(mode: Mode, o?: StartOptions): void;
+  /** A building's picture (Classic art), for the home screen. */
+  art: HomeHooks['art'];
   /** The next match's random map of a size (the same one until it is played), or a given one (the host's). */
   nextMap(size: MapSize): { o: MatchMap; def: Promise<MatchDef> };
   thisMap(o: MatchMap): Promise<MatchDef>;
 }
 
-const NAV: (Exclude<Page, 'home' | 'credits'>)[] = ['solo', 'multi', 'party', 'sandbox'];
-const NAV_ICON: Record<string, string> = { solo: 'attack', multi: 'point', party: 'fx:star#f8d038', sandbox: 'fx:gearI#a8c8f8' };
 
 export class Screens {
   readonly el: HTMLDivElement;
@@ -49,8 +48,8 @@ export class Screens {
   private body: HTMLDivElement;
   private press: HTMLDivElement;
   private load: HTMLDivElement;
-  private navItems: HTMLButtonElement[] = [];
-  private cursor = 0;
+  private homeScr: HomeScreen | null = null;
+  private homeKey = '';
   private ready = false;
   private page: Page = 'home';
   private static difficulty = 1;
@@ -67,7 +66,7 @@ export class Screens {
     // ---------- title ----------
     this.title = el('div', 'scr scr-title');
     const logo = img('', 'wordmark');
-    void wordmark(TEXT.gameName).then((u) => { this.logo = u; for (const l of [logo, ...this.el.querySelectorAll<HTMLImageElement>('.wordmark')]) l.src = u; });
+    void drawLogo(TEXT.gameName, 180, (STYLES.find((q) => q.id === this.look) ?? STYLES[0]).logo).then((c) => { const u = (this.logo = c.toDataURL()); for (const l of [logo, ...this.el.querySelectorAll<HTMLImageElement>('.wordmark')]) l.src = u; });
     this.press = el('div', 'press', matchMedia('(pointer: coarse)').matches ? TEXT.tapToStart : TEXT.pressStart);
     this.press.style.visibility = 'hidden';
     const loading = document.getElementById('loading');
@@ -95,6 +94,7 @@ export class Screens {
   dispose() {
     this.ac.abort();
     this.leaveRoom();
+    this.homeScr?.dispose();
     const l = document.getElementById('loading');
     if (l) document.body.appendChild(l);
     this.el.remove();
@@ -111,6 +111,8 @@ export class Screens {
   /** Loading finished: PRESS START can be used. */
   setReady() {
     this.ready = true;
+    // the home picture is painted while the title shows, so it is there at once
+    if (this.current === 'title') this.title.prepend(this.homeScreen().el);
     this.press.style.visibility = 'visible';
     const l = document.getElementById('loading');
     if (l) l.style.display = 'none';
@@ -131,59 +133,51 @@ export class Screens {
 
   // ---------------- the frame: navigation, and one page at a time ----------------
 
-  private get look() { return (devChoice('homeStyle') || 'scene') as 'scene' | 'cards' | 'tabs'; }
+  private get look() { return devChoice('homeStyle') || STYLES[0].id; }
+  /** The home picture covers the whole screen: the living base behind it needn't be drawn. */
+  get covered() { return this.current === 'menu' && this.page === 'home' && !!this.homeScr?.ready; }
 
   private go(page: Page) {
     if (page !== 'multi') this.leaveRoom();
-    const look = this.look;
-    // (with tabs, the ready screen itself is the home page)
-    this.page = page === 'home' && look === 'tabs' ? 'solo' : page;
+    this.page = page;
     const root = this.shell;
     root.innerHTML = '';
-    root.className = `shell home-${look} page-${this.page}`;
+    root.className = `shell page-${page}`;
+    if (page === 'home') { root.appendChild(this.homeScreen().el); return; }
     this.body = el('div', 'shell-body');
-    root.append(this.nav(look), this.body);
-    const P = { home: () => this.homePage(look), solo: () => this.soloPage(), multi: () => this.multiPage(), sandbox: () => this.sandboxPage(), party: () => this.partyPage(), credits: () => this.creditsPage() };
-    P[this.page]();
+    root.append(this.nav(), this.body);
+    ({ solo: () => this.soloPage(), multi: () => this.multiPage(), sandbox: () => this.sandboxPage(), party: () => this.partyPage(), credits: () => this.creditsPage() })[page]();
   }
 
-  private nav(look: string): HTMLElement {
-    const H = TEXT.g.home, nav = el('nav', 'nav'), logo = img(this.logo, 'wordmark nav-logo');
-    logo.addEventListener('click', () => this.go('home'));
-    nav.appendChild(logo);
-    this.navItems = [];
-    const list = el('div', 'nav-list');
-    if (look === 'cards' && this.page !== 'home') {
-      const b = el('button', 'nav-back', `◀ ${TEXT.back}`);
-      b.addEventListener('click', () => this.go('home'));
-      list.append(b, el('span', 'nav-here', H.nav[this.page] ?? TEXT.creditsTitle));
-    } else if (look !== 'cards') NAV.forEach((id, k) => {
-      const b = el('button', `nav-item${this.page === id ? ' active' : ''}`);
-      b.append(img(icon(NAV_ICON[id]), 'nav-icon'), el('span', '', H.nav[id]));
-      b.title = H.help[id];
-      b.addEventListener('pointerenter', () => { this.cursor = k; this.mark(); });
-      b.addEventListener('click', () => this.go(id));
-      list.appendChild(b); this.navItems.push(b);
-    });
-    this.cursor = Math.max(0, NAV.indexOf(this.page as typeof NAV[number]));
-    const foot = el('div', 'nav-foot');
-    for (const [name, ic, f] of [[H.settings, 'fx:gearI#d0d8e8', () => this.hooks.openSettings()], [H.credits, 'fx:heartI#f07078', () => this.go('credits')]] as const) {
-      const b = el('button', 'nav-small'); b.append(img(icon(ic), 'nav-icon'), el('span', '', name)); b.addEventListener('click', f); foot.appendChild(b);
+  /** Kept while the pages behind it are open, so coming back is instant; a changed party or style makes a new one. */
+  private homeScreen(): HomeScreen {
+    const mons = this.party.slots.map((s) => s.species).filter((s): s is string => !!s), key = `${this.look}|${mons}`;
+    if (!this.homeScr || key !== this.homeKey) {
+      this.homeScr?.dispose();
+      this.homeKey = key;
+      this.homeScr = new HomeScreen(this.look, { go: (g) => this.go(g), settings: () => this.hooks.openSettings(), party: () => mons, art: (...a) => this.hooks.art(...a) });
     }
-    nav.append(list, foot);
-    this.mark();
+    return this.homeScr;
+  }
+
+  private nav(): HTMLElement {
+    const H = TEXT.g.home, nav = el('nav', 'nav'), logo = img(this.logo, 'wordmark nav-logo'), b = el('button', 'nav-back', `◀ ${TEXT.back}`);
+    b.addEventListener('click', () => this.go('home'));
+    logo.addEventListener('click', () => this.go('home'));
+    const foot = el('div', 'nav-foot'), set = el('button', 'nav-small');
+    set.append(img(icon('fx:gearI#d0d8e8'), 'nav-icon'), el('span', '', H.settings)); set.addEventListener('click', () => this.hooks.openSettings()); foot.appendChild(set);
+    nav.append(b, el('span', 'nav-here', H.nav[this.page] ?? TEXT.creditsTitle), foot, logo);
     return nav;
   }
-  private mark() { this.navItems.forEach((b, k) => b.classList.toggle('cursor', k === this.cursor && this.page === 'home')); }
 
   private onKey = (e: KeyboardEvent) => {
     if (this.current === 'game' || document.querySelector('.modal[style*="flex"]') || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     const k = e.key, enter = k === 'Enter' || k === ' ' || k === 'z' || k === 'Z';
     if (this.current === 'title') { if (this.ready && enter) { this.show('menu'); e.preventDefault(); } return; }
-    if (k === 'Escape' || k === 'x' || k === 'X') { if (this.page === 'home' || (this.page === 'solo' && this.look === 'tabs')) this.show('title'); else this.go('home'); return; }
-    if (this.page === 'home' && this.navItems.length) {
-      if (k === 'ArrowDown' || k === 'ArrowUp') { this.cursor = (this.cursor + (k === 'ArrowDown' ? 1 : NAV.length - 1)) % NAV.length; this.mark(); e.preventDefault(); }
-      else if (enter) { this.go(NAV[this.cursor]); e.preventDefault(); }
+    if (k === 'Escape' || k === 'x' || k === 'X') { if (this.page === 'home') this.show('title'); else this.go('home'); return; }
+    if (this.page === 'home' && this.homeScr) {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[k];
+      if (d) { this.homeScr.move(d); e.preventDefault(); } else if (enter && !(e.target instanceof HTMLButtonElement && e.target.isConnected)) { this.homeScr.choose(); e.preventDefault(); }
     } else if (enter && !(e.target instanceof HTMLButtonElement)) { const b = this.body.querySelector<HTMLButtonElement>('.go-btn:not(:disabled)'); if (b) { b.click(); e.preventDefault(); } }
   };
 
@@ -199,26 +193,6 @@ export class Screens {
     r.appendChild(f);
     if (edit) { r.appendChild(el('span', 'strip-edit', TEXT.g.home.edit)); r.title = TEXT.g.home.editTip; r.addEventListener('click', () => this.go('party')); }
     return r;
-  }
-
-  private homePage(look: string) {
-    const H = TEXT.g.home, mine = el('div', 'box home-party');
-    mine.append(el('div', 'cap', H.yourParty), this.partyStrip(this.party, true));
-    if (look === 'cards') {
-      const row = el('div', 'cards');
-      const mons = this.party.slots.map((s) => s.species).filter((s): s is string => !!s);
-      const pic: Record<string, string[]> = { solo: [mons[3] ?? 'kangaskhan', mons[2] ?? 'munchlax'], multi: [mons[6] ?? 'eevee', mons[9] ?? 'arceus'], sandbox: [mons[0] ?? 'bidoof', mons[5] ?? 'porygon'] };
-      for (const id of ['solo', 'multi', 'sandbox'] as const) {
-        const b = el('button', `box card-big card-${id}`), p = el('span', 'card-pic');
-        pic[id].forEach((s) => p.appendChild(this.face(s, 'card-face')));
-        if (id !== 'sandbox') p.appendChild(el('span', 'card-vs', 'VS'));
-        b.append(p, el('span', 'card-name', H.nav[id]), el('span', 'card-text', H.help[id]));
-        b.addEventListener('click', () => this.go(id));
-        row.appendChild(b);
-      }
-      this.body.appendChild(row);
-    }
-    this.body.appendChild(mine);
   }
 
   /** The map of the next match: a picture, what kind of land it is, and its size. */

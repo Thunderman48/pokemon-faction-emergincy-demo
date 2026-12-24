@@ -32,6 +32,7 @@ import type { World } from './sim/world';
 import type { NetGame } from './net/lockstep';
 import { Hud } from './ui/hud';
 import { Screens, type Mode, type StartOptions } from './ui/screens';
+import { STYLES } from './ui/home/styles';
 import { SandboxPanel } from './ui/sandboxPanel';
 import { loadDmgNumbers, loadTiltShift, saveDmgNumbers, saveTiltShift, Settings, type SettingsActions } from './ui/settings';
 import { initialLanguage, language, pokeName, setLanguage, TEXT, type Lang } from './ui/strings';
@@ -44,7 +45,7 @@ import type { PackId } from './packs/types';
 import { hasPack } from './packs';
 import { labScene } from './dev/labScenes';
 import { startLabScene } from './dev/labRun';
-import { devChoice, devChoices, setDevChoice } from './dev/devChoices';
+import { devChoices, setDevChoice } from './dev/devChoices';
 import { LabBar, type LabControl } from './ui/labBar';
 import { newDebugView } from './views/debugOverlay';
 
@@ -119,6 +120,7 @@ async function main() {
   let setPackHook: (p: PackId) => void = () => {};
   // the menus, Settings and HUD are rebuilt when the language changes; this ends the old ones' listeners
   let uiAc = new AbortController();
+  const homeArt = new Map<string, Promise<HTMLCanvasElement | null>>();
   const makeScreens = () => {
     const s = new Screens({
       ctx: () => gameCtx,
@@ -127,6 +129,8 @@ async function main() {
       startGame: (m, o) => startGame(m, o),
       nextMap: (size) => nextMap(size),
       thisMap: (o) => mapOf(o),
+      // (once drawn it is kept; if the painter is busy with a new match, the home screen does without)
+      art: (key, tier, team = 0) => { const id = `${key}${tier}${team}`; let q = homeArt.get(id); if (!q) { q = Promise.race([gameCtx?.buildingArt?.(key, tier, team) ?? Promise.resolve(null), new Promise<null>((r) => setTimeout(() => r(null), 5000))]).catch(() => null); homeArt.set(id, q); void q.then((c) => { if (!c) homeArt.delete(id); }); } return q; },
     });
     document.body.appendChild(s.el);
     return s;
@@ -134,8 +138,9 @@ async function main() {
   let screens = makeScreens();
   screens.show('title');
   let startGame = (_m: Mode, _o?: StartOptions) => {};
-  // ?home=scene|cards|tabs: the home screen's version until the owner picks one
-  if (['scene', 'cards', 'tabs'].includes(params.get('home') ?? '')) setDevChoice('homeStyle', params.get('home')!);
+  // ?home=1..6 (or its name): the home screen's version until the owner picks one
+  const wantHome = STYLES.find((s, k) => [s.id, String(k + 1)].includes(params.get('home') ?? ''));
+  if (wantHome) setDevChoice('homeStyle', wantHome.id);
   // ---- the next match's random map: made in a worker while the ready screen shows it, and painted ahead
   const made = new Map<string, Promise<MatchDef>>(), upcoming: Partial<Record<MapSize, MatchMap>> = {};
   const mapOf = (o: MatchMap): Promise<MatchDef> => {
@@ -607,7 +612,7 @@ async function main() {
       loop.frame(inLab ? (lab.paused ? 0 : dt * lab.speed) : ctx.scene === 'duel' && !started ? 0 : dt * speedUp, inLab ? () => { match.step(); ctx.fog.onTick(); return true; } : tickMatch);
       ctx.alpha = loop.alpha;
       ctx.sel.prune(ctx.world);
-    } else if (!starting && ctx.world.scene === homeDef) { loop.frame(dt, () => { match.step(); return true; }); ctx.alpha = loop.alpha; } else ctx.alpha = 1;
+    } else if (!starting && !screens.covered && ctx.world.scene === homeDef) { loop.frame(dt, () => { match.step(); return true; }); ctx.alpha = loop.alpha; } else ctx.alpha = 1;
     for (const m of ctx.markers) m.age += dt;
     while (ctx.markers.length && ctx.markers[0].age > 0.6) ctx.markers.shift();
     controls.enabled = inGame;
@@ -616,9 +621,9 @@ async function main() {
       // behind the title and menus the camera drifts slowly around the base
       drift += dt * CONFIG.camera.titleDrift;
       // (toward the middle of the land, so its dark edge stays out of the picture; beside the menu column)
-      const mid = ctx.world.map.n / 2, W = innerWidth, side = devChoice('homeStyle') === 'scene' && screens.current === 'menu' && W > 620 ? 3.2 : 0;
+      const mid = ctx.world.map.n / 2, W = innerWidth;
       view.setZoom(Math.max(1, Math.min(2, W / 900)));
-      view.setCenter(home.x + (mid - home.x) * 0.3 + Math.cos(drift) * 3 - side, home.y + (mid - home.y) * 0.3 + Math.sin(drift) * 2 + side);
+      view.setCenter(home.x + (mid - home.x) * 0.3 + Math.cos(drift) * 3, home.y + (mid - home.y) * 0.3 + Math.sin(drift) * 2);
     }
     // the shown tier follows the local side's tier in the match; the panel shows the match's numbers
     const tier = ctx.world.teams[ctx.localTeam]?.tier ?? 1;
@@ -626,8 +631,7 @@ async function main() {
     slow += dt;
     if (slow > 0.25) { slow = 0; panel?.refresh(); }
     labBar.setVisible(labOn());
-    view.render(dt);
-    app.renderer.render(app.stage);
+    if (!screens.covered) { view.render(dt); app.renderer.render(app.stage); }
     hud.update(dt);
     requestAnimationFrame(frame);
   };

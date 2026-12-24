@@ -67,6 +67,8 @@ export interface ViewCtx {
   aiming?: { id: string; at: { x: number; y: number } | null } | null;
   /** A small picture of a building for the build menu (null until it is drawn). */
   buildingPic?: (key: string) => string | null;
+  /** A building's full picture at a tier, drawn if need be (the home screen). */
+  buildingArt?: (key: string, tier: number, team: number) => Promise<HTMLCanvasElement | null>;
   /** Shows a short message over the console (a key of TEXT.g.note). */
   say?: (key: string, arg?: string, x?: number, y?: number) => void;
   /** Every simulation event as the view reads it (messages, sounds). */

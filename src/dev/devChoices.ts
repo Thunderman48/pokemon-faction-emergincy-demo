@@ -14,7 +14,7 @@ export interface DevChoice { id: string; options: string[]; value: string; sim?:
 
 const CHOICES: DevChoice[] = [
   // the home screen (owner, 2026-12-24: "make all 3 so I can judge"): a scene with a menu column, big cards, or tabs
-  { id: 'homeStyle', options: ['scene', 'cards', 'tabs'], value: 'scene' },
+  { id: 'homeStyle', options: ['dawn', 'night', 'journey', 'rival', 'campfire', 'warmap'], value: 'dawn' },
   // Porygon's white glowing beam with squares (owner, 2026-12-11): squares while it fires (shed, sparks) or as it
   // ends (dissolve, shatter); and its hit
   { id: 'porygonBeam', options: ['shed', 'sparks', 'dissolve', 'shatter'], value: 'shed' },

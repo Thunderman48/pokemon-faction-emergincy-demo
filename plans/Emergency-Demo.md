@@ -127,7 +127,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 
 ## Waiting for you
 
-- **Home screen:** A (scene), B (cards) or C (tabs). All three are in Dev Mode → DEV. The game shows A until you choose.
+- **Home screen:** six new versions replace A, B and C (you asked for all of them to be remade): 1 Dawn Battle, 2 Night Command, 3 Journey, 4 Rival, 5 Campfire, 6 War Map. Try them in Dev Mode → DEV, or add `?home=1` to `?home=6` to the address. The game shows 1 until you choose. The pages behind the home screen keep their old look until then.
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 
 ## For the wiki (I didn't edit it)

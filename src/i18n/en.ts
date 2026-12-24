@@ -611,7 +611,7 @@ export const en = {
       sc2Range: 'SC2 range measured', sc2Melee: 'SC2 melee reach', sc2GoRound: 'SC2 go round', sc2RoundPast: 'SC2 go round past', sc2GroupWalk: 'SC2 group walk', lab2Version: 'Version', v3Squad: 'In a squad', v3Squads: 'Between squads', v3Patience: 'Never give up', v3BreakAway: 'Break away',
     } as Record<string, string>,
     devOptions: {
-      'homeStyle.scene': 'A: scene + menu', 'homeStyle.cards': 'B: big cards', 'homeStyle.tabs': 'C: tabs',
+      'homeStyle.dawn': '1 Dawn Battle', 'homeStyle.night': '2 Night Command', 'homeStyle.journey': '3 Journey', 'homeStyle.rival': '4 Rival', 'homeStyle.campfire': '5 Campfire', 'homeStyle.warmap': '6 War Map',
       'pingStyle.ringsIn': 'Rings closing in', 'pingStyle.ringsOut': 'Rings opening out', 'pingStyle.dot': 'Flashing dot',
       'pingSize.6': 'Small', 'pingSize.10': 'Medium', 'pingSize.14': 'Large',
       'pingTime.1.5': '1.5 s', 'pingTime.3': '3 s', 'pingTime.5': '5 s',

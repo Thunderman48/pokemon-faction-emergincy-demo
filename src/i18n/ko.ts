@@ -612,7 +612,7 @@ export const ko: Strings = {
       sc2Range: 'SC2 사거리 기준', sc2Melee: 'SC2 근접 사거리', sc2GoRound: 'SC2 돌아가기', sc2RoundPast: 'SC2 돌아갈 때 아군', sc2GroupWalk: 'SC2 무리 걷기', lab2Version: '버전', v3Squad: '분대 안', v3Squads: '분대 사이', v3Patience: '포기 없음', v3BreakAway: '떨어져 나가기',
     } as Record<string, string>,
     devOptions: {
-      'homeStyle.scene': 'A: 배경 + 메뉴', 'homeStyle.cards': 'B: 큰 카드', 'homeStyle.tabs': 'C: 탭',
+      'homeStyle.dawn': '1 새벽 전투', 'homeStyle.night': '2 밤의 기지', 'homeStyle.journey': '3 여행길', 'homeStyle.rival': '4 라이벌', 'homeStyle.campfire': '5 모닥불', 'homeStyle.warmap': '6 전쟁 지도',
       'pingStyle.ringsIn': '안으로 줄어드는 고리', 'pingStyle.ringsOut': '밖으로 퍼지는 고리', 'pingStyle.dot': '깜빡이는 점',
       'pingSize.6': '작게', 'pingSize.10': '보통', 'pingSize.14': '크게',
       'pingTime.1.5': '1.5초', 'pingTime.3': '3초', 'pingTime.5': '5초',
