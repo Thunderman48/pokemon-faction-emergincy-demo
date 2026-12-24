@@ -45,6 +45,9 @@ Building prices, times and HP, tier prices and research prices are all mine: `sr
 - Skill cooldowns, ranges and sizes are mine wherever the wiki gives none (`src/data/skills.ts`), and so are item numbers the wiki leaves out (`src/data/itemsFx.ts`).
 - **Auto-cast** is on for most skills, as in Warcraft III, and can be switched off for each skill. Hero ultimates never cast by themselves.
 - Evolving in the field takes 5 seconds and the squad takes 25 % more damage meanwhile. Mega Evolution needs tier 3.
+- **The wiki disagrees with itself about Gluttony.** Zigzagoon's page says its Berry works at 50 % HP instead of 25 %, but the held item list says a Sitrus Berry already works at half HP. For now it's 50 % normally and 65 % with Gluttony. Which do you want?
+- Judgment with the Insect Plate rains 5 smaller shots, ×1.5 each, scattered over the area. The wiki gives no numbers. Rainy Castform's extra range is 30 %.
+- **Heroes need no research.** The wiki says each hero needs "a specific research", but not which one. For now Regigigas needs tier 4, its Altar and the 3 shards; Arceus needs tier 5, its Altar and all 18 Plates.
 - White Herb and Mental Herb block one bad effect, then recharge for 30 seconds.
 - A Watchtower hits for 52 every 1.1 seconds, 8 tiles away.
 - A building still going up only sees right around itself. Finished ones have their own sight range (Watchtower 11 tiles).
@@ -62,6 +65,19 @@ It gets no extra resources and only knows what its own fog of war shows. Easy at
 - No relay server (your decision, still open), so some strict networks can't connect.
 - If the two games ever stop matching, both stop and a report can be copied from Settings → Test.
 
+# Second pass (2026-12-24)
+
+I compared every kit, item, Plate and research with the wiki again and fixed what didn't match:
+
+- Rain now gives Castform range, and Swift can't be dodged.
+- Supersonic, Roar, Snarl and Fake Out no longer do damage, because the wiki gives them none.
+- Covet also steals Berries from buildings. Cut fells the tree in one chop, and the wood is carried as usual.
+- Gravity stops dashes and jumps for both sides, and no longer slows (that was my own addition).
+- Wide Care also widens supporters' buffs.
+- Iron Plate follows the squads it locked onto. Insect Plate scatters. Mind Plate makes one second blast instead of one for each squad hit. Spooky Plate raises everyone Arceus defeats in the 6 seconds.
+- In Retro, Toon, Painted and Miniature, trees now fall, rocks shrink and bushes go bare.
+- If two players have different versions of the game, it says so.
+
 # What was checked
 
 - All automatic tests pass, including new ones: every Pokémon form uses every skill option it has, a fight with every held item, evolving, Megas, all 18 Plates and both heroes, and two connected games over a slow, uneven connection.
@@ -76,6 +92,6 @@ It gets no extra resources and only knows what its own fog of war shows. Easy at
 
 # Known gaps
 
-- In Retro, Toon, Painted and Miniature, felled trees stay standing on screen. Classic and Pixel show them falling.
+- In Retro, Toon, Painted and Miniature, buildings use the Classic drawings.
 - One map, 1 v 1 only.
 - No unlocks yet: everything is open.

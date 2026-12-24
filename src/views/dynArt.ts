@@ -6,6 +6,7 @@ import { Container, Sprite, Texture } from 'pixi.js';
 import { DATA } from '../data';
 import { ECON } from '../data/economy';
 import type { Projection } from '../geo/projection';
+import type { GpuScene } from '../gpu/scene';
 import { getPixelPack, GPU_PACKS } from '../packs';
 import type { PackId } from '../packs/types';
 import type { TracedThing, TraceRequest } from '../render/bake';
@@ -41,14 +42,17 @@ export class DynArt {
   private patching = false;
   private patchAt = 0;
   private dead = false;
+  private shadowAt: { x: number; y: number }[] = [];
+  private shaded = new Map<number, { x: number; y: number }>();
   private stage = new Map<number, number>();
 
-  constructor(private ctx: ViewCtx, private client: BakeClient, private objects: Container, private fogWorld: Container, private proj: Projection, private stream: ChunkStream | null) {
+  constructor(private ctx: ViewCtx, private client: BakeClient, private objects: Container, private fogWorld: Container, private proj: Projection, private stream: ChunkStream | null, private gpu: GpuScene | null = null) {
     // every kind of building in this side's colours is drawn early, so a new one shows at once
     const g = ctx.world.game!;
     for (const b of g.structs) void this.artOf(this.spec(b));
     for (const k of g.bushes.keys()) this.stage.set(k, 3);
     this.sentSig = this.sig();
+    for (const b of ctx.world.map.buildings) this.shaded.set(b.id, { x: b.x + b.w / 2, y: b.y + b.h / 2 });
     // (what already changed before this art was made)
     const map = ctx.world.map;
     for (let k = 0; k < map.prop.length; k++) if (g.bushes.has(k) || g.rocks.has(k)) g.changed.push(k);
@@ -135,6 +139,12 @@ export class DynArt {
     for (const [id, q] of this.known) if (!live.has(id) && this.sees(q.b)) { this.drop(q); this.known.delete(id); changed = true; }
     for (const q of this.known.values()) if (q.flame) q.flame.texture = this.flames[Math.floor(time * 9 + q.b.id) % this.flames.length];
     if (changed) this.onChange();
+    // ---- live GPU styles: shadows of what came and went, now and then
+    if (this.gpu && time > this.patchAt) {
+      const sig = this.sig();
+      if (sig !== this.sentSig) { this.sentSig = sig; const now = new Map(map.buildings.map((b) => [b.id, { x: b.x + b.w / 2, y: b.y + b.h / 2 }])); for (const [id, p] of [...now, ...this.shaded]) if (!now.has(id) || !this.shaded.has(id)) this.shadowAt.push(p); this.shaded = now; }
+      if (this.shadowAt.length) { this.gpu.redoShadows(this.shadowAt.splice(0)); this.patchAt = time + 1.5; }
+    }
     // ---- the ground under it all, painted again now and then
     if (this.stream && !this.patching && time > this.patchAt && (this.fell.length || this.gone.length || this.sentSig !== this.sig())) {
       this.patching = true;
@@ -148,6 +158,7 @@ export class DynArt {
     const g = this.ctx.world.game, map = this.ctx.world.map, v = map.variant[k] % 4;
     if (!g) return;
     if (map.prop[k] === Prop.None) {
+      if (this.gpu) { this.gpu.clearTile(k); this.shadowAt.push({ x: (k % map.n) + 0.5, y: Math.floor(k / map.n) + 0.5 }); }
       this.stream?.setTile(k, null);
       (this.stage.get(k) === -1 || g.rocks.has(k) ? this.gone : this.fell).push(k);
       return;
@@ -156,10 +167,12 @@ export class DynArt {
       const f = (g.bushes.get(k) ?? 0) / ECON.bush.max, st = f > 0.66 ? 3 : f > 0.33 ? 2 : f > ECON.bush.readyShare ? 1 : 0;
       if (this.stage.get(k) === st) return;
       this.stage.set(k, st);
+      if (this.gpu) { this.gpu.setBush(k, st); return; }
       void this.thing(`bush:${map.sub[k]}:${v % 2}:${st}`, { t: 'bush', color: map.sub[k], v: v % 2, stage: st }).then((d) => { if (!this.dead && this.stage.get(k) === st) this.stream?.setTile(k, d); });
     } else if (map.prop[k] === Prop.Rock) {
       const full = ECON.rock[Math.min(2, map.sub[k])], f = (g.rocks.get(k) ?? 0) / full, size = Math.max(0, Math.ceil(f * (map.sub[k] + 1)) - 1);
       this.stage.set(k, -1);
+      if (this.gpu) { this.gpu.setRock(k, size); return; }
       if (size === map.sub[k]) return;
       void this.thing(`rock:${size}:${v % 2}`, { t: 'rock', size, v: v % 2 }).then((d) => { if (!this.dead && this.ctx.world.map.prop[k] === Prop.Rock) this.stream?.setTile(k, d); });
     }

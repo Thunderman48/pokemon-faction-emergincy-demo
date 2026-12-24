@@ -198,7 +198,7 @@ export class IsoView implements View {
     this.ctx.known = undefined;
     this.overlay.clear();
     if (!this.ctx.world.game) return;
-    const d = (this.dyn = new DynArt(this.ctx, this.client, this.objects, this.fogWorld, this.proj, this.stream));
+    const d = (this.dyn = new DynArt(this.ctx, this.client, this.objects, this.fogWorld, this.proj, this.stream, this.gpu));
     this.ctx.known = d.known;
     d.onChange = () => {
       const list = [...d.known.values()].filter((q) => q.art);
@@ -240,7 +240,7 @@ export class IsoView implements View {
       await new Promise((r) => setTimeout(r, 0));
       const t0 = performance.now();
       this.clearStatic();
-      this.gpu = buildGpuScene(map, this.ctx.tileSize, this.ctx.season, gpuStyleOf(this.ctx.packId));
+      this.gpu = buildGpuScene(map, this.ctx.tileSize, this.ctx.season, gpuStyleOf(this.ctx.packId), !!this.ctx.world.game);
       this.gpuSeason = this.ctx.season;
       this.lastBakeMs = performance.now() - t0;
       this.builtFor = key;

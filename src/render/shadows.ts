@@ -27,6 +27,18 @@ export class ShadowGrids {
     for (const c of casters) this.stamp(c, sdx, sdy, Math.max(0.04, opts.soft));
   }
 
+  /** Casters changed around these spots (a felled tree, a new building): their shadows are worked out again. */
+  redo(spots: { x: number; y: number }[], casters: Caster[], opts: { soft: number; length: number }, reach = 7) {
+    const sz = this.size, sdx = (-SUN[0] / SUN[2]) * opts.length, sdy = (-SUN[1] / SUN[2]) * opts.length;
+    for (const s of spots) {
+      const x0 = Math.max(0, Math.floor((s.x - reach) * R)), x1 = Math.min(sz, Math.ceil((s.x + reach) * R));
+      const y0 = Math.max(0, Math.floor((s.y - reach) * R)), y1 = Math.min(sz, Math.ceil((s.y + reach) * R));
+      for (const g of this.obj) for (let y = y0; y < y1; y++) g.fill(0, y * sz + x0, y * sz + x1);
+    }
+    const near = (x: number, y: number) => spots.some((s) => Math.abs(s.x - x) < reach * 2 + 2 && Math.abs(s.y - y) < reach * 2 + 2);
+    for (const c of casters) if (c.kind === 'blob' ? near(c.x, c.y) : near((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2)) this.stamp(c, sdx, sdy, Math.max(0.04, opts.soft));
+  }
+
   private bakeTerrain() {
     const sz = this.size, map = this.map;
     const lx = SUN[0], ly = SUN[1];

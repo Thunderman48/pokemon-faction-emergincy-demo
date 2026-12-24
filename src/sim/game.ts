@@ -244,6 +244,7 @@ export class Game {
 
   /** The match numbers of a squad for its species (when it is made, evolves, or a research changes them). */
   setup(sq: Squad) {
+    const old0 = sq.g;
     const st = STATS[sq.species], sp = DATA.species[sq.species];
     const p = this.power(sq.species);
     sq.mhp = this.memberHp(sq.species, sq.team);
@@ -253,6 +254,7 @@ export class Game {
       sq.def = (d + sd) / 2;
       sq.speed = st.move ?? Math.max(2.55, 2.5 + spe / 100);
     }
+    if (old0?.n.rain) old0.n.rain = 0; // (its range is worked out again below)
     const party = this.rules.parties[sq.team], first = firstForm(sq.species);
     const slot = party ? party.slots.findIndex((s) => s.species === first) : -1;
     const kit = kitOf(sq.species), def = KITS[kit], pick = party?.picks[kit] ?? [];
@@ -850,7 +852,7 @@ export class Game {
     if (g.ph === 'tree') {
       if (!map.isTree(g.tree % map.n, Math.floor(g.tree / map.n))) { g.ph = 'go'; g.t = 0; this.startPhase(sq); return; }
       if (!this.at(sq, this.tileRect(g.tree), 1)) return;
-      g.ph = 'chop'; g.t = sec(ECON.chopSec / Math.max(0.4, this.buildSpeed(sq)));
+      g.ph = 'chop'; g.t = g.n.cut ? 1 : sec(ECON.chopSec / Math.max(0.4, this.buildSpeed(sq))); g.n.cut = 0;
       this.faceWork(sq, this.tileRect(g.tree), true);
     } else if (g.ph === 'chop') {
       if (--g.t % 14 === 0) this.faceWork(sq, this.tileRect(g.tree), true);

@@ -55,6 +55,12 @@ export interface GpuScene {
   /** The building meshes among the objects (hidden units get an outline where these cover them). */
   buildings: { mesh: Mesh; key: number; id: number }[];
   minimap: Uint8ClampedArray;
+  /** Matches: a tree fell or a rock is used up; a bush thins (stage 0 bare – 3 full); a rock shrinks. */
+  clearTile(k: number): void;
+  setBush(k: number, stage: number): void;
+  setRock(k: number, size: number): void;
+  /** Shadows again round these places (after trees and buildings came or went). */
+  redoShadows(spots: { x: number; y: number }[]): void;
   setSeason(s: Season): void;
   update(time: number): void;
   destroy(): void;
@@ -146,7 +152,7 @@ function decorPrims(d: Decor, v: number): Prim[] {
 /** Materials that never get a Toon outline (glass, decals, glowing flat bits). */
 const NO_INK = new Set<number>([M.Glass, M.GlassLit, M.DoorGlass, M.PokeBall, M.SignP, M.SignM, M.Fire, M.FieldLine, M.WaterPool, BLADE]);
 
-export function buildGpuScene(map: GameMap, T: number, season: Season, style: GpuStyle): GpuScene {
+export function buildGpuScene(map: GameMap, T: number, season: Season, style: GpuStyle, live = false): GpuScene {
   const n = map.n;
   map.freezeCuts();
   const st = GPU_STYLES[style];
@@ -273,6 +279,9 @@ export function buildGpuScene(map: GameMap, T: number, season: Season, style: Gp
 
   // ---------------- props, decor, tall grass, rails ----------------
   const objB = new Map<number, Builder>();
+  /** A match's trees: which corners of their diagonal's mesh are theirs. */
+  const trees = new Map<number, [number, number]>();
+  const liveObjects: { mesh: Mesh; key: number }[] = [], rocks = new Map<number, (Mesh | null)[]>(), bushes = new Map<number, { bare: Mesh | null; leaves: Mesh | null; berries: (Mesh | null)[] }>();
   const objGroup = (key: number) => {
     const q = Math.round(key * 100);
     let b = objB.get(q);
@@ -294,8 +303,20 @@ export function buildGpuScene(map: GameMap, T: number, season: Season, style: Gp
         case Prop.RuinWall: prims = PROPS.ruinWall(sub); break;
         case Prop.Statue: prims = PROPS.statue(); break;
       }
+      // in a match, bushes and rocks change one by one: each has its own meshes, shown by how much is left
+      if (live && (map.prop[k] === Prop.Bush || map.prop[k] === Prop.Rock)) {
+        const own = (list: Prim[], up: number) => { const b = new Builder(kz); tessellate(list, b, { origin: [cx, cy, z], toCam, round }); const mesh = makeMesh(b, shaders.object, proj, ink); if (mesh) liveObjects.push({ mesh, key: key + up }); return mesh; };
+        if (map.prop[k] === Prop.Rock) rocks.set(k, Array.from({ length: sub + 1 }, (_, s) => own(PROPS.rock(s, v % 2), 0)));
+        else {
+          const berries = prims.filter((p) => p.mat === M.Berry), rest = prims.filter((p) => p.mat !== M.Berry);
+          bushes.set(k, { bare: own(PROPS.bush(4, v % 2), 0), leaves: own(rest, 0), berries: [0, 1, 2].map((q) => own(berries.filter((_, t) => t % 3 === q), 0.002 + q * 0.001)) });
+        }
+        prims = [];
+      }
       const ringTree = !map.inPlay(i, j) ? CONFIG.art.boundary.treeDetail : 0.85; // the dim boundary gets lighter meshes
-      if (prims.length) tessellate(prims, objGroup(key), { origin: [cx, cy, z], toCam, round, detail: map.prop[k] === Prop.Tree ? ringTree : 1 });
+      const grp = prims.length ? objGroup(key) : null, v0 = grp ? grp.pos.length / 3 : 0;
+      if (grp) tessellate(prims, grp, { origin: [cx, cy, z], toCam, round, detail: map.prop[k] === Prop.Tree ? ringTree : 1 });
+      if (grp && live && map.prop[k] === Prop.Tree && map.inPlay(i, j)) trees.set(k, [v0, grp.pos.length / 3]);
       const d = map.decor[k];
       if (d !== Decor.None && map.prop[k] === Prop.None) tessellate(decorPrims(d, map.variant[k]), objGroup(key - 0.3), { origin: [cx + (hash2(i, j, 2) - 0.5) * 0.3, cy + (hash2(i, j, 3) - 0.5) * 0.3, z], toCam, round, detail: 0.6 });
       if (map.prop[k] === Prop.None && map.building[k] < 0 && !edges.fixed[k] && (edges.prio[k] === 2 || edges.near[k])) addTallGrass(map, edges, i, j, z, objGroup(key - 0.45), objGroup(key + 0.45));
@@ -309,10 +330,10 @@ export function buildGpuScene(map: GameMap, T: number, season: Season, style: Gp
     }
 
   // ---------------- buildings ----------------
-  const objects: { mesh: Mesh; key: number }[] = [];
+  const objects: { mesh: Mesh; key: number }[] = liveObjects;
   const buildingMeshes: { mesh: Mesh; key: number; id: number }[] = [];
   const flames: Mesh[] = [];
-  for (const b of map.buildings) {
+  if (!live) for (const b of map.buildings) { // (a match draws its buildings itself: src/views/dynArt.ts)
     const spec = { kind: b.kind, w: b.w, h: b.h, tier: b.tier, construction: b.construction, variant: b.variant, team: b.team };
     const bb = new Builder(kz);
     tessellate(buildingModel(spec), bb, { origin: [b.x, b.y, b.level], toCam, round, clipGround: true });
@@ -331,17 +352,44 @@ export function buildGpuScene(map: GameMap, T: number, season: Season, style: Gp
   }
 
   for (const [q, b] of groups) { const mesh = makeMesh(b, shaders.terrain, proj); if (mesh) objects.push({ mesh, key: q / 100 }); }
-  for (const [q, b] of objB) { const mesh = makeMesh(b, shaders.object, proj, ink); if (mesh) objects.push({ mesh, key: q / 100 }); }
+  const byKey = new Map<number, { mesh: Mesh; own: number }>();
+  for (const [q, b] of objB) { const mesh = makeMesh(b, shaders.object, proj, ink); if (mesh) { objects.push({ mesh, key: q / 100 }); byKey.set(q, { mesh, own: b.pos.length / 3 }); } }
   const groundMesh = makeMesh(ground, shaders.terrain, proj);
   const waterMesh = makeMesh(waterB, shaders.water, proj);
 
   const allShaders = Object.values(shaders);
+  for (const list of rocks.values()) list.forEach((m, s) => { if (m) m.visible = s === list.length - 1; });
+  for (const b of bushes.values()) if (b.bare) b.bare.visible = false;
   return {
     ground: groundMesh ? [groundMesh] : [],
     water: waterMesh ? [waterMesh] : [],
     objects,
     buildings: buildingMeshes,
     minimap: minimapColors(map, season, style),
+    clearTile(k) {
+      for (const m of [...(rocks.get(k) ?? []), bushes.get(k)?.bare, bushes.get(k)?.leaves]) if (m) m.visible = false;
+      // trees of one diagonal share a mesh: this one's corners fold away to nothing
+      const i = k % n, j = Math.floor(k / n), cx = i + 0.5, cy = j + 0.5, own = trees.get(k), q = byKey.get(Math.round((cx + cy + map.heightAt(cx, cy)) * 100));
+      if (!q || !own) return;
+      const g = q.mesh.geometry as unknown as Geometry, pos = g.getBuffer('aPosition'), at = g.getBuffer('aWorld').data as Float32Array, p = pos.data as Float32Array;
+      p.fill(0, own[0] * 2, own[1] * 2);
+      // (outlines come after the models' corners, each placed at its part's centre)
+      for (let v = q.own; v * 3 < at.length; v++) if (Math.abs((at[v * 3] - cx - (at[v * 3 + 1] - cy)) / 2) < 0.5) p[v * 2] = p[v * 2 + 1] = 0;
+      pos.update();
+    },
+    setBush(k, stage) {
+      const b = bushes.get(k);
+      if (!b) return;
+      if (b.bare) b.bare.visible = stage === 0;
+      if (b.leaves) b.leaves.visible = stage > 0;
+      b.berries.forEach((m, q) => { if (m) m.visible = stage > q; });
+    },
+    setRock(k, size) { rocks.get(k)?.forEach((m, s) => { if (m) m.visible = s === size; }); },
+    redoShadows(spots) {
+      shadows.redo(spots, casters(map), st.shadow);
+      (textures.shadow.source as BufferImageSource).resource = shadows.rgba();
+      textures.shadow.source.update();
+    },
     setSeason(s) {
       season = s;
       uniforms.uniforms.uSeason = s === 'autumn' ? 1 : 0;

@@ -116,6 +116,41 @@ describe('skills', () => {
     }
   }, 60000);
 
+  /** Two squads facing each other with nothing else going on, and `skill` ready in the first one's slot. */
+  const face = (me: string, foe: string, gap: number, skill?: [number, string]) => {
+    const a = arena(partyWith(me, 0)), { w } = a;
+    const x = 47, y = 81, s = w.addSquad(me, 0, x, y), f = w.addSquad(foe, 1, x + gap, y);
+    for (const q of [s, f]) { q.g!.auto = q.g!.auto.map(() => false); q.g!.item = null; q.g!.passive = ''; }
+    if (skill) s.g!.skills[skill[0]] = skill[1];
+    return { ...a, s, f, cast: (slot: number, at = f) => a.give(0, { t: 'cast', squads: [s.id], slot, x: at.x, y: at.y, target: at.id }) };
+  };
+
+  test('small clauses of the wiki kits hold', () => {
+    // debuffs without damage
+    { const { s, f, run, cast } = face('whismur', 'munchlax', 2, [0, 'supersonic']); s.g!.st.push({ k: 'atkOff', v: 1, until: 1e9, src: 0 }); f.g!.st.push({ k: 'atkOff', v: 1, until: 1e9, src: 0 }); const hp = f.hp; cast(0); run(30); expect(f.g!.st.some((q) => q.k === 'atkSlow')).toBe(true); expect(f.hp).toBeGreaterThanOrEqual(hp); }
+    // Swift never misses; other skills are dodged
+    for (const [id, hits] of [['swift', true], ['quickAttackEevee', false]] as const) {
+      const { s, f, run, cast } = face('eevee', 'munchlax', 4, [0, id]); void s;
+      f.g!.st.push({ k: 'dodge', v: 99, until: 1e9, src: 0 }); const hp = f.hp; cast(0); run(20);
+      expect(f.hp < hp - 5, id).toBe(hits);
+    }
+    // rain gives Castform range, and it goes away again
+    { const { w, s, run, give } = face('castform', 'munchlax', 30, [1, 'rainDance']); const r0 = s.range; give(0, { t: 'cast', squads: [s.id], slot: 1, x: s.x, y: s.y }); run(8); expect(s.range).toBeGreaterThan(r0 * 1.2); run(230); expect(s.range).toBeCloseTo(r0, 5); void w; }
+    // Gravity: no dashing inside
+    { const { G, w, s, run, cast } = face('eevee', 'munchlax', 4, [0, 'quickAttackEevee']); G.zones.push({ id: w.nextId++, z: 'gravity', x: s.x, y: s.y, r: 5, team: 1, until: 1e9, at: 0, v: 0, src: 0, plate: '', fired: false, tx: 0, ty: 0 }); cast(0); run(5); expect(s.g!.act).toBeNull(); expect(s.g!.cd[0]).toBe(0); }
+    // Covet steals from a building
+    { const { G, w, s, run, give } = face('rattata', 'munchlax', 40, [1, 'covet']); const cc = G.structs.find((b) => b.team === 1 && b.kind === 'command')!; w.teams[1].res[0] = 500; const [x, y] = G.freeNear(cc.x - 1, cc.y + 2, s); for (const m of s.members) { m.x = m.gx = x; m.y = m.gy = y; } s.x = x; s.y = y;
+      const hp = cc.hp, mine = w.teams[0].res[0]; give(0, { t: 'cast', squads: [s.id], slot: 1, x: Math.max(cc.x, Math.min(cc.x + cc.w, x)), y: Math.max(cc.y, Math.min(cc.y + cc.h, y)) }); run(40); expect(cc.hp).toBeLessThan(hp); expect(w.teams[0].res[0]).toBeGreaterThan(mine + 10); }
+    // Iron Plate: whoever stood there is hit, even after running away. Mind Plate: one echo, however many it hit
+    for (const plate of ['iron', 'mind']) {
+      const { G, w, s, f, run, give } = face('arceus', 'munchlax', 9); const f2 = w.addSquad('munchlax', 1, f.x + 1, f.y + 1);
+      s.g!.passive = 'multitype'; s.g!.n.plate = DATA.research.plates.indexOf(plate) + 1;
+      give(0, { t: 'cast', squads: [s.id], slot: 0, x: f.x, y: f.y }); run(2);
+      if (plate === 'iron') { const hp = f.hp; for (const m of f.members) { m.x += 6; m.gx += 6; } f.x += 6; run(26); expect(f.hp).toBeLessThan(hp - 20); }
+      else { f2.hp = f2.maxHp; run(26); expect(G.zones.filter((z) => z.plate === 'echo').length).toBe(1); }
+    }
+  }, 60000);
+
   test('the match ends when the last Command Center falls', () => {
     const { w, G, run } = arena(defaultParty());
     const cc = G.structs.find((b) => b.team === 1 && b.kind === 'command')!;

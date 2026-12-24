@@ -153,9 +153,10 @@ function matchCommand(world: World, cmd: Command, own: (ids: number[]) => NonNul
         const sk = SKILLS[s.g?.skills[c.slot] ?? ''];
         if (!sk || s.g!.inside || g.fx.locked(s, c.slot) || s.g!.cd[c.slot] > world.tick) continue;
         if (sk.t === 'self') { g.fx.cast(s, c.slot, null, s.x, s.y); continue; }
-        if ((sk.t === 'enemy' && (!aim || aim.team === s.team)) || ((sk.t === 'ally' || sk.t === 'worker') && (!aim || aim.team !== s.team))) continue;
+        const onB = !aim && s.g!.skills[c.slot] === 'covet'; // (Covet works on a building too: aimed at its wall)
+        if ((sk.t === 'enemy' && !onB && (!aim || aim.team === s.team)) || ((sk.t === 'ally' || sk.t === 'worker') && (!aim || aim.team !== s.team))) continue;
         const prev = s.order?.type === 'cast' ? s.order.prev : s.order;
-        s.order = { type: 'cast', slot: c.slot, x: c.x, y: c.y, target: sk.t === 'point' ? 0 : aim!.id, prev };
+        s.order = { type: 'cast', slot: c.slot, x: c.x, y: c.y, target: sk.t === 'point' || onB ? 0 : aim!.id, prev };
         s.g!.b = 0; s.path = [];
         // an instant answer: one squad is enough for a single-target skill that isn't damage (StarCraft II's smart cast)
         if (sk.when !== 'fight' && sk.t !== 'enemy') break;

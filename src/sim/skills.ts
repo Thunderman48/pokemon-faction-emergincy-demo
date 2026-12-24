@@ -21,7 +21,9 @@ export interface Status { k: StatusKind; v: number; until: number; src: number }
 export interface Ctx { id: string; aim: number; x: number; y: number; hit: number[]; mul: number }
 /** Something a squad is busy doing: winding up, dashing, a flurry of blows, asleep (Rest). */
 export interface Act { kind: 'wind' | 'dash' | 'flurry' | 'rest' | 'air'; left: number; total: number; ctx: Ctx; next: number; vx: number; vy: number; through: number; back: boolean; v: number }
-export interface Zone { id: number; z: ZoneKind; x: number; y: number; r: number; team: number; until: number; at: number; v: number; src: number; plate: string; fired: boolean; tx: number; ty: number }
+export interface Zone { id: number; z: ZoneKind; x: number; y: number; r: number; team: number; until: number; at: number; v: number; src: number; plate: string; fired: boolean; tx: number; ty: number;
+  /** Iron Plate: the squads the orbs locked onto. */
+  lock?: number[] }
 
 export class SkillFx {
   /** Work left for after this tick's hits (nothing outlives the tick). */
@@ -246,7 +248,7 @@ export class SkillFx {
     const n = g.n, w = this.w, skill = !!src?.skill && !src.dot, attack = !!src && !src.skill && !src.dot, it = this.item(sq);
     if (src && !src.dot) {
       const dodge = g.st.find((s) => s.k === 'dodge');
-      if (dodge && !(src.squad && w.squadById.get(src.squad) && this.has(w.squadById.get(src.squad)!, 'sure'))) { if (--dodge.v <= 0) this.drop(sq, 'dodge'); return 0; }
+      if (dodge && src.skill !== 'swift' && !(src.squad && w.squadById.get(src.squad) && this.has(w.squadById.get(src.squad)!, 'sure'))) { if (--dodge.v <= 0) this.drop(sq, 'dodge'); return 0; }
       if (attack && it === 'brightPowder' && (n.bp = (n.bp ?? 0) + 1) % ITEM_FX.brightPowderEvery === 0) return 0;
     }
     let m = 1 - Math.min(0.75, this.val(sq, 'guard'));
@@ -313,7 +315,7 @@ export class SkillFx {
     if (this.item(a) === 'shellBell') steal += ITEM_FX.shellBell;
     if (DATA.species[a.species].class === 'bruiser') steal += this.g.tech(a.team, 'lifeStealStyle');
     if (steal) this.heal(a, amount * steal, null);
-    if (sq.hp <= 0 && (a.g.n.spooky ?? 0) > t && src.skill === 'judgment') this.later.push(() => { const s = w.addSquad(sq.species, a.team, sq.x, sq.y); s.g!.until = t + sec(10); s.g!.auto = s.g!.auto.map(() => true); });
+    if (sq.hp <= 0 && (a.g.n.spooky ?? 0) > t && !this.big(sq)) this.later.push(() => { const s = w.addSquad(sq.species, a.team, sq.x, sq.y); s.g!.until = t + sec(10); s.g!.auto = s.g!.auto.map(() => true); });
   }
 
   /** One of a squad's members fainted. */
@@ -381,6 +383,7 @@ export class SkillFx {
   cast(sq: Squad, slot: number, aim: Squad | null, x: number, y: number): boolean {
     const g = sq.g!, id = g.skills[slot], s = SKILLS[id], w = this.w, t = w.tick;
     if (!s || this.locked(sq, slot) || g.cd[slot] > t || g.act || g.evo || g.inside || this.stopped(sq)) return false;
+    if (s.do.some((o) => (o.o === 'dash' && o.how !== 'back') || (o.o === 'fn' && ['bounce', 'highJumpKick', 'leap'].includes(o.f))) && this.heavy(sq)) return false;
     if (id === 'lastResort' && !g.n.usedFirst) return false;
     if (id === 'iceShard' && !(g.n.shards > 0)) return false;
     if ((id === 'stuffCheeks' || id === 'fling' || id === 'batonPass') && !g.load) return false;
@@ -410,12 +413,12 @@ export class SkillFx {
       const o = s.do[k], aim = w.squadById.get(ctx.aim) ?? null;
       switch (o.o) {
         case 'hit': this.hit(sq, ctx, o); break;
-        case 'st': for (const q of this.who(sq, ctx, o.to, o.r ?? 5)) if (!(o.k === 'taunt' && q.g!.evo)) this.add(q, o.k, o.v ?? 1, o.s, sq); if (o.k === 'gone' && ctx.id === 'acidArmor') sq.g!.n.acid = w.tick + sec(o.s); break;
-        case 'heal': { const wide = 1 + this.g.tech(sq.team, 'wideCare'); for (const q of o.to === 'lowest' ? [this.lowest(sq, 7) ?? sq] : this.who(sq, ctx, o.to, (o.r ?? 5) * wide)) this.heal(q, q.maxHp * o.v * (this.val(sq, 'power') && sq.g!.kit === 'sylveon' ? 1.3 : 1) * (this.big(q) ? 0.6 : 1), sq); break; }
+        case 'st': for (const q of this.who(sq, ctx, o.to, (o.r ?? 5) * (DEBUFFS.has(o.k) ? 1 : this.care(sq)))) if (!(o.k === 'taunt' && q.g!.evo)) this.add(q, o.k, o.v ?? 1, o.s, sq); if (o.k === 'gone' && ctx.id === 'acidArmor') sq.g!.n.acid = w.tick + sec(o.s); break;
+        case 'heal': { const wide = this.care(sq); for (const q of o.to === 'lowest' ? [this.lowest(sq, 7) ?? sq] : this.who(sq, ctx, o.to, (o.r ?? 5) * wide)) this.heal(q, q.maxHp * o.v * (this.val(sq, 'power') && sq.g!.kit === 'sylveon' ? 1.3 : 1) * (this.big(q) ? 0.6 : 1), sq); break; }
         case 'clear': for (const q of this.who(sq, ctx, o.to, o.r ?? 5)) this.clear(q, o.what === 'all'); break;
         case 'pay': { const lose = Math.min(sq.hp - 1, sq.maxHp * o.v); if (lose > 0) { sq.hp -= lose; while (sq.members.length > Math.max(1, Math.ceil(sq.hp / sq.mhp - 1e-9))) w.faint(sq.members[sq.members.length - 1]); } break; }
         case 'zone': {
-          const wide = o.z === 'wish' ? 1 + this.g.tech(sq.team, 'wideCare') : 1, delay = o.delay ? sec(o.delay) : 0;
+          const wide = ['wish', 'aqua', 'misty', 'trick'].includes(o.z) ? this.care(sq) : 1, delay = o.delay ? sec(o.delay) : 0;
           this.g.zones.push({ id: w.nextId++, z: o.z, x: ctx.x, y: ctx.y, r: o.r * wide, team: sq.team, until: w.tick + delay + sec(o.s), at: delay ? w.tick + delay : 0, v: o.v ?? 0, src: sq.id, plate: '', fired: false, tx: 0, ty: 0 });
           if (['sun', 'rain', 'snow'].includes(o.z)) { sq.g!.n.form = o.z === 'sun' ? 1 : o.z === 'rain' ? 2 : 3; sq.g!.n.formUntil = w.tick + sec(10); }
           break;
@@ -426,6 +429,9 @@ export class SkillFx {
     }
     this.event(ctx.id, sq, 'hit', ctx.x, ctx.y, s.area ?? 0);
   }
+
+  /** Wide Care: supporters' heals and buffs reach wider. */
+  private care(sq: Squad) { return DATA.species[sq.species].class === 'supporter' ? 1 + this.g.tech(sq.team, 'wideCare') : 1; }
 
   private who(sq: Squad, ctx: Ctx, to: To, r: number): Squad[] {
     const w = this.w, q = (id: number) => w.squadById.get(id);
@@ -453,6 +459,7 @@ export class SkillFx {
     if (this.has(t, 'gone')) return 0;
     const before = t.hp, m = this.nearest(t, sq.x, sq.y);
     if (!ctx.hit.includes(t.id)) ctx.hit.push(t.id);
+    if (!x) return 0; // (a skill that only reaches them: its statuses follow)
     w.damage(t, (dmg * 100) / (100 + def), m?.id ?? 0, t.x, t.y, c, this.source(sq, null, ctx.id));
     return before - Math.max(0, t.hp);
   }
@@ -483,7 +490,7 @@ export class SkillFx {
     // areas and plain hits hurt buildings too (half as much)
     if (o.r || o.around || o.cone) {
       const cx = o.r ? ctx.x : sq.x, cy = o.r ? ctx.y : sq.y, r = o.r ?? o.around ?? o.cone!;
-      for (const b of [...this.g.structs]) if (b.team === foe && rectDist(cx, cy, b) <= r * 0.8) this.g.hitStruct(b, this.baseHit(sq) * sq.members.length * x * 0.5, b.x + b.w / 2, b.y + b.h / 2, sq.team, this.source(sq, null, ctx.id));
+      for (const b of [...this.g.structs]) if (b.team === foe && x && rectDist(cx, cy, b) <= r * 0.8) this.g.hitStruct(b, this.baseHit(sq) * sq.members.length * x * 0.5, b.x + b.w / 2, b.y + b.h / 2, sq.team, this.source(sq, null, ctx.id));
     }
   }
 
@@ -496,6 +503,9 @@ export class SkillFx {
       m.gx = m.x; m.gy = m.y; m.hitTick = -1; m.z = this.w.map.heightAt(m.x, m.y);
     }
   }
+
+  /** Gravity: nobody inside can dash or jump (the Arceus that called it can). */
+  private heavy(sq: Squad) { return this.g.zones.some((z) => z.z === 'gravity' && z.src !== sq.id && dist2(z.x, z.y, sq.x, sq.y) <= z.r * z.r); }
 
   private dash(sq: Squad, ctx: Ctx, o: Extract<Op, { o: 'dash' }>, aim: Squad | null, next: number): boolean {
     let dx: number, dy: number, dist: number, speed = T.dashSpeed;
@@ -513,6 +523,7 @@ export class SkillFx {
     }
     const l = len(dx, dy);
     if (l < 1e-6 || dist < 0.15) return false;
+    if (this.heavy(sq)) return false;
     const left = Math.max(1, Math.round((dist / speed) * TICK));
     sq.g!.act = { kind: 'dash', left, total: left, ctx, next, vx: (dx / l) * speed, vy: (dy / l) * speed, through: o.through ?? 0, back: o.how === 'back', v: 0 };
     return true;
@@ -524,6 +535,7 @@ export class SkillFx {
   private special(sq: Squad, ctx: Ctx, o: Extract<Op, { o: 'fn' }>, aim: Squad | null, next: number): boolean {
     const g = sq.g!, w = this.w, G = this.g, t = w.tick, v = o.v ?? 0, map = w.map;
     const busy = (kind: Act['kind'], s: number, val = 0) => { g.act = { kind, left: sec(s), total: sec(s), ctx, next, vx: 0, vy: 0, through: 0, back: false, v: val }; return true; };
+    const steal = (from: number) => { const r = w.teams[from].res, n = Math.min(v * 1.5, r[0]); r[0] -= n; w.teams[sq.team].res[0] += n; w.events.push({ t: 'deposit', team: sq.team, res: 0, n: Math.round(n), x: sq.x, y: sq.y, z: sq.members[0]?.z ?? 0 }); };
     switch (o.f) {
       // ---- workers
       case 'flee': {
@@ -543,7 +555,7 @@ export class SkillFx {
       }
       case 'nap': return busy('rest', o.s ?? 6, -v);
       case 'superpower': { const b = g.job?.k === 'build' ? G.struct(g.job.b) : undefined; if (b) G.build(b, v); return false; }
-      case 'cut': { if (g.job?.k !== 'build') return false; const b = G.struct(g.job.b); if (b && b.wood < b.woodNeed) { let best = -1, bd = 100; const n = map.n; for (let j = Math.floor(sq.y) - 9; j <= sq.y + 9; j++) for (let i = Math.floor(sq.x) - 9; i <= sq.x + 9; i++) if (map.isTree(i, j) && map.inPlay(i, j)) { const d = dist2(i + 0.5, j + 0.5, sq.x, sq.y); if (d < bd) { bd = d; best = j * n + i; } } if (best >= 0) { G.fell(best); b.wood = Math.min(b.woodNeed, b.wood + 1); } } return false; }
+      case 'cut': { if (g.job?.k !== 'build') return false; g.n.cut = 1; if (g.ph === 'chop') { g.t = 1; g.n.cut = 0; } return false; } // (the next tree falls in one chop; its wood is carried as always)
       case 'stockpile': g.n.stockpile = 1; return false;
       case 'stuffCheeks': if (g.load) { g.load.n = Math.ceil(g.load.n * 0.5); this.heal(sq, sq.maxHp * v, null); g.stam = Math.min(ECON.stamina.max, g.stam + v * ECON.stamina.max); } return false;
       case 'push': for (const e of this.near(sq.x, sq.y, o.r ?? 3, 1 - sq.team)) this.push(e, sq.x, sq.y, v); return false;
@@ -589,7 +601,10 @@ export class SkillFx {
         return false;
       }
       case 'thief': { const it = aim?.g?.item; if (aim && it && w.squadById.has(aim.id)) { this.add(aim, 'noItem', 1, o.s ?? 8, sq); if (!g.n.stolen) { g.n.stolen = t + sec(o.s ?? 8); g.n.hadItem = g.item ? 1 : 0; (g as { own?: string | null }).own = g.item; g.item = it; } } return false; }
-      case 'covet': if (aim && DATA.species[aim.species].class === 'worker') { const r = w.teams[aim.team].res, n = Math.min(v * 1.5, r[0]); r[0] -= n; w.teams[sq.team].res[0] += n; w.events.push({ t: 'deposit', team: sq.team, res: 0, n: Math.round(n), x: sq.x, y: sq.y, z: sq.members[0]?.z ?? 0 }); } return false;
+      case 'covet': if (!aim) {
+        const b = G.structs.find((q) => q.team !== sq.team && rectDist(ctx.x, ctx.y, q) < 0.6);
+        if (b) { G.hitStruct(b, this.baseHit(sq) * sq.members.length * 1.5 * this.power(sq, null, ctx.id) * ctx.mul, ctx.x, ctx.y, sq.team, this.source(sq, null, ctx.id)); steal(b.team); }
+      } else if (aim && DATA.species[aim.species].class === 'worker') steal(aim.team); return false;
       case 'superFang': if (aim) { const part = Math.min(aim.hp * v, this.big(aim) ? 250 : Infinity); ctx.hit.push(aim.id); w.damage(aim, part, 0, aim.x, aim.y, false, this.source(sq, null, ctx.id)); } return false;
       case 'lastResort': return false;
       case 'drainingKiss': if (aim) { const d = this.strikeSkill(sq, aim, ctx, v), q = this.lowest(sq, 8); if (q && d > 0) this.heal(q, d, sq); } return false;
@@ -602,7 +617,9 @@ export class SkillFx {
       case 'makeRegi': { const sp = ['regirock', 'regice', 'registeel'][v], [x, y] = G.freeNear(sq.x + 2, sq.y + 2, sq), s = w.addSquad(sp, sq.team, x, y); s.g!.until = t + sec(o.s ?? 30); for (const m of s.members) w.events.push({ t: 'sendOut', squadId: s.id, memberId: m.id }); return false; }
       case 'judgment': {
         const plate = this.plateOf(sq), near = plate === 'earth', r = (o.r ?? 3) * (plate === 'flame' || plate === 'stone' ? 1.4 : plate === 'fist' ? 0.6 : near ? 1.8 : 1);
-        G.zones.push({ id: w.nextId++, z: 'judge', x: near ? sq.x : ctx.x, y: near ? sq.y : ctx.y, r, team: sq.team, until: t + sec(plate === 'stone' ? 2.6 : 1.5), at: t + sec(plate === 'stone' ? 2 : 1.1), v: v * (plate === 'draco' ? 2 : plate === 'stone' || near ? 1.5 : plate === 'insect' ? 0.75 : 1), src: sq.id, plate, fired: false, tx: ctx.aim, ty: 0 });
+        G.zones.push({ id: w.nextId++, z: 'judge', x: near ? sq.x : ctx.x, y: near ? sq.y : ctx.y, r, team: sq.team, until: t + sec(plate === 'stone' ? 2.6 : 1.5), at: t + sec(plate === 'stone' ? 2 : 1.1), v: v * (plate === 'draco' ? 2 : plate === 'stone' || near ? 1.5 : plate === 'insect' ? 0.75 : 1), src: sq.id, plate, fired: false, tx: ctx.aim, ty: 0, ...(plate === 'iron' ? { lock: this.near(ctx.x, ctx.y, r, 1 - sq.team).map((q) => q.id) } : {}) });
+        // Insect Plate: the orbs split into smaller shots that keep raining over a wider scatter
+        if (plate === 'insect') { const z = G.zones[G.zones.length - 1]; z.v = v * T.insect.each; for (let k = 1; k < T.insect.shots; k++) { const [ox, oy] = T.insect.at[k % T.insect.at.length]; G.zones.push({ ...z, id: w.nextId++, x: z.x + ox * r * 0.5, y: z.y + oy * r * 0.5, at: z.at + sec(k * T.insect.gap), until: z.until + sec(k * T.insect.gap) }); } }
         if (plate === 'blank') { const s = g.skills.indexOf('judgment'); if (s >= 0) g.cd[s] = t + sec(SKILLS.judgment.cd / 2); }
         return false;
       }
@@ -726,6 +743,8 @@ export class SkillFx {
     if (g.act && !this.stopped(sq)) this.stepAct(sq);
     if (!w.squadById.has(sq.id)) return;
     sq.speed = this.speed(sq);
+    // Rainy Castform's attacks reach farther
+    if (g.kit === 'castform') { const rain = g.n.form === 2 && (g.n.formUntil ?? 0) > t ? 1 : 0; if (rain !== (n.rain ?? 0)) { sq.range *= rain ? T.rainRange : 1 / T.rainRange; n.rain = rain; } }
     if (this.has(sq, 'atkOff')) for (const m of sq.members) m.cooldown = Math.max(m.cooldown, 4);
     if ((t + sq.id) % TICK === 0) this.second(sq);
     if (!w.squadById.has(sq.id) || g.inside || g.evo || g.act || this.stopped(sq)) return;
@@ -803,7 +822,7 @@ export class SkillFx {
     switch (s.when) {
       case 'never': return null;
       case 'fight': if (s.t === 'self') return fighting && near < 6 ? me : null; if (!foe || near > range + 0.3) return null; if (id === 'sandAttack' || id === 'babyDollEyes' || id === 'charm') { if (!canAttack(foe.species)) return null; } if (s.do[0].o === 'st' && s.t === 'enemy' && this.has(foe, (s.do[0] as { k: StatusKind }).k)) return null; return at(foe);
-      case 'raid': return foe && near <= range + 0.3 ? at(foe) : null;
+      case 'raid': if (!foe && g.b) { const b = this.g.struct(g.b); if (b) { const x = Math.max(b.x, Math.min(b.x + b.w, sq.x)), y = Math.max(b.y, Math.min(b.y + b.h, sq.y)); if (len(x - sq.x, y - sq.y) <= range + 1) return { aim: null, x, y }; } } return foe && near <= range + 0.3 ? at(foe) : null;
       case 'close': return foe && near < Math.max(2.5, range * 0.7) ? (s.t === 'self' ? me : at(foe)) : null;
       case 'many': { const n = this.near(sq.x, sq.y, 3.5, 1 - sq.team).filter((q) => canAttack(q.species)).length; return n >= 2 || (n && foe && this.big(foe)) ? me : null; }
       case 'hurt': return frac < 0.65 && t - g.hurtAt < 4 * TICK || (frac < 0.65 && ['honeyLick', 'synthesis', 'moonlight'].includes(id)) ? me : null;
@@ -844,7 +863,7 @@ export class SkillFx {
         case 'trick': for (const o of own()) this.add(o, 'haste', z.v, 0.7, src ?? null); for (const e of foes()) this.add(e, 'slow', z.v, 0.7, src ?? null); break;
         case 'misty': for (const o of own()) { this.clear(o, false); this.add(o, 'pure', 1, 0.7, null); } break;
         case 'aqua': for (const o of own()) this.heal(o, (o.maxHp * z.v) / 16, src ?? null); break;
-        case 'gravity': for (const e of foes()) { this.add(e, 'slow', 0.3, 0.7, src ?? null); if (e.g!.act?.kind === 'dash') e.g!.act = null; } break;
+        case 'gravity': for (const e of this.near(z.x, z.y, z.r, -1)) if (e !== src && e.g!.act?.kind === 'dash') e.g!.act = null; break;
         case 'fire': case 'scorch': for (const e of foes()) { this.add(e, 'burn', 1, 1.5, src ?? null); if (z.z === 'fire') this.add(e, 'slow', 0.3, 0.7, src ?? null); else if (src) this.strikeSkill(src, e, { id: 'judgment', aim: 0, x: z.x, y: z.y, hit: [], mul: 1 }, 0.15); } break;
         case 'toxic': z.r *= 1.045; for (const e of foes()) if (src) { this.strikeSkill(src, e, { id: 'judgment', aim: 0, x: z.x, y: z.y, hit: [], mul: 1 }, 0.2); this.add(e, 'poison', 1, 1.5, src); } break;
         case 'rift': if (!z.plate) for (const s of w.squads) {
@@ -878,8 +897,9 @@ export class SkillFx {
     const ctx: Ctx = { id: z.z === 'judge' ? 'judgment' : 'futureSight', aim: 0, x: z.x, y: z.y, hit: [], mul: 1 };
     if (z.z !== 'judge') { this.hit(src, ctx, { o: 'hit', x: z.v, r: z.r }); this.event('futureSight', src, 'hit', z.x, z.y, z.r); return; }
     const p = z.plate;
-    if (p === 'iron' && z.tx) { const a = w.squadById.get(z.tx); if (a) { z.x = ctx.x = a.x; z.y = ctx.y = a.y; } }
     const foes = this.near(z.x, z.y, z.r + (p === 'splash' ? 3 : 0), 1 - z.team);
+    // Iron Plate: the orbs follow the squads that stood there when it was called, wherever they went
+    for (const id of z.lock ?? []) { const a = w.squadById.get(id); if (a && !foes.includes(a)) { foes.push(a); this.event('judgment', src, 'hit', a.x, a.y, 1); } }
     if (p === 'splash') for (const e of foes) if (!this.big(e)) for (const m of e.members) { const dx = z.x - m.x, dy = z.y - m.y; for (let k = 0; k < 6; k++) w.tryMove(m, dx * 0.12, dy * 0.12); m.gx = m.x; m.gy = m.y; }
     if (p === 'spooky') src.g!.n.spooky = w.tick + sec(6);
     let sum = 0;
@@ -889,8 +909,8 @@ export class SkillFx {
       if (!w.squadById.has(e.id)) continue;
       if (p === 'icicle') this.add(e, 'freeze', 1, 1, src);
       if (p === 'pixie') this.add(e, 'silence', 1, 3, src);
-      if (p === 'mind') G.zones.push({ ...z, id: w.nextId++, plate: 'echo', r: z.r * 0.7, v: z.v * 0.5, at: w.tick + sec(2), until: w.tick + sec(2.2), fired: false });
     }
+    if (p === 'mind') G.zones.push({ ...z, id: w.nextId++, plate: 'echo', r: z.r * 0.7, v: z.v * 0.5, at: w.tick + sec(2), until: w.tick + sec(2.2), fired: false });
     for (const b of [...G.structs]) if (b.team !== z.team && rectDist(z.x, z.y, b as Struct) <= z.r) G.hitStruct(b, this.baseHit(src) * z.v, z.x, z.y, z.team, this.source(src, null, 'judgment'));
     if (p === 'meadow') this.heal(src, sum * 0.3, null);
     if (p === 'zap') { let k = 5; for (const e of this.near(z.x, z.y, z.r + 6, 1 - z.team)) if (!ctx.hit.includes(e.id) && k-- > 0) this.strikeSkill(src, e, ctx, 2); }

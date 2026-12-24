@@ -195,6 +195,11 @@ export class Controls {
       // a near miss still counts: the closest fitting squad within two tiles
       let t = q && want(q) ? q : null, bd = 4;
       if (!t) for (const o of this.ctx.world.squads) { if (!want(o) || !o.members.length || !this.ctx.fog.visibleAt(o.x, o.y)) continue; const d = (o.x - g.x) ** 2 + (o.y - g.y) ** 2; if (d < bd) { bd = d; t = o; } }
+      if (!t && cst.id === 'covet') {
+        // Covet steals from a building too
+        const b = v.pickBuilding(sx, sy), lead = this.selection()[0];
+        if (b && b.team !== this.ctx.localTeam && lead) { this.ctx.issue({ t: 'cast', squads: cst.ids, slot: cst.slot, x: quant(Math.max(b.x, Math.min(b.x + b.w, lead.x))), y: quant(Math.max(b.y, Math.min(b.y + b.h, lead.y))) }); this.setTargeting(null); return; }
+      }
       if (!t) { this.ctx.say?.('noTarget'); return; }
       this.ctx.issue({ t: 'cast', squads: cst.ids, slot: cst.slot, x: quant(t.x), y: quant(t.y), target: t.id });
       this.ctx.markers.push({ x: t.x, y: t.y, age: 0, color: s.c });

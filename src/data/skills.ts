@@ -92,12 +92,12 @@ export const SKILLS: Record<string, Skill> = {
   headlongRush: { cd: 16, t: 'enemy', range: 6, when: 'fight', fx: 'slam', c: GD, do: [{ o: 'dash', how: 'to' }, { o: 'hit', x: 3.5 }, { o: 'st', k: 'defDown', v: 30, s: 4, to: 'self' }] },
   powerUpPunch: { cd: 8, t: 'enemy', range: 1.2, when: 'fight', punch: true, fx: 'punch', c: FG, do: [{ o: 'hit', x: 1.5 }, { o: 'fn', f: 'stackPower', v: 0.12, s: 12 }] },
   dizzyPunch: { cd: 12, t: 'enemy', range: 1.2, when: 'fight', punch: true, fx: 'punch', c: GO, do: [{ o: 'hit', x: 2 }, { o: 'st', k: 'atkSlow', v: 0.3, s: 3, to: 'hit' }] },
-  fakeOut: { cd: 20, t: 'enemy', range: 3, when: 'enter', fx: 'star', c: N, do: [{ o: 'dash', how: 'to' }, { o: 'hit', x: 0.5 }, { o: 'st', k: 'stun', s: 1, to: 'hit' }] },
+  fakeOut: { cd: 20, t: 'enemy', range: 3, when: 'enter', fx: 'star', c: N, do: [{ o: 'dash', how: 'to' }, { o: 'hit', x: 0 }, { o: 'st', k: 'stun', s: 1, to: 'hit' }] },
   suckerPunchKang: { cd: 12, t: 'enemy', range: 5, when: 'fight', punch: true, fx: 'punch', c: DA, do: [{ o: 'dash', how: 'to' }, { o: 'hit', x: 2 }] },
   echoedVoice: { cd: 8, t: 'enemy', range: 3.5, when: 'fight', sound: true, fx: 'sound', c: N, do: [{ o: 'fn', f: 'echo' }] },
-  supersonic: { cd: 15, t: 'enemy', range: 4, when: 'fight', sound: true, fx: 'sound', c: PS, do: [{ o: 'hit', x: 0.2, cone: 4.5 }, { o: 'st', k: 'atkSlow', v: 0.3, s: 4, to: 'hit' }] },
+  supersonic: { cd: 15, t: 'enemy', range: 4, when: 'fight', sound: true, fx: 'sound', c: PS, do: [{ o: 'hit', x: 0, cone: 4.5 }, { o: 'st', k: 'atkSlow', v: 0.3, s: 4, to: 'hit' }] },
   uproar: { cd: 16, t: 'enemy', range: 3.5, when: 'fight', sound: true, fx: 'sound', c: GO, do: [{ o: 'fn', f: 'uproar', v: 0.7, s: 3 }] },
-  roar: { cd: 15, t: 'enemy', range: 3.5, when: 'close', sound: true, fx: 'sound', c: FG, do: [{ o: 'hit', x: 0.5, cone: 4, push: 3 }] },
+  roar: { cd: 15, t: 'enemy', range: 3.5, when: 'close', sound: true, fx: 'sound', c: FG, do: [{ o: 'hit', x: 0, cone: 4, push: 3 }] },
   boomburst: { cd: 20, t: 'self', when: 'many', manual: true, wind: 1, sound: true, fx: 'sound', c: FI, do: [{ o: 'hit', x: 3.5, around: 4, all: true }] },
   hyperVoice: { cd: 18, t: 'enemy', range: 5.5, when: 'fight', sound: true, fx: 'sound', c: GO, do: [{ o: 'hit', x: 2.5, cone: 6.5 }] },
   slash: { cd: 8, t: 'enemy', range: 1.2, when: 'fight', fx: 'claw', c: N, do: [{ o: 'hit', x: 2, crit: 0.5 }] },
@@ -166,7 +166,7 @@ export const SKILLS: Record<string, Skill> = {
   haze: { cd: 25, t: 'point', range: 6, area: 3.5, when: 'debuffed', fx: 'dark', c: DA, do: [{ o: 'clear', to: 'alliesAt', r: 3.5, what: 'all' }, { o: 'clear', to: 'enemiesAt', r: 3.5, what: 'all' }] },
   acidArmor: { cd: 35, t: 'self', when: 'low', fx: 'water', c: DA, do: [{ o: 'st', k: 'gone', s: 4, to: 'self' }] },
   // Umbreon
-  snarl: { cd: 15, t: 'enemy', range: 4, when: 'fight', sound: true, fx: 'sound', c: DA, do: [{ o: 'hit', x: 0.8, cone: 4.5 }, { o: 'st', k: 'weak', v: 0.2, s: 4, to: 'hit' }] },
+  snarl: { cd: 15, t: 'enemy', range: 4, when: 'fight', sound: true, fx: 'sound', c: DA, do: [{ o: 'hit', x: 0, cone: 4.5 }, { o: 'st', k: 'weak', v: 0.2, s: 4, to: 'hit' }] },
   confuseRay: { cd: 20, t: 'enemy', range: 6, when: 'fight', fx: 'orb', c: DA, do: [{ o: 'st', k: 'confuse', v: 1, s: 6, to: 'aim' }] },
   moonlight: { cd: 35, t: 'self', when: 'hurt', fx: 'heal', c: GO, do: [{ o: 'heal', v: 0.12, to: 'self' }] },
   meanLook: { cd: 25, t: 'enemy', range: 5, when: 'fight', fx: 'dark', c: FG, do: [{ o: 'st', k: 'root', s: 4, to: 'aim' }] },
@@ -227,7 +227,9 @@ export const DOT = { burn: 0.012, poison: 0.01, sleepGuardWorker: 0.25 };
 /** Small numbers used by special steps and passives. */
 export const TUNE_SKILLS = {
   dashSpeed: 13, backSpeed: 10, coneCos: 0.6, lineWidth: 1, iceShardEvery: 3, iceShardMax: 5, regigigasRegenMax: 0.012, regigigasRegenPerHit: 0.0006,
-  regigigasFlat: 6, gutsPower: 0.3, toxicPower: 0.3, critHoneMul: 1.5, auraTiles: 6, zapSpeed: 7, plateSwitchSec: 1, plateCd: 10, skyRange: 1.5, plateAll: 0.2,
+  regigigasFlat: 6, gutsPower: 0.3, toxicPower: 0.3, critHoneMul: 1.5, auraTiles: 6, zapSpeed: 7, plateSwitchSec: 1, plateCd: 10, skyRange: 1.5, rainRange: 1.3,
+  /** Insect Plate: shots, each one's share of Judgment's multiple, seconds between them, and where they scatter. */
+  insect: { shots: 5, each: 0.3, gap: 0.25, at: [[0, 0], [1, 0], [-0.8, 0.6], [0.2, -1], [0, 0.9]] }, plateAll: 0.2,
 };
 /** Statuses that count as debuffs (Guts, Quick Feet, Clear Amulet, cleansing). */
 export const DEBUFFS = new Set<StatusKind>(['slow', 'atkSlow', 'weak', 'vuln', 'defDown', 'stun', 'sleep', 'freeze', 'root', 'taunt', 'burn', 'poison', 'leech', 'miss', 'silence', 'noItem', 'confuse', 'drowsy', 'buildSlow']);

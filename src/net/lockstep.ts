@@ -14,7 +14,7 @@ import type { Link } from './link';
 const GONE_MS = 30000;
 const TURN = 2, MIN_DELAY = 2, MAX_DELAY = 8, CHECK = 100;
 /** Both sides must run the same rules: raised when the simulation or its numbers change. */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
 type Msg =
   | { k: 'hello'; v: number; party: Party }
@@ -40,7 +40,7 @@ export function handshake(link: Link, host: boolean, party: Party): Promise<NetS
       const m = raw as Msg;
       if (!m || typeof m !== 'object') return;
       if (host && m.k === 'hello') {
-        if (m.v !== PROTOCOL) { rej(new Error('version')); return; }
+        if (m.v !== PROTOCOL) { link.send({ k: 'start', v: PROTOCOL, seed: 0, parties: [] } satisfies Msg); rej(new Error('version')); return; }
         const seed = crypto.getRandomValues(new Uint32Array(1))[0], parties = [party, m.party].map(cleanParty);
         link.send({ k: 'start', v: PROTOCOL, seed, parties } satisfies Msg);
         go(seed, parties);

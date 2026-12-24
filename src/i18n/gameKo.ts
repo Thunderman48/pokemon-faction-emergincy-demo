@@ -229,7 +229,7 @@ export const gameKo: GameStrings = {
   party: { title: '파티', hint: '파티가 곧 덱입니다: 10칸, 칸마다 지닌 물건 하나.', pick: '포켓몬 고르기', item: '지닌 물건', noItem: '없음', passive: '특성', skill: (n) => `기술 ${n}`, ultimate: '궁극기', remove: '빼기', done: '완료', reset: '기본 파티', saved: '파티', cost: '비용', inParty: '파티에 있음', empty: '빈칸', evolvesTo: '진화', locked: '잠김: 해금은 나중에 추가됩니다', forms: '모습', needWorker: '첫 칸은 항상 일꾼입니다.', needs: '진화 티어', role: '역할', squadOf: (n) => `${n}마리 부대` },
   lobby: {
     mapName: '쌍둥이 강 · 1대1', mapDesc: '마주 보는 구석의 두 기지, 다리와 여울이 있는 강, 거점 다섯 곳과 오래된 산등성이.', ai: ['천천히 배우는 상대', '제대로 한 판', '확장하고 발전하며 계속 몰려옴'], yourParty: '내 파티', edit: '파티 편집', how: '적의 커맨드 센터를 모두 파괴하면 승리합니다.',
-    host: '방 만들기', join: '참가', code: '방 코드', codeHint: '친구에게 이 코드를 알려 주세요', enter: '방 코드를 입력하세요', connecting: '연결 중…', waiting: '친구를 기다리는 중…', connected: '연결됨! 시작합니다…', failed: '연결하지 못했습니다. 코드와 인터넷을 확인하거나 복사 코드를 쓰세요.', noServer: '무료 방 서비스에 연결할 수 없습니다. 아래의 복사 코드를 쓰세요.',
+    host: '방 만들기', join: '참가', code: '방 코드', codeHint: '친구에게 이 코드를 알려 주세요', enter: '방 코드를 입력하세요', connecting: '연결 중…', waiting: '친구를 기다리는 중…', connected: '연결됨! 시작합니다…', version: '두 사람의 게임 버전이 다릅니다. 둘 다 페이지를 새로고침한 뒤 다시 시도하세요.', failed: '연결하지 못했습니다. 코드와 인터넷을 확인하거나 복사 코드를 쓰세요.', noServer: '무료 방 서비스에 연결할 수 없습니다. 아래의 복사 코드를 쓰세요.',
     manual: '서버 없이: 복사 코드', manualHost: '내가 시작', manualJoin: '내가 참가', step1: '1. 이 코드를 친구에게 보내세요:', step2: '2. 친구의 답을 여기에 붙여 넣으세요:', step1j: '1. 친구의 코드를 여기에 붙여 넣으세요:', step2j: '2. 이 답을 보내 주세요:', ok: '확인', copy: '복사', bad: '코드가 맞지 않습니다. 전부 복사했는지 확인하세요.', opponent: '상대',
   },
   cancel: '취소',

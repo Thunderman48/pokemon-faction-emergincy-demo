@@ -274,7 +274,7 @@ export class Screens {
     const play = (link: Link, host: boolean) => {
       say(L.connected);
       this.pending = null; this.manual = null; // (the link lives on in the match)
-      handshake(link, host, this.party).then((net) => this.hooks.startGame('multi', { net }), () => say(L.failed));
+      handshake(link, host, this.party).then((net) => this.hooks.startGame('multi', { net }), (e: unknown) => { say(e instanceof Error && e.message === 'version' ? L.version : L.failed); hostBtn.disabled = joinBtn.disabled = false; });
     };
     const fail = (e: unknown) => { say(e instanceof Error && e.message === 'noServer' ? L.noServer : L.failed); hostBtn.disabled = joinBtn.disabled = false; };
     // host

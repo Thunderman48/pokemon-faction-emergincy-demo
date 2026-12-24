@@ -303,6 +303,7 @@ export const gameEn = {
     ai: ['Learns the game with you', 'Plays a full game', 'Expands, techs and keeps coming'], yourParty: 'YOUR PARTY', edit: 'EDIT PARTY',
     how: 'Destroy every enemy Command Center to win.',
     host: 'CREATE ROOM', join: 'JOIN', code: 'ROOM CODE', codeHint: 'Tell your friend this code', enter: 'Enter the room code', connecting: 'Connecting…', waiting: 'Waiting for your friend…', connected: 'Connected! Starting…',
+    version: 'You and your friend have different versions of the game. Both reload the page, then try again.',
     failed: 'Could not connect. Check the code and your connection, or use the copy-and-paste codes.', noServer: 'The free room service can\'t be reached. Use the copy-and-paste codes below.',
     manual: 'NO SERVER? COPY-PASTE CODES', manualHost: 'I START', manualJoin: 'I JOIN', step1: '1. Send this code to your friend:', step2: '2. Paste your friend\'s answer here:', step1j: '1. Paste your friend\'s code here:', step2j: '2. Send this answer back:', ok: 'OK', copy: 'COPY', bad: 'That code doesn\'t work. Copy all of it.',
     opponent: 'Opponent',
