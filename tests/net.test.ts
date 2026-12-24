@@ -3,9 +3,9 @@ import { describe, expect, test } from 'vitest';
 import { Ai } from '../src/ai/ai';
 import { defaultParty } from '../src/data/parties';
 import type { Link } from '../src/net/link';
-import { handshake, type NetGame } from '../src/net/lockstep';
+import { NetLobby, type NetGame, type NetStart } from '../src/net/lockstep';
 import type { Cmd } from '../src/sim/commands';
-import { buildDuel } from './duelMap';
+import { buildMatchMap } from '../src/sim/mapGen';
 import { hashWorld } from '../src/sim/hash';
 import { Match } from '../src/sim/match';
 
@@ -18,10 +18,19 @@ function wire(lag: () => number) {
 }
 
 async function pair(lag: () => number) {
-  const w = wire(lag), a = handshake(w.ends[0], true, defaultParty()), b = handshake(w.ends[1], false, defaultParty());
-  for (let k = 0; k < 100; k++) w.pump();
-  const s = await Promise.all([a, b]);
-  const sides = s.map((q) => { const m = new Match(buildDuel({ parties: q.parties }), q.seed); q.net.begin(m); return { net: q.net, m }; });
+  const w = wire(lag), s: NetStart[] = [], room = [0, 1].map((k) => new NetLobby(w.ends[k], k === 0, defaultParty(), 0));
+  room.forEach((r, k) => { r.onStart = (n) => { s[k] = n; }; });
+  room[0].setMap({ kind: 'lake', size: 'small', seed: 77 });
+  for (let k = 0; k < 40; k++) w.pump();
+  expect(room[1].map).toEqual({ kind: 'lake', size: 'small', seed: 77 }); // (the friend sees the host's map)
+  expect(room.map((r) => r.them?.slots.length)).toEqual([10, 10]);
+  room[1].setReady(true);
+  for (let k = 0; k < 40; k++) w.pump();
+  expect(s.length).toBe(0); // (one of the two isn't ready)
+  room[0].setReady(true);
+  for (let k = 0; k < 40; k++) w.pump();
+  expect(s.map((q) => q.map.seed)).toEqual([77, 77]);
+  const sides = s.map((q) => { const m = new Match(buildMatchMap({ parties: q.parties }, q.map), q.seed); q.net.begin(m); return { net: q.net, m }; });
   return { w, s, sides };
 }
 const runTo = (sides: { net: NetGame; m: Match }[], pump: () => void, tick: number, each: (k: number) => void = () => {}) => {

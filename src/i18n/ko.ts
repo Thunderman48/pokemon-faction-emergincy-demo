@@ -584,6 +584,7 @@ export const ko: Strings = {
     testFightBtn: '모든 포켓몬 대 모든 포켓몬',
     testFightLong: '공격할 수 있는 모든 포켓몬의 부대를 하나씩, 같은 적 줄과 마주 보게 화면 가운데에 배치합니다',
     devShort: {
+      homeStyle: '홈 화면 (타이틀로 나가면 보입니다)',
       pingStyle: '알림이 미니맵에 표시되는 모습',
       pingSize: '미니맵 알림 크기',
       pingTime: '알림이 보이는 시간',
@@ -598,6 +599,7 @@ export const ko: Strings = {
     } as Record<string, string>,
     devNote: '주인의 선택을 기다리는 항목입니다. 하나씩 써 보세요. 이번 세션에만 유지됩니다.',
     devLabels: {
+      homeStyle: '홈 화면',
       pingStyle: '알림 표시', pingSize: '알림 크기', pingTime: '알림 시간',
       porygonBeam: '폴리곤 빔', porygonHit: '폴리곤 피격',
       reviveWait: '부활 대기', squadSizes: '분대 크기',
@@ -608,6 +610,7 @@ export const ko: Strings = {
       sc2Range: 'SC2 사거리 기준', sc2Melee: 'SC2 근접 사거리', sc2GoRound: 'SC2 돌아가기', sc2RoundPast: 'SC2 돌아갈 때 아군', sc2GroupWalk: 'SC2 무리 걷기', lab2Version: '버전', v3Squad: '분대 안', v3Squads: '분대 사이', v3Patience: '포기 없음', v3BreakAway: '떨어져 나가기',
     } as Record<string, string>,
     devOptions: {
+      'homeStyle.scene': 'A: 배경 + 메뉴', 'homeStyle.cards': 'B: 큰 카드', 'homeStyle.tabs': 'C: 탭',
       'pingStyle.ringsIn': '안으로 줄어드는 고리', 'pingStyle.ringsOut': '밖으로 퍼지는 고리', 'pingStyle.dot': '깜빡이는 점',
       'pingSize.6': '작게', 'pingSize.10': '보통', 'pingSize.14': '크게',
       'pingTime.1.5': '1.5초', 'pingTime.3': '3초', 'pingTime.5': '5초',

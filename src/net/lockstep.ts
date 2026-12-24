@@ -5,6 +5,8 @@
 import { cleanParty } from '../data/parties';
 import type { Cmd, Command } from '../sim/commands';
 import type { Party } from '../sim/game';
+import { MAP_KINDS } from '../data/mapGen';
+import type { MatchMap } from '../sim/mapGen';
 import { dumpWorld, quickHash } from '../sim/hash';
 import type { Match } from '../sim/match';
 import type { Link } from './link';
@@ -14,42 +16,86 @@ import type { Link } from './link';
 const GONE_MS = 30000;
 const TURN = 2, MIN_DELAY = 2, MAX_DELAY = 8, CHECK = 100;
 /** Both sides must run the same rules: raised when the simulation or its numbers change. */
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
 
 type Msg =
-  | { k: 'hello'; v: number; party: Party }
-  | { k: 'start'; v: number; seed: number; parties: Party[] }
+  | { k: 'lobby'; v: number; party: Party; ready: boolean; map?: MatchMap | null; reset?: boolean }
+  | { k: 'start'; v: number; seed: number; parties: Party[]; map: MatchMap }
   | { k: 't'; n: number; c: Cmd[] }
   | { k: 'h'; t: number; h: string }
   | { k: 'ping'; at: number } | { k: 'pong'; at: number }
   | { k: 'pause'; on: boolean } | { k: 'bye' };
 
-export interface NetStart { seed: number; parties: Party[]; team: number; net: NetGame }
+export interface NetStart { map: MatchMap; seed: number; parties: Party[]; team: number; net: NetGame }
 
 /** The other side may only send what a player can order: no sandbox tools. */
 const fair = (c: Cmd) => !!c && typeof c === 'object' && typeof c.t === 'string' && !c.t.startsWith('sb') && c.t !== 'spawnMany' && (!('squads' in c) || (Array.isArray(c.squads) && c.squads.every(Number.isInteger)))
   && (['x', 'y'] as const).every((k) => !(k in c) || Number.isFinite((c as unknown as Record<string, unknown>)[k]));
 
-/** Swaps parties and agrees on the seed; the host decides. */
-export function handshake(link: Link, host: boolean, party: Party): Promise<NetStart> {
-  return new Promise((res, rej) => {
-    const go = (seed: number, parties: Party[]) => { const net = new NetGame(link, host ? 0 : 1); res({ seed, parties, team: host ? 0 : 1, net }); };
-    const early: unknown[] = [];
-    link.onClose = () => rej(new Error('failed'));
-    link.onMessage = (raw) => {
-      const m = raw as Msg;
-      if (!m || typeof m !== 'object') return;
-      if (host && m.k === 'hello') {
-        if (m.v !== PROTOCOL) { link.send({ k: 'start', v: PROTOCOL, seed: 0, parties: [] } satisfies Msg); rej(new Error('version')); return; }
-        const seed = crypto.getRandomValues(new Uint32Array(1))[0], parties = [party, m.party].map(cleanParty);
-        link.send({ k: 'start', v: PROTOCOL, seed, parties } satisfies Msg);
-        go(seed, parties);
-      } else if (!host && m.k === 'start') { if (m.v !== PROTOCOL) { rej(new Error('version')); return; } go(m.seed, m.parties.map(cleanParty)); }
-      else early.push(raw);
-    };
-    if (!host) link.send({ k: 'hello', v: PROTOCOL, party } satisfies Msg);
-  });
+/** The room, once both are in it: each sees the other's party and the host's map; both press READY, a short countdown,
+ *  and the match starts on both sides with the host's seed. */
+export class NetLobby {
+  them: Party | null = null;
+  ready = false;
+  theyReady = false;
+  map: MatchMap | null = null;
+  /** Seconds left before the start (null: not counting). */
+  left: number | null = null;
+  onChange: () => void = () => {};
+  onStart: (n: NetStart) => void = () => {};
+  /** 'version': different games; 'left': the friend went away. */
+  onFail: (why: 'version' | 'left') => void = () => {};
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private over = false;
+
+  constructor(private link: Link, readonly host: boolean, private party: Party, private count = 3) {
+    link.onMessage = (m) => this.get(m as Msg);
+    link.onClose = () => this.fail('left');
+    this.tell();
+  }
+  setParty(p: Party) { this.party = p; this.tell(); }
+  setMap(m: MatchMap) { if (!this.host) return; this.map = m; this.ready = this.theyReady = false; this.tell(true); this.check(); }
+  setReady(on: boolean) { this.ready = on; this.tell(); this.check(); }
+  leave() { this.stop(); this.over = true; this.link.close(); }
+
+  private tell(reset = false) { this.link.send({ k: 'lobby', v: PROTOCOL, party: this.party, ready: this.ready, ...(this.host ? { map: this.map } : {}), ...(reset ? { reset } : {}) } satisfies Msg); }
+  private stop() { clearInterval(this.timer); this.timer = undefined; this.left = null; }
+  private fail(why: 'version' | 'left') { if (this.over) return; this.over = true; this.stop(); this.onFail(why); }
+  private get(m: Msg) {
+    if (this.over || !m || typeof m !== 'object') return;
+    if ('v' in m && m.v !== PROTOCOL) { this.tell(); this.fail('version'); return; }
+    if (m.k === 'lobby') {
+      const first = !this.them;
+      this.them = cleanParty(m.party); this.theyReady = !!m.ready;
+      if (!this.host && m.map) this.map = cleanMap(m.map);
+      if (!this.host && m.reset) this.ready = false;
+      if (first) this.tell(); // (whoever was here first is told about too)
+      this.check();
+    } else if (m.k === 'start' && !this.host) this.go(m.seed, m.parties.map(cleanParty), cleanMap(m.map));
+  }
+  private check() {
+    const both = this.ready && this.theyReady && !!this.map;
+    if (!both) this.stop();
+    else if (!this.timer) {
+      if (!this.count) { this.zero(); return; }
+      this.left = this.count;
+      this.timer = setInterval(() => { this.left = Math.max(0, this.left! - 1); if (this.left === 0) this.zero(); this.onChange(); }, 1000);
+    }
+    this.onChange();
+  }
+  private zero() {
+    clearInterval(this.timer);
+    if (!this.host || this.over) return;
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0], parties = [this.party, this.them!].map(cleanParty);
+    this.link.send({ k: 'start', v: PROTOCOL, seed, parties, map: this.map! } satisfies Msg);
+    this.go(seed, parties, this.map!);
+  }
+  private go(seed: number, parties: Party[], map: MatchMap) {
+    this.stop(); this.over = true;
+    this.onStart({ seed, parties, map, team: this.host ? 0 : 1, net: new NetGame(this.link, this.host ? 0 : 1) });
+  }
 }
+const cleanMap = (m: MatchMap): MatchMap => ({ kind: MAP_KINDS.includes(m?.kind) ? m.kind : 'river', size: m?.size === 'large' ? 'large' : 'small', seed: Number.isFinite(m?.seed) ? Math.floor(m.seed) : 1 });
 
 export class NetGame {
   private match: Match | null = null;

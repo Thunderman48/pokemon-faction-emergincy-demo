@@ -308,6 +308,28 @@ export const gameEn = {
     manual: 'NO SERVER? COPY-PASTE CODES', manualHost: 'I START', manualJoin: 'I JOIN', step1: '1. Send this code to your friend:', step2: '2. Paste your friend\'s answer here:', step1j: '1. Paste your friend\'s code here:', step2j: '2. Send this answer back:', ok: 'OK', copy: 'COPY', bad: 'That code doesn\'t work. Copy all of it.',
     opponent: 'Opponent',
   },
+  // home, ready screen, room and loading
+  home: {
+    nav: { solo: 'VS COMPUTER', multi: 'MULTIPLAYER', party: 'PARTY', sandbox: 'SANDBOX' } as Record<string, string>,
+    help: { solo: 'A full match against the computer.', multi: 'A match against a friend, each on their own device.', party: 'Choose your ten Pokémon, their items and skills.', sandbox: 'Try anything: place Pokémon and buildings for both sides.' } as Record<string, string>,
+    settings: 'Settings', credits: 'Credits', yourParty: 'Your party', edit: 'EDIT', editTip: 'Change your party',
+    kinds: {
+      river: ['River Valley', 'A winding river between two homes. Bridges and fords decide where you meet.'],
+      highlands: ['Highlands', 'Homes on high ground. Ramps and passes are easy to hold and hard to storm.'],
+      lake: ['Lake Land', 'A big lake with an island in the middle. Cross it, or go the long way round.'],
+      forest: ['Deep Forest', 'Clearings in thick woods. Forests hide armies and slow them down.'],
+    } as Record<string, [string, string]>,
+    sizes: { small: 'Small', large: 'Large' } as Record<string, string>, sizeTip: { small: 'Quicker matches', large: 'More room to expand' } as Record<string, string>,
+    mapSize: 'Map size', mapMaking: 'Making a new land…', randomNote: 'Every match gets a new random map.', legend: ['You', 'Enemy', 'Capture point'],
+    levels: ['Slow to attack and stays on one base. Good for learning.', 'Expands, attacks in waves and uses heroes.', 'Fast, grows early and attacks often.'],
+    goal: 'Destroy every enemy Command Center to win.',
+    sandboxCan: ['Place any Pokémon or building, for you or the enemy', 'Set resources and Command Center tiers', 'Turn the enemy computer on or off'],
+    makeRoom: 'Make a room', makeRoomTip: 'You get a 5-letter code to send to your friend.', joinRoom: 'Join a room', joinRoomTip: 'Type the code your friend sent you.', copyCode: 'COPY CODE', copied: 'COPIED!',
+    ready: 'READY', notReady: 'NOT READY YET', readyOn: 'Ready', readyOff: 'Not ready', starting: (n: number) => `STARTING IN ${n}`, friendLeft: 'Your friend left the room.',
+    whatItDoes: 'What it does',
+    roles: { worker: 'Gathers, builds and carries. It can\'t fight.', tank: 'Soaks up damage and holds the front line.', bruiser: 'Tough and strong up close.', ranged: 'Hits hard from a distance, but falls quickly.', supporter: 'Heals and strengthens the squads around it.', assassin: 'Fast. Hunts workers and the back line.', none: 'Can become almost anything by evolving.', hero: 'A single, very powerful hero for the late game.' } as Record<string, string>,
+    tips: ['Idle workers bring nothing home. Tap the worker button to find them.', 'Berries run low in the bushes near home. Spread out early.', 'Workers tire. A Campfire close to the bushes saves long walks.', 'Capture points give Mega Stones, which pay for evolving.', 'High ground sees down, but low ground can\'t see up.', 'A forest hides whatever is inside it.'],
+  },
   cancel: 'Cancel',
   net: { waiting: 'Waiting for the other player…', lost: 'The other player left the match.', desync: 'The two games no longer match (desync). The report was saved: Settings → Test → Copy report.', ping: (ms: number) => `${ms} ms`, paused: 'Paused by the other player', copyReport: 'COPY REPORT' },
   surrender: 'SURRENDER', surrenderSure: 'Give up this match?', yes: 'YES', no: 'NO', pause: 'PAUSED',
@@ -317,7 +339,7 @@ export const gameEn = {
   guide: {
     title: 'GUIDE', close: 'GOT IT',
     steps: [
-      'Your workers already pick Berries, which pay for Pokémon. Click the Command Center and train more workers.',
+      'You start with a Command Center and 100 Berries. Train two worker squads with the buttons at the bottom right. They go and pick Berries by themselves.',
       'Send a worker squad to a rock (right click): Stones pay for buildings.',
       'Workers get tired. Select one, press Build and put up a Campfire near the Berries.',
       'Build a Training Ground, then train fighters there. It cuts nearby trees for its wood.',

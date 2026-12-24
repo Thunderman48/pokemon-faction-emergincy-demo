@@ -21,8 +21,8 @@ export class PartyMenu {
   private tab: 'pokemon' | 'kit' | 'item' = 'pokemon';
   private info: HTMLDivElement | null = null;
 
-  constructor(private party: Party, private portraits: Record<string, string>, private onChange: (p: Party) => void, private onClose: () => void) {
-    this.el = el('div', 'scr party-menu');
+  constructor(private party: Party, private portraits: Record<string, string>, private onChange: (p: Party) => void) {
+    this.el = el('div', 'party-menu');
     shield(this.el);
     this.el.addEventListener('wheel', (e) => e.stopPropagation());
     this.draw();
@@ -68,12 +68,10 @@ export class PartyMenu {
     page.appendChild(this.info);
     const grid = el('div', 'pm-grid');
     grid.append(list, page);
-    const foot = el('div', 'lobby-foot');
     const reset = el('button', 'box btn', G.reset);
     reset.addEventListener('click', () => { const d = defaultParty(); this.party.slots = d.slots; this.party.picks = {}; this.slot = 0; this.save(); this.draw(); });
-    const done = el('button', 'box btn start-btn', G.done);
-    done.addEventListener('click', () => this.onClose());
-    foot.append(reset, done);
+    const foot = el('div', 'pm-foot');
+    foot.appendChild(reset);
     root.append(head, grid, foot);
   }
 
@@ -98,7 +96,10 @@ export class PartyMenu {
     const hero = !!DATA.species[species].hero;
     text.append(el('span', 'pm-name', pokeName(species)), el('span', 'pm-sub', `${TEXT.classes[DATA.species[species].class]}${hero ? '' : ` · ${G.squadOf(t)}`}`));
     if (st?.cost) { const c = el('span', 'pm-cost'); c.append(img(icon('berry'), 'tip-res-icon'), document.createTextNode(String(st.cost))); text.appendChild(c); }
-    r.append(text, chain);
+    const id = el('div', 'pm-id'), words = el('div');
+    words.append(text, el('div', 'pm-role', TEXT.g.home.roles[DATA.species[species].hero ? 'hero' : DATA.species[species].class] ?? ''));
+    id.append(this.face(species, 'pm-hero'), words);
+    r.append(id, chain);
     return r;
   }
 
@@ -126,11 +127,31 @@ export class PartyMenu {
       row.appendChild(g);
       body.appendChild(row);
     }
+    if (s.species) this.kitWords(body, s.species);
     if (s.kind === 'free' && s.species) {
       const b = el('button', 'box btn', G.remove);
       b.addEventListener('click', () => { s.species = null; s.item = null; this.save(); this.draw(); });
       body.appendChild(b);
     }
+  }
+
+  /** What the chosen Pokémon can do, in words: its passive and skills as picked (tap to change them). */
+  private kitWords(body: HTMLElement, species: string) {
+    const G = TEXT.g.party, def = KITS[species];
+    if (!def) return;
+    const pick = this.party.picks[species] ?? [], g = el('div', 'pm-kit');
+    const add = (label: string, id: string | undefined, skill: boolean) => {
+      if (!id) return;
+      const t = (skill ? TEXT.g.skills[id] : TEXT.g.passives[id]) ?? [id, ''], r = el('button', 'pm-kit-row pm-opt'), tx = el('span', 'pm-opt-text');
+      r.appendChild(img(icon(skill ? skillIcon(id) : 'star'), 'pm-opt-icon'));
+      tx.append(el('span', 'pm-sub', label), el('span', 'pm-opt-name', t[0]), el('span', 'pm-opt-tip', t[1]));
+      r.appendChild(tx);
+      r.addEventListener('click', () => { this.tab = 'kit'; this.draw(); });
+      g.appendChild(r);
+    };
+    add(G.passive, def.passives[pick[0] ?? 0], false);
+    def.skills.forEach((o, k) => add(k === 3 ? G.ultimate : G.skill(k + 1), o[pick[k + 1] ?? 0], true));
+    body.append(el('div', 'cap', TEXT.g.home.whatItDoes), g);
   }
 
   private pickKit(body: HTMLElement, species: string) {

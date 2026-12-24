@@ -22,12 +22,13 @@ import { loadParty } from './client/party';
 import { defaultParty } from './data/parties';
 import { EEVEELUTIONS } from './data/kits';
 import { MEGA_OF } from './data/itemsFx';
-import { buildMatchMap, kindOf, type MatchMap } from './sim/mapGen';
-import { makeMap, withRules } from './client/maps';
+import { kindOf, type MatchMap } from './sim/mapGen';
+import { makeMap, mapId, withRules, type MatchDef } from './client/maps';
 import { MAP_KINDS, type MapKind, type MapSize } from './data/mapGen';
 import type { Party } from './sim/game';
 import { showResults } from './ui/results';
 import { el } from './ui/dom';
+import type { World } from './sim/world';
 import type { NetGame } from './net/lockstep';
 import { Hud } from './ui/hud';
 import { Screens, type Mode, type StartOptions } from './ui/screens';
@@ -43,7 +44,7 @@ import type { PackId } from './packs/types';
 import { hasPack } from './packs';
 import { labScene } from './dev/labScenes';
 import { startLabScene } from './dev/labRun';
-import { devChoices, setDevChoice } from './dev/devChoices';
+import { devChoice, devChoices, setDevChoice } from './dev/devChoices';
 import { LabBar, type LabControl } from './ui/labBar';
 import { newDebugView } from './views/debugOverlay';
 
@@ -66,6 +67,26 @@ function layoutRow(signal: AbortSignal) {
   l.textContent = TEXT.layout;
   r.append(l, layoutPicker(TEXT.layouts, TEXT.layoutsLong, signal));
   return r;
+}
+
+/** Life for the home base behind the menus: a few finished buildings, workers at work, and the party strolling about. */
+function liven(w: World, party: Party) {
+  const G = w.game, at = w.scene.bases?.[0];
+  if (!G || !at) return;
+  w.teams[0].res = [9e5, 9e5, 9e5];
+  const n = w.map.n, mid = { x: n / 2 - at.x, y: n / 2 - at.y }, l = Math.hypot(mid.x, mid.y) || 1;
+  /** The free spot nearest a wanted one. */
+  const free = (x: number, y: number, a: number, b: number): [number, number] | null => { for (let r = 0; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && w.map.canBuild(Math.round(x) + i - 1, Math.round(y) + j - 1, a + 2, b + 2)) return [Math.round(x) + i, Math.round(y) + j]; return null; };
+  for (const [key, d, turn] of [['training', 8, 0.9], ['campfire', 7, -0.5], ['storehouse', 9, -1.3], ['watchtower', 11, 0.1]] as const) {
+    const c = Math.cos(turn), s = Math.sin(turn), x = (mid.x * c - mid.y * s) / l, y = (mid.x * s + mid.y * c) / l, [a, b] = G.foot(key), p = free(at.x + x * d, at.y + y * d, a, b);
+    if (p) G.addStruct(key, p[0], p[1], 0, true);
+  }
+  const bushes = [...G.bushes.keys()].sort((p, q) => G.tileD2(p, at.x, at.y) - G.tileD2(q, at.x, at.y));
+  party.slots.filter((s) => s.species && s.kind !== 'sub' && s.kind !== 'legend').forEach((s, k) => {
+    const a = k * 0.8, x = at.x + (mid.x / l) * 6 + Math.cos(a) * 5, y = at.y + (mid.y / l) * 6 + Math.sin(a) * 5, [i, j] = w.nearestWalkable(Math.floor(x), Math.floor(y)), q = w.addSquad(s.species!, 0, i + 0.5, j + 0.5);
+    if (DATA.species[s.species!].class === 'worker') G.smartWork([q], { bush: bushes[k * 2] });
+    else w.orderPatrol([q], at.x + (mid.x / l) * 9 + Math.cos(a + 2.4) * 7, at.y + (mid.y / l) * 9 + Math.sin(a + 2.4) * 7);
+  });
 }
 
 /** Every form the parties can turn into: what a match needs drawn. */
@@ -104,7 +125,8 @@ async function main() {
       setPack: (p) => setPackHook(p),
       openSettings: () => settings?.open('display'),
       startGame: (m, o) => startGame(m, o),
-      lobbyRows: (page) => page.appendChild(layoutRow(uiAc.signal)),
+      nextMap: (size) => nextMap(size),
+      thisMap: (o) => mapOf(o),
     });
     document.body.appendChild(s.el);
     return s;
@@ -112,6 +134,24 @@ async function main() {
   let screens = makeScreens();
   screens.show('title');
   let startGame = (_m: Mode, _o?: StartOptions) => {};
+  // ?home=scene|cards|tabs: the home screen's version until the owner picks one
+  if (['scene', 'cards', 'tabs'].includes(params.get('home') ?? '')) setDevChoice('homeStyle', params.get('home')!);
+  // ---- the next match's random map: made in a worker while the ready screen shows it, and painted ahead
+  const made = new Map<string, Promise<MatchDef>>(), upcoming: Partial<Record<MapSize, MatchMap>> = {};
+  const mapOf = (o: MatchMap): Promise<MatchDef> => {
+    const id = mapId(o);
+    let q = made.get(id);
+    if (!q) { made.set(id, (q = makeMap(o))); void q.then((d) => paintAhead(d)); for (const k of [...made.keys()]) if (made.size > 3 && k !== id) made.delete(k); }
+    return q;
+  };
+  const nextMap = (size: MapSize) => { const o = (upcoming[size] ??= rollMap(size)); return { o, def: mapOf(o) }; };
+  let paintAhead = (_d: MatchDef) => {};
+  const newSeed = () => (Math.random() * 0x100000000) >>> 0; // a new seed per match (outside the simulation)
+  /** A new random map (always random: owner, 2026-12-24). ?seed= ?kind= ?size= fix it, for checks. */
+  const rollMap = (size: MapSize): MatchMap => {
+    const seed = Number(params.get('seed') ?? newSeed() % 1e9), kind = params.get('kind') as MapKind | null;
+    return { seed, size: (params.get('size') as MapSize | null) ?? size, kind: kind && MAP_KINDS.includes(kind) ? kind : kindOf(seed) };
+  };
 
   const dataProblems = validateData();
   if (dataProblems.length) throw new Error(TEXT.dataError(dataProblems));
@@ -123,7 +163,6 @@ async function main() {
   const sprites = bank.loaded;
   step(TEXT.loadSteps.scene);
   // the 64×64 map and the building gallery each keep their own match
-  const newSeed = () => (Math.random() * 0x100000000) >>> 0; // a new seed per match (outside the simulation)
   const scenes = new Map<SceneId, { def: SceneDef; match: Match; fog: Fog; center?: { x: number; y: number } }>();
   const newMatch = (def: SceneDef, noFog: boolean, seed = newSeed()) => {
     const match = new Match(def, seed);
@@ -131,15 +170,12 @@ async function main() {
     if (noFog) fog.enabled = false;
     return { match, fog };
   };
-  /** A new random map (always random: owner, 2026-12-24). ?seed= ?kind= ?size= fix it, for checks. */
-  const rollMap = (size: MapSize): MatchMap => {
-    const seed = Number(params.get('seed') ?? newSeed() % 1e9), kind = params.get('kind') as MapKind | null;
-    return { seed, size: (params.get('size') as MapSize | null) ?? size, kind: kind && MAP_KINDS.includes(kind) ? kind : kindOf(seed) };
-  };
+  /** The living base behind the title and the menus: a new land each time. */
+  let homeDef: SceneDef = withRules(await makeMap(rollMap('small')), { parties: [loadParty(), defaultParty()] });
   const sceneState = (name: SceneId) => {
     let st = scenes.get(name);
     if (!st) {
-      const def = name === 'duel' ? buildMatchMap({ parties: [loadParty(), defaultParty()] }, rollMap('small')) : name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
+      const def = name === 'duel' ? homeDef : name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
       // the gallery, the Lab map and the generated measuring maps have no player units to see with, so fog starts off
       st = { def, ...newMatch(def, name !== 'map' && name !== 'duel') };
       void bank.need([...def.squads.map((q) => q.species)]);
@@ -148,6 +184,7 @@ async function main() {
     return st;
   };
   const first = sceneState('duel');
+  liven(first.match.world, loadParty());
   let match = first.match;
   let seq = 0;
   /** The computer player, the other browser, and whether the match stands still (a pause, the results). */
@@ -230,7 +267,6 @@ async function main() {
     running = false;
     hud.setStatus(null);
     hud.refresh();
-    screens.artChanged();
   };
   const switchScene = (name: SceneId) => {
     if (ctx.scene === name) return;
@@ -263,7 +299,8 @@ async function main() {
       ctx.sel.clear();
       controls.setTargeting(null);
       setPanel(false);
-      screens.show('title');
+      screens.home();
+      void freshHome();
     },
     changed: () => hud.refresh(),
     setLanguage: (l) => relanguage(l),
@@ -339,7 +376,7 @@ async function main() {
     (won ? ui.win : ui.lose)();
     ctx.fog.enabled = false;
     if (!net) frozen = true;
-    const again = net ? null : () => { const o = lastStart; closeOverlay(); startGame(o.mode, o.opts); };
+    const again = net ? null : () => { const o = lastStart; closeOverlay(); startGame(o.mode, { ...o.opts, map: nextMap(o.opts?.map?.size ?? 'small').o }); };
     overlay = showResults(G, ctx.localTeam, won, ctx.world.tick / 20, again, () => settingsActions.quitToTitle(), () => { closeOverlay(); frozen = false; });
     document.body.appendChild(overlay);
   };
@@ -463,8 +500,7 @@ async function main() {
     labBar.dispose();
     labBar = new LabBar(lab);
     hud.refresh();
-    screens.artChanged();
-  };
+    };
 
   step(TEXT.loadSteps.painting);
   // the camera is placed first, so the chunks it shows are ready when the art appears
@@ -474,11 +510,28 @@ async function main() {
   hud.refresh();
   win.__gameReady = true;
   setPackHook = (p) => { ctx.packId = p; void applyArt(); };
-  const start = first.def.start;
+  /** The base the camera circles behind the menus. */
+  let home = first.def.start;
+  ctx.fog.enabled = false;
   let last = performance.now();
   /** Every match starts fresh: a new map (trees grown back), a new seed, both parties; its sprites load first. */
-  startGame = (mode: Mode, opts?: StartOptions) => { void beginMatch(mode, opts).catch((e) => { console.error(e); hud.setStatus(e instanceof Error ? e.message : String(e)); }); };
+  startGame = (mode: Mode, opts?: StartOptions) => { void beginMatch(mode, opts).catch((e) => { console.error(e); screens.loading(null); hud.setStatus(e instanceof Error ? e.message : String(e)); }); };
   let starting = false;
+  paintAhead = (d) => { if (!skipMenus) void view.prebake(d).catch(() => {}); };
+  /** Back at the menus after a match: a new living base, made while the old field still shows. */
+  const freshHome = async () => {
+    const def = withRules(await makeMap(rollMap('small')), { parties: [loadParty(), defaultParty()] });
+    if (starting || screens.current === 'game') return;
+    homeDef = def;
+    scenes.delete('duel');
+    ctx.scene = 'duel';
+    const st = sceneState('duel');
+    liven(st.match.world, loadParty());
+    match = st.match; ctx.world = st.match.world; ctx.fog = st.fog; ctx.fog.enabled = false; ctx.localTeam = PLAYER;
+    home = st.def.start;
+    loop.reset();
+    await view.newMatch(undefined, home);
+  };
   const beginMatch = async (mode: Mode, opts?: StartOptions) => {
     if (starting) return;
     starting = true;
@@ -487,12 +540,18 @@ async function main() {
       lastStart = { mode, opts };
       const n = opts?.net, parties = n ? n.parties : [loadParty(), defaultParty()];
       ctx.mode = mode;
+      const size = opts?.map?.size ?? 'small', map = opts?.map ?? nextMap(size).o;
+      const about = { map, parties, team: n ? n.team : PLAYER, foe: mode === 'solo' ? `${TEXT.lobby.computer} · ${TEXT.lobby.difficulties[opts?.difficulty ?? 1]}` : TEXT.g.lobby.opponent };
+      screens.loading(about);
       screens.show('game');
-      hud.setStatus(TEXT.loading);
-      await bank.need(formsOf(parties), (d, t) => hud.setStatus(TEXT.loadSteps.spritesN(d, t)));
+      const land = await mapOf(map);
+      made.delete(mapId(map)); // (a map is played once; the next match gets a new one)
+      for (const k of ['small', 'large'] as const) if (upcoming[k] && mapId(upcoming[k]!) === mapId(map)) delete upcoming[k];
+      screens.loading({ ...about, def: land });
+      await bank.need(formsOf(parties), (d, t) => screens.progress(TEXT.loadSteps.spritesN(d, t), 0.3 * (d / Math.max(1, t))));
       const team = n ? n.team : PLAYER;
       if (ctx.scene !== 'duel') { ctx.scene = 'duel'; }
-      const def = withRules(await makeMap(opts?.map ?? rollMap('small')), { parties });
+      const def = withRules(land, { parties });
       const m = new Match(def, n ? n.seed : newSeed());
       const fog = new Fog(m.world, team);
       scenes.set('duel', { def, match: m, fog });
@@ -510,9 +569,8 @@ async function main() {
       const at = def.bases![team];
       view.setZoom(CONFIG.camera.startZoom);
       view.setCenter(at.x + 0.5, at.y + 1.5);
-      hud.setStatus(TEXT.loading);
-      await view.newMatch((f, key) => hud.setStatus(TEXT.painting(TEXT.bakeSteps[key] ?? key, Math.round(f * 100))), { x: at.x + 0.5, y: at.y + 1.5 });
-      hud.setStatus(null);
+      await view.newMatch((f, key) => screens.progress(TEXT.painting(TEXT.bakeSteps[key] ?? key, Math.round(f * 100)), 0.3 + 0.7 * f), { x: at.x + 0.5, y: at.y + 1.5 });
+      screens.loading(null);
       if (n) { net = n.net; net.begin(m); net.onChange = () => {}; net.onTurn = pump; }
       else if (mode === 'solo') setAi(true);
       auto = params.has('auto') && (!n || params.has('peer')) ? new Ai(m.world, team, Number(params.get('auto') || 1), issue) : null;
@@ -538,7 +596,7 @@ async function main() {
     const dt = Math.min(0.25, (now - last) / 1000) * ((window as unknown as { __timeScale?: number }).__timeScale ?? 1);
     last = now;
     const inGame = screens.current === 'game';
-    // the match only runs during play; behind the title and menus it stands still
+    // behind the title and menus the home base goes on living
     if (inGame) {
       // the movement lab: pause, one tick at a time, and slow motion (the view stays live)
       const inLab = labOn();
@@ -548,7 +606,7 @@ async function main() {
       loop.frame(inLab ? (lab.paused ? 0 : dt * lab.speed) : ctx.scene === 'duel' && !started ? 0 : dt * speedUp, inLab ? () => { match.step(); ctx.fog.onTick(); return true; } : tickMatch);
       ctx.alpha = loop.alpha;
       ctx.sel.prune(ctx.world);
-    } else ctx.alpha = 1;
+    } else if (!starting && ctx.world.scene === homeDef) { loop.frame(dt, () => { match.step(); return true; }); ctx.alpha = loop.alpha; } else ctx.alpha = 1;
     for (const m of ctx.markers) m.age += dt;
     while (ctx.markers.length && ctx.markers[0].age > 0.6) ctx.markers.shift();
     controls.enabled = inGame;
@@ -556,7 +614,10 @@ async function main() {
     else {
       // behind the title and menus the camera drifts slowly around the base
       drift += dt * CONFIG.camera.titleDrift;
-      view.setCenter(start.x + Math.cos(drift) * 6, start.y + Math.sin(drift) * 4);
+      // (toward the middle of the land, so its dark edge stays out of the picture; beside the menu column)
+      const mid = ctx.world.map.n / 2, W = innerWidth, side = devChoice('homeStyle') === 'scene' && screens.current === 'menu' && W > 620 ? 3.2 : 0;
+      view.setZoom(Math.max(1, Math.min(2, W / 900)));
+      view.setCenter(home.x + (mid - home.x) * 0.3 + Math.cos(drift) * 3 - side, home.y + (mid - home.y) * 0.3 + Math.sin(drift) * 2 + side);
     }
     // the shown tier follows the local side's tier in the match; the panel shows the match's numbers
     const tier = ctx.world.teams[ctx.localTeam]?.tier ?? 1;
