@@ -15,6 +15,7 @@ import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
 import { pics, STYLES, styleScreen } from './style/kits';
+import { LOOKS, lookScreen } from './style/looks/looks';
 import './style/stage.css';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
@@ -310,20 +311,25 @@ export class SandboxPanel {
 
   /** The UI styles to choose from (owner, 2026-12-25): pictures drawn over the match, or a menu. */
   private shown = el('div', 'us-stage');
-  private styleOf = { id: STYLES[0].id, what: 'match' as 'match' | 'menu' };
+  private styleOf = { id: LOOKS[0].id, what: 'match' as 'match' | 'menu' };
   private drawStyle = async () => {
     const W = this.shown.clientWidth, H = this.shown.clientHeight, m = document.querySelector<HTMLCanvasElement>('.minimap');
     if (!W || !H) return;
     // two screen pixels for one of its own; a small screen shows the tablet picture smaller
     const w = Math.max(590, Math.round(W / 2)), h = Math.max(390, Math.round((w * H) / W)), { id, what } = this.styleOf;
     if (m && !pics.get('map')) { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d')!.drawImage(m, 0, 0); pics.set('map', c); }
+    if (LOOKS.some((l) => l.id === id)) {
+      const z = Math.min(W / 1180, H / 820), box = el('div', 'us-fit'); box.style.cssText = `width:${W / z}px;height:${H / z}px;transform:scale(${z})`;
+      box.appendChild(lookScreen(id, what, m?.toDataURL())); this.shown.replaceChildren(box); return;
+    }
     const c = await styleScreen(id, what, w, h);
     if (id === this.styleOf.id && what === this.styleOf.what) this.shown.replaceChildren(c);
   };
   private buildStyles() {
     const p = this.pages.get('styles')!, S = TEXT.g.styles; p.appendChild(el('div', 'sb-note', S.note));
     const a = this.row(p, S.screen); for (const k of ['match', 'menu'] as const) this.opt(a, S[k], () => { this.styleOf.what = k; void this.drawStyle(); }, () => this.styleOf.what === k);
-    const b = this.row(p, S.style); for (const k of STYLES) this.opt(b, S.names[k.id], () => { this.styleOf.id = k.id; void this.drawStyle(); }, () => this.styleOf.id === k.id);
+    const n = this.row(p, S.free); for (const k of LOOKS) this.opt(n, S.looks[k.id], () => { this.styleOf.id = k.id; void this.drawStyle(); }, () => this.styleOf.id === k.id);
+    const b = this.row(p, S.pixel); for (const k of STYLES) this.opt(b, S.names[k.id], () => { this.styleOf.id = k.id; void this.drawStyle(); }, () => this.styleOf.id === k.id);
     window.addEventListener('resize', () => { if (this.tab === 'styles') void this.drawStyle(); }, { signal: this.ac.signal });
   }
 

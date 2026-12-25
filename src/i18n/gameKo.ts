@@ -302,7 +302,7 @@ export const gameKo: GameStrings = {
     '포켓몬 연구소에서 기술과 업그레이드를 엽니다. 이제 군대를 이끌고 적의 커맨드 센터를 파괴하세요!',
   ] },
   styles: {
-    note: '서로 다른 열두 가지 디자인을 경기 위에 그립니다. 그림이라서 버튼은 아직 작동하지 않습니다. 마음에 드는 번호를 알려 주세요.', screen: '화면', match: '경기 중', menu: '메뉴', style: '스타일',
+    note: '서로 다른 디자인을 경기 위에 그립니다. 그림이라서 버튼은 아직 작동하지 않습니다. 마음에 드는 글자나 번호를 알려 주세요.', objective: '점령 지점', looks: { banner: 'A 깃발', tactic: 'B 전술', cards: 'C 카드', lean: 'D 기울임', line: 'E 노선', quiet: 'F 고요' }, free: '새 스타일', pixel: '픽셀 스타일', screen: '화면', match: '경기 중', menu: '메뉴', style: '스타일',
     kind: '전투', atk: '공격', def: '방어', spd: '속도', cmds: ['공격', '이동', '정지', '대기', '건설', '기술'], text: '앞줄을 지키고 작은 부대를 보호합니다.',
     names: { battle: '1 배틀 판', touch: '2 터치 버튼', slant: '3 기울임', compact: '4 촘촘한 창', story: '5 이야기책', dex: '6 포켓몬 도감', watch: '7 포켓치', card: '8 트레이너 카드', pc: '9 PC 박스', war: '10 작전실', console: '11 콘솔', gameboy: '12 게임보이' },
   },

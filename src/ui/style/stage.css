@@ -1,4 +1,6 @@
 /* A UI style shown over the match (Dev Mode → STYLES); the game's own interface steps aside meanwhile. */
 .us-stage { position: fixed; z-index: 16; left: 0; right: var(--dock-now, 0px); top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .us-stage canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+/* the smooth styles: laid out at tablet size, then scaled to the screen */
+.us-fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 body.styling #hud { visibility: hidden; }

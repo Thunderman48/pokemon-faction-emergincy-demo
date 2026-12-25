@@ -385,7 +385,7 @@ export const gameEn = {
   },
   // the UI styles to choose from (Dev Mode → STYLES)
   styles: {
-    note: 'Twelve different designs, drawn over the match. They are pictures: their buttons do nothing yet. Tell me the ones you like by number.', screen: 'SCREEN', match: 'In a match', menu: 'Menu', style: 'STYLE',
+    note: 'Designs drawn over the match. They are pictures: their buttons do nothing yet. Tell me the ones you like by letter or number.', objective: 'Capture points', looks: { banner: 'A Banner', tactic: 'B Tactic', cards: 'C Cards', lean: 'D Lean', line: 'E Line', quiet: 'F Quiet' } as Record<string, string>, free: 'NEW: ANY STYLE', pixel: 'PIXEL STYLES', screen: 'SCREEN', match: 'In a match', menu: 'Menu', style: 'STYLE',
     kind: 'Fighter', atk: 'ATK', def: 'DEF', spd: 'SPD', cmds: ['Attack', 'Move', 'Stop', 'Hold', 'Build', 'Skill'], text: 'Holds the front line and guards smaller squads.',
     names: { battle: '1 Battle plates', touch: '2 Touch buttons', slant: '3 Slant', compact: '4 Compact frame', story: '5 Storybook', dex: '6 Pokédex', watch: '7 Pokétch', card: '8 Trainer card', pc: '9 PC Box', war: '10 War room', console: '11 Console', gameboy: '12 Game Boy' } as Record<string, string>,
   },

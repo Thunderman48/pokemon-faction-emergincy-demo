@@ -96,3 +96,23 @@ The owner found the first 51 styles to be "just color palettes", so these twelve
 | Game Boy | Red and Blue graphics ([pret](https://github.com/pret/pokered)) | Double line with ball corners, HP sleeve, four shades |
 
 Check used: all twelve in grey and small. Each can still be told apart by shape.
+
+## UI styles without the pixel rule (2026-12-25)
+
+The owner: it doesn't have to be pixel, Nintendo or Pokémon; the best UI style possible. Screens looked at on Interface In Game: StarCraft II, Northgard, Against the Storm, Company of Heroes 2, Total War: Warhammer II, Endless Space 2, Frostpunk, Bad North, Into the Breach, Hades, Mini Metro.
+
+What the good ones share:
+
+- **One signature shape, everywhere.** Beastieball's developer builds the whole interface from parallelograms with one fixed tilt ([Game Developer](https://www.gamedeveloper.com/art/deep-dive-developing-a-clear-and-consistent-visual-language-in-the-ui-of-beastieball)).
+- **Few colours, and one that means "act here"** (Into the Breach's, Bad North's yellow).
+- **Real pictures of units.** Players called Age of Empires IV's plain symbols "traffic signs" and asked for portraits ([forum](https://forums.ageofempires.com/t/ui-icons-traffic-signs/134362)). Our portraits are the strongest pictures we have, so every style leads with them.
+- **Map in the middle, controls at the edges.** Resources belong at the top: players disliked them at the bottom left in Age of Mythology: Retold ([forum](https://forums.ageofempires.com/t/first-look-at-the-ui/249358)).
+
+| Style | Signature shape | Closest real games | Typeface |
+|---|---|---|---|
+| A Banner | swallow-tailed flag | Bad North | Alegreya Sans SC |
+| B Tactic | notched panel | Into the Breach | Barlow Semi Condensed |
+| C Cards | card | Total War, Against the Storm | Spectral |
+| D Lean | parallelogram | Beastieball, sport graphics | Archivo |
+| E Line | circle on a line | Mini Metro | Overpass |
+| F Quiet | one column of thin lines | Endless Space 2, Northgard | Source Sans 3 |

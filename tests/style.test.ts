@@ -2,6 +2,12 @@
 import { expect, test } from 'vitest';
 import { gameEn } from '../src/i18n/gameEn';
 import { gameKo } from '../src/i18n/gameKo';
+import { LOOKS } from '../src/ui/style/looks/looks';
+test('every smooth UI style has a name in both languages', () => {
+  const ids = LOOKS.map((l) => l.id).sort();
+  expect(Object.keys(gameEn.styles.looks).sort()).toEqual(ids);
+  expect(Object.keys(gameKo.styles.looks).sort()).toEqual(ids);
+});
 test('every UI style file has a name in both languages', () => {
   const ids = Object.values(import.meta.glob('../src/ui/style/kits/*.ts', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>).flatMap((s) => /Style: Style = \{\s*id: '(\w+)'/.exec(s)?.[1] ?? []).sort();
   expect(ids.length).toBe(12);
