@@ -76,4 +76,23 @@ The owner wants the interface style chosen before any screen. Real window tiles 
 - **StarCraft** (a match picture): dark console panels with cut corners and thin lines. Ours is flat, without its metal.
 - **Mystery Dungeon and Diamond/Pearl:** no real picture could be opened, so designs 7 (see-through) and 5 (square) are our own in that spirit, not copies.
 
-The catalogue is in `src/ui/style/` and in Dev Mode → STYLES: ten windows, ten colours, five body colours. `tests/style.test.ts` checks that tiles use at most six colours and that all words are easy to read.
+## UI styles, second try (2026-12-25)
+
+The owner found the first 51 styles to be "just color palettes", so these twelve differ in shape, material, lettering, lists, buttons, HP bars, portraits and arrangement (`src/ui/style/kits/`, Dev Mode → STYLES). They are drawn for this game; the sources were studied for how they are built.
+
+| Style | Studied | What it takes from there |
+|---|---|---|
+| Battle plates | FireRed and Emerald battle graphics ([pret](https://github.com/pret/pokefirered)) | Cream plate on a dark base with a tail, orange HP tag, words left and commands right |
+| Touch buttons | Nintendo's manuals for Diamond and HeartGold | One huge key with a ring round it, three coloured keys below, balls in a row |
+| Slant | Nintendo's manual for Black | Thin black bars top and bottom, pointed party plates, cut tiles, free-standing sprites |
+| Compact frame | PokéRogue | Small framed windows pushed together, tiny letters, bare icons |
+| Storybook | Nintendo's manual for Explorers of Sky | Round black windows with a blue band, portrait beside them, coloured names, map on the ground |
+| Pokédex | Emerald's Pokédex graphics, and the device | Green stripes, orange keys with words, hinge, lamps |
+| Pokétch | Nintendo's manual for Diamond | Black bezel, blue case, red button, four greens, figures of bars |
+| Trainer card | Trainer cards of Emerald, FireRed and Diamond | Striped card, ball mark, ruled lines, badges |
+| PC Box | Emerald's and Black's storage screens | Wallpaper, title sign with arrows, Pokémon without frames, six-sided slots |
+| War room | Nintendo's manual for Advance Wars: Dual Strike | White sheet with red and blue edges, black brackets, fat leaning letters, labels |
+| Console | A StarCraft match picture | One metal piece with sunken wells. The menu is our own: no real picture of StarCraft's menu could be opened |
+| Game Boy | Red and Blue graphics ([pret](https://github.com/pret/pokered)) | Double line with ball corners, HP sleeve, four shades |
+
+Check used: all twelve in grey and small. Each can still be told apart by shape.

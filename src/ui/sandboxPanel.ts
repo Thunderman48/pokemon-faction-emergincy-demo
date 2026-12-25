@@ -14,9 +14,8 @@ import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
-import { DESIGNS } from './style/frames';
-import { BODIES, HUES } from './style/palettes';
-import { styleSample } from './style/sample';
+import { pics, STYLES, styleScreen } from './style/kits';
+import './style/stage.css';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
 import { pokeName, TEXT } from './strings';
@@ -103,7 +102,7 @@ export class SandboxPanel {
   dispose() {
     this.ac.abort();
     this.stopTool();
-    this.shown.remove();
+    this.shown.remove(); document.body.classList.remove('styling');
     this.controls.onToolEnd = null;
     this.el.remove();
   }
@@ -112,7 +111,8 @@ export class SandboxPanel {
     this.tab = t;
     for (const [k, b] of this.tabBtns) b.classList.toggle('active', k === t);
     for (const [k, p] of this.pages) p.style.display = k === t ? '' : 'none';
-    if (t === 'styles') document.body.appendChild(this.shown); else this.shown.remove();
+    document.body.classList.toggle('styling', t === 'styles');
+    if (t === 'styles') { document.body.appendChild(this.shown); void this.drawStyle(); } else this.shown.remove();
     this.refresh();
   }
 
@@ -308,18 +308,23 @@ export class SandboxPanel {
 
   // ---------------- DEV: the owner's open choices ----------------
 
-  /** The UI style catalogue (owner, 2026-12-25): any window with any colour and font, shown over the match. */
+  /** The UI styles to choose from (owner, 2026-12-25): pictures drawn over the match, or a menu. */
   private shown = el('div', 'us-stage');
+  private styleOf = { id: STYLES[0].id, what: 'match' as 'match' | 'menu' };
+  private drawStyle = async () => {
+    const W = this.shown.clientWidth, H = this.shown.clientHeight, m = document.querySelector<HTMLCanvasElement>('.minimap');
+    if (!W || !H) return;
+    // two screen pixels for one of its own; a small screen shows the tablet picture smaller
+    const w = Math.max(590, Math.round(W / 2)), h = Math.max(390, Math.round((w * H) / W)), { id, what } = this.styleOf;
+    if (m && !pics.get('map')) { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d')!.drawImage(m, 0, 0); pics.set('map', c); }
+    const c = await styleScreen(id, what, w, h);
+    if (id === this.styleOf.id && what === this.styleOf.what) this.shown.replaceChildren(c);
+  };
   private buildStyles() {
-    const p = this.pages.get('styles')!, S = TEXT.g.styles, pick = { design: 'thick', hue: 'red', body: 'Ink', font: 'Galmuri9' };
-    const draw = () => this.shown.replaceChildren(styleSample(pick.design, pick.hue + pick.body, `'${pick.font}'`));
-    p.appendChild(el('div', 'sb-note', S.note));
-    const row = (label: string, key: keyof typeof pick, all: readonly string[], name: (k: string) => string) => { const r = this.row(p, label); for (const k of all) this.opt(r, name(k), () => { pick[key] = k; draw(); }, () => pick[key] === k); };
-    row(S.window, 'design', DESIGNS.map((d) => d.id), (k) => S.designs[k]);
-    row(S.colour, 'hue', HUES, (k) => S.hues[k]);
-    row(S.body, 'body', BODIES, (k) => S.bodies[k]);
-    row(S.font, 'font', ['Galmuri9', 'Pixelify Sans', 'Jersey 15'], (k) => k);
-    draw();
+    const p = this.pages.get('styles')!, S = TEXT.g.styles; p.appendChild(el('div', 'sb-note', S.note));
+    const a = this.row(p, S.screen); for (const k of ['match', 'menu'] as const) this.opt(a, S[k], () => { this.styleOf.what = k; void this.drawStyle(); }, () => this.styleOf.what === k);
+    const b = this.row(p, S.style); for (const k of STYLES) this.opt(b, S.names[k.id], () => { this.styleOf.id = k.id; void this.drawStyle(); }, () => this.styleOf.id === k.id);
+    window.addEventListener('resize', () => { if (this.tab === 'styles') void this.drawStyle(); }, { signal: this.ac.signal });
   }
 
   private buildDev() {

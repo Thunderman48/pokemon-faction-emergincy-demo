@@ -1,0 +1,8 @@
+/* Pixel fonts for trying UI styles (all SIL Open Font License, licences beside the files). Loaded only when used. */
+@font-face { font-family: 'Galmuri7'; src: url('/fonts/galmuri/Galmuri7.woff2') format('woff2'); }
+@font-face { font-family: 'Galmuri11'; src: url('/fonts/galmuri/Galmuri11.woff2') format('woff2'); }
+@font-face { font-family: 'Galmuri11B'; src: url('/fonts/galmuri/Galmuri11-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Galmuri14'; src: url('/fonts/galmuri/Galmuri14.woff2') format('woff2'); }
+@font-face { font-family: 'Silk'; src: url('/fonts/silkscreen/Silkscreen-Regular.ttf'); }
+@font-face { font-family: 'PressStart'; src: url('/fonts/pressstart2p/PressStart2P-Regular.ttf'); }
+@font-face { font-family: 'VT'; src: url('/fonts/vt323/VT323-Regular.ttf'); }

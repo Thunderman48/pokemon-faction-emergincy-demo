@@ -1006,4 +1006,8 @@ All sounds are original and made in code (`src/client/audio.ts`); no recordings 
 ## Fonts
 
 - **Galmuri 9** (Korean text): by Lee Minseo (quiple), [github.com/quiple/galmuri](https://github.com/quiple/galmuri), SIL Open Font License 1.1. Bundled in `public/fonts/galmuri/` with its license (`OFL.txt`).
+- **Galmuri 7, 11, 11 Bold and 14** (UI styles in Dev Mode): the same author, source and license, in the same folder.
+- **Silkscreen** (UI styles): by Jason Kottke, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1. `public/fonts/silkscreen/`.
+- **Press Start 2P** (UI styles): by CodeMan38, © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1. `public/fonts/pressstart2p/`.
+- **VT323** (UI styles): by Peter Hull, © 2011 The VT323 Project Authors, SIL Open Font License 1.1. `public/fonts/vt323/`.
 - **Pixelify Sans** and **Jersey 15** (English text): Google Fonts, SIL Open Font License 1.1, loaded from fonts.google.com.

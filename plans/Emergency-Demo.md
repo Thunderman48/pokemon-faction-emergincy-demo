@@ -127,7 +127,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 
 ## Waiting for you
 
-- **UI style:** pick favourites from the style catalogue (Dev Mode → STYLES, or the pictures I sent). The home screen stays a plain list until then, and is designed in the chosen style.
+- **UI style:** twelve different designs in Dev Mode → STYLES (the first 51 were only colours, so they are gone). Pick favourites by number; colours and details follow for those only. The home screen stays a plain list until then.
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 
 ## For the wiki (I didn't edit it)
