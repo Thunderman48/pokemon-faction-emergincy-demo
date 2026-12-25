@@ -1,0 +1,92 @@
+# Game UI research
+
+All research about the interface, in one place (owner, 2026-12-25: "All the research you did from now on should go in a separate doc so you don't forget"). Read this before changing any screen, and add to it. Older notes about menus, maps and the economy bar are in [RTS-Polish.md](RTS-Polish.md).
+
+## What the owner wants
+
+- "Practical and easy to use", with **all** the features. A real RTS structure (`wiki/UI-and-Art.md`: StarCraft and Warcraft).
+- The feeling of a successful big game, not of AI, a small project or a fan game.
+- It needn't be pixel, Nintendo or Pokémon. The icons were temporary too.
+- Feeling to aim for (their answers): **Northgard / Age of Empires IV**; **Pokémon UNITE / Legends**; and **pixel art with shading**.
+- Arrangement: compare a full console with separate corners. Title screen: a live battle, nothing drawn by me.
+
+**Already rejected, don't repeat:** painted scenes drawn by code, outlined 3D logos, the same layout in different colours, odd shapes for their own sake, posters with one Pokémon and four buttons, big empty panels.
+
+## The skeleton every big RTS shares
+
+| Part | StarCraft II | Northgard | Age of Empires IV | Total War |
+|---|---|---|---|---|
+| Resources | top right, numbers only | thin bar across the top, income beside each | stacked, close to the commands | not in battle |
+| Minimap | bottom left, big | bottom left | bottom corner | top right |
+| Selected | bottom centre, 8 × 3 grid with health colours, pages | bottom centre: picture, stats, one line of text | bottom | a card for every regiment: health, number, current action |
+| Commands | bottom right grid with keys | round buttons on the unit panel | bottom grid, buildings of every age shown together | a row under the cards |
+| Army access | group tabs over the selection, army and idle worker on the minimap | army and workers always listed with counts | idle villager, workers per resource | the cards |
+| Building | worker's menu | one Build button; every building in named groups, unavailable ones grey | all ages visible at once | none |
+
+**The same everywhere:** resources at the top, map in a corner, selection in the middle, commands on the right, and nothing in the middle of the screen. Players know these places without looking. StarCraft's console skins may look different, but "follow a strict standard on where elements are located and how they behave".
+
+## Why it is like that
+
+- **Fewer choices are faster.** Age of Empires IV's UX designer aimed for a smaller footprint and few decorations, "to visually show more of the game world". ([kevinhustler.me/aoe4](https://kevinhustler.me/aoe4))
+- **Price next to stock.** Resources sit as close as possible to what is being bought: comparing the two needs the shortest eye movement. (same)
+- **No hidden sub-menus for building.** The old ones hid what the next age unlocks, and new players never found them. Showing all buildings at once fixed it. (same)
+- **Worker counts are buttons.** They show how many are on a resource, and pressing them goes through those workers. (same)
+- **On must look on.** Toggles without a clear "on" were misread, so they were redrawn as physical switches. (same)
+- **Where players look:** in one RTS eye-tracking study the minimap drew the most looks, and time pressure raised attention on it and on unit information ([Springer](https://link.springer.com/chapter/10.1007/978-3-031-05637-6_22), read only as a search summary). Another paper reports that better StarCraft players look more at the areas for progress and production ([arXiv](https://arxiv.org/html/2607.17151v1), citing Jeong et al.).
+- **Simple for beginners:** StarCraft II added simpler command cards and a select-all-army button after watching new players struggle. ([Screen Rant](https://screenrant.com/starcraft-2-developer-interview-10th-anniversary/))
+
+## What players praise and hate
+
+- **Hate:** selected units merged into one icon without their own health; production queues spreading over the screen; having to hover to learn basics; oversized banners; dead space ([Age forum](https://forums.ageofempires.com/t/ui-selection-panel-and-other-mindless-ui-decisions/176394)). Everything in the same two colours ([Steam](https://steamcommunity.com/app/1466860/discussions/0/4765458943363669098/)). Symbols like traffic signs ([Age forum](https://forums.ageofempires.com/t/ui-icons-traffic-signs/134362)).
+- **Praise:** unit portraits; worker counts; groups with count and average health; one icon with a number for a queue of the same unit; a choice of layout and size.
+- **Company of Heroes 3** had over 100 icons redone. The first were "too sanitized", too alike, and blended into the panels. Players asked for painted icons with hard borders. ([RetroStyle Games](https://retrostylegames.com/blog/analyzing-company-of-heroes-3-game-design/), the studio that made them)
+- **Pokémon UNITE** mixes too many shapes and colours (a designer's criticism), and hides which item a Pokémon holds ([study](https://heegiyun.com/blog/pokemon-unite)). Show the held item on the unit.
+- **Stormgate:** "a good UI should show less by default" ([blog](https://zhenyi.gibber.blog/the-user-interface-of-stormgate)). The same post says the result bored beginners, so less isn't enough by itself.
+
+## Touch
+
+- UC Santa Cruz tested an iPad RTS interface with ten players: people preferred moving the map with two fingers and selecting with one; pressing a mode button before selecting was disliked; a visible way to cancel mattered. ([paper](https://users.soe.ucsc.edu/~fire/resources/Holloway2011OneHandedInterfaceForMultitouchEnabledRTS.pdf))
+- Desktop layouts carried over to touch fail through small buttons and cramped panels ([review](https://strategygame.org/best-mobile-real-time-strategy-games-for-touch/)). At least 44 px for anything pressed.
+
+## What makes it look like a big studio made it
+
+From studying the screens themselves, not from an article:
+
+1. **Dark, quiet panels, colourful content.** The panel disappears and the units stand out. Ours were white and empty.
+2. **Edges made of several fine lines** with one worked corner, the same on every panel.
+3. **Every picture sits in a framed slot** with clear states: ready, pressed, on, too expensive, locked, cooling down.
+4. **One strict grid.** Panels share edges and heights, and nothing floats at its own spacing.
+5. **Full of useful information,** in a clear order: number, then name, then note. Three or four text sizes, not ten.
+6. **One colour means "act here".** Health, danger and team colours are never used as decoration.
+7. **Pictures of the real thing** (faces, buildings), and symbols only for orders.
+8. **Menus are ordinary:** strong picture, a compact list at one side, details beside it. The quality is in the finish, not in an unusual layout.
+
+## Notes on the three looks
+
+**Strategy** (Northgard, Age of Empires IV): slate-blue panels, almost opaque; double line border with a small cut corner; white bold numbers, grey-blue notes; amber for one or two things only; small grey capitals as section titles with a tiny symbol; building pictures on a green ground; unavailable ones grey.
+
+**Modern Pokémon** (official pictures of Legends: Z-A on [legends.pokemon.com](https://legends.pokemon.com/en-us/); UNITE's site shows almost no interface): smoky see-through dark panels; condensed white lettering; cyan for yours and pink-red for the enemy; the level as a small coloured tag over the name; a thick green health bar with numbers at its end; the party as square portraits with a health line under each; moves as diamonds in their type's colour; news with a portrait and a coloured left edge; round minimap.
+
+**Shaded pixel** (Sea of Stars, Songs of Conquest, Triangle Strategy, Octopath Traveler II, from their Steam pages): the interface is calm and dark although the world is rich. Songs of Conquest: violet-black panels with grey carved stone corners, thin resource bar, unit pictures with a number under them. Sea of Stars: navy plates with an exact one-pixel light edge and dark outline, pixel lettering in capitals, warm health bars. Triangle Strategy: header strips, thin lines, the chosen row filled with light.
+
+## Everything the interface must hold
+
+Taken from the code and the wiki. Nothing may be missing.
+
+| Area | Must show or do |
+|---|---|
+| Top | Berries, Stones, Mega Stones: stock, income, workers on each (press: select them); idle, resting and building workers; capture points; tier; clock; menu; settings for testing; help |
+| Minimap | land, fog, units, buildings, resources, alerts, camera frame; press to look, right press to order |
+| Army | groups 1 to 9 with face, count and health; whole army; idle worker; Party Bar's ten slots |
+| Nothing selected | the army and workers at a glance |
+| One squad | face, name, class, HP, living members, attack, defence, speed, defeats, what it's doing, held item, passive, stamina (workers), evolution progress, enemy mark |
+| Many squads | each with face, members and own HP; press to pick one, Shift to drop one |
+| Building | picture, name, tier, HP, construction and wood, queue with progress and cancel, who is inside, workers delivering |
+| Commands | 12 slots: symbol, name, key, price, too expensive, locked with the reason, cooldown, auto-cast, on, being aimed; pages for Evolve, research lines, Plates |
+| Build menu | every building in groups, price, what is missing, description |
+| Base | everything being made; news that goes to its place; short messages; beginner's guide; order hint; cancel for touch; tooltips |
+| Outside a match | title, ready screen, multiplayer room, party, settings, loading, results, credits; room for locked Pokémon and skills |
+
+## Couldn't be read
+
+Refused or empty: Liquipedia (StarCraft II, Warcraft), TL.net's compact UI thread, Medium articles (AAA UI art direction, HUD dissection), Game UI Database, Apple's games guidelines, Strategyturk's Company of Heroes 3 article, the Chalmers thesis. Searches found **no** talk by Blizzard or Relic about how the StarCraft II command console was designed, so nothing here claims to know their reasons beyond the interviews above.

@@ -36,51 +36,51 @@ export class Hud {
   /** Set by main: a picture of a building in the current art style, or null if it can't be drawn. */
   buildingPortrait: (b: Building) => string | null = () => null;
 
-  private console: HTMLDivElement;
-  private selPanel: HTMLDivElement;
-  private portraitBox: HTMLDivElement;
-  private cardEl: HTMLDivElement;
-  private slots: HTMLButtonElement[] = [];
-  private tooltip = new Tooltip();
-  private hint: HTMLDivElement;
-  private deselect: HTMLButtonElement;
-  private help: HTMLDivElement;
-  private status: HTMLDivElement;
-  private tierEl: HTMLSpanElement;
-  private clockEl: HTMLSpanElement;
-  private partyCells: { btn: HTMLButtonElement; species: string | null; tier: number; count: HTMLSpanElement }[] = [];
-  private idleNext = 0;
+  protected console: HTMLDivElement;
+  protected selPanel: HTMLDivElement;
+  protected portraitBox: HTMLDivElement;
+  protected cardEl: HTMLDivElement;
+  protected slots: HTMLButtonElement[] = [];
+  protected tooltip = new Tooltip();
+  protected hint: HTMLDivElement;
+  protected deselect: HTMLButtonElement;
+  protected help: HTMLDivElement;
+  protected status: HTMLDivElement;
+  protected tierEl: HTMLSpanElement;
+  protected clockEl: HTMLSpanElement;
+  protected partyCells: { btn: HTMLButtonElement; species: string | null; tier: number; count: HTMLSpanElement }[] = [];
+  protected idleNext = 0;
 
-  private card: Card = [];
-  private subs: string[] = [];
-  private selSig = '';
-  private cardSig = '';
-  private panelSig = '';
-  private clock = 0;
-  private fitTop = () => {};
-  private frames = 0;
-  private fpsAcc = 0;
-  private slowAcc = 1;
-  private toast: HTMLDivElement;
-  private toastTimer = 0;
-  private cardLook = '';
-  private guide: HTMLDivElement;
-  private guideStep = -1;
-  private eco: EcoBar;
-  private buildBtn: HTMLButtonElement;
-  private panel: BuildPanel;
-  private making: Production;
-  private field: FieldInfo;
-  private feed: HTMLDivElement;
+  protected card: Card = [];
+  protected subs: string[] = [];
+  protected selSig = '';
+  protected cardSig = '';
+  protected panelSig = '';
+  protected clock = 0;
+  protected fitTop = () => {};
+  protected frames = 0;
+  protected fpsAcc = 0;
+  protected slowAcc = 1;
+  protected toast: HTMLDivElement;
+  protected toastTimer = 0;
+  protected cardLook = '';
+  protected guide: HTMLDivElement;
+  protected guideStep = -1;
+  protected eco: EcoBar;
+  protected buildBtn: HTMLButtonElement;
+  protected panel: BuildPanel;
+  protected making: Production;
+  protected field: FieldInfo;
+  protected feed: HTMLDivElement;
   /** Set by main: pause, and whether the guide shows (solo). */
   guideOn = false;
-  private groupBars: HTMLDivElement[];
+  protected groupBars: HTMLDivElement[];
   /** Removes the window listeners when the HUD is rebuilt (language change). */
-  private ac = new AbortController();
-  private ro: ResizeObserver;
-  private root: HTMLElement;
+  protected ac = new AbortController();
+  protected ro: ResizeObserver;
+  protected root: HTMLElement;
 
-  constructor(root: HTMLElement, private ctx: ViewCtx, private settings: Settings, private controls: Controls, private getView: () => View | null) {
+  constructor(root: HTMLElement, protected ctx: ViewCtx, protected settings: Settings, protected controls: Controls, protected getView: () => View | null) {
     // ---------- menu bar ----------
     const topLeft = el('div', 'top-left');
     const menuBtn = el('button', 'box menu-btn', TEXT.menu);
@@ -237,7 +237,7 @@ export class Hud {
     }, { capture: true, signal });
   }
 
-  private partySlots() {
+  protected partySlots() {
     const G = this.ctx.world.game;
     return G ? G.rules.parties[this.ctx.localTeam].slots.map((p) => ({ kind: p.kind, species: p.species, tier: p.kind === 'sub' ? 4 : p.kind === 'legend' ? 5 : 1 })) : DATA.party;
   }
@@ -257,7 +257,7 @@ export class Hud {
     clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => this.toast.classList.remove('show'), 2600);
   }
-  private news(key: string, text: string, x: number, y: number) {
+  protected news(key: string, text: string, x: number, y: number) {
     const bad = ['tired', 'noMore', 'pointLost', 'heroFell', 'buildLost', 'noRest', 'hungry'].includes(key), b = el('button', `news${bad ? ' bad' : ''}`);
     b.append(img(icon(NEWS_ICON[key] ?? 'star'), 'news-icon'), el('span', '', text));
     b.addEventListener('click', () => { this.getView()?.setCenter(x, y); b.remove(); });
@@ -272,22 +272,22 @@ export class Hud {
   }
 
   /** Every fighter (F2, StarCraft II; the ALL button by the groups). */
-  private selectArmy() {
+  protected selectArmy() {
     const l = this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && !isWorkerSquad(s) && !s.g?.until && s.members.length);
     if (l.length) this.goTo(l, false); else this.say('noArmy');
   }
   /** Backspace: the camera to each Command Center in turn (StarCraft II). */
-  private nextBase() {
+  protected nextBase() {
     const l = this.ctx.world.game?.structs.filter((b) => b.team === this.ctx.localTeam && b.kind === 'command') ?? [], b = l[this.baseNext++ % Math.max(1, l.length)];
     if (b) this.getView()?.setCenter(b.x + b.w / 2, b.y + b.h / 2);
   }
-  private baseNext = 0;
+  protected baseNext = 0;
 
-  private toggleBuild() { this.controls.setTargeting(null); this.eco.close(); this.tooltip.hide(); this.panel.toggle(); }
-  private goTo(l: Squad[], camera: boolean) { this.ctx.sel.set(l); if (camera && l[0]) this.getView()?.setCenter(l[0].x, l[0].y); }
+  protected toggleBuild() { this.controls.setTargeting(null); this.eco.close(); this.tooltip.hide(); this.panel.toggle(); }
+  protected goTo(l: Squad[], camera: boolean) { this.ctx.sel.set(l); if (camera && l[0]) this.getView()?.setCenter(l[0].x, l[0].y); }
 
   /** A hotkey of the open card (matches). */
-  private cardKey(key: string): boolean {
+  protected cardKey(key: string): boolean {
     if (document.body.dataset.screen !== 'game') return false;
     if (key === 'F1') { this.selectIdleWorker(); return true; }
     if (key === 'F2') { this.selectArmy(); return true; }
@@ -303,14 +303,14 @@ export class Hud {
   }
 
   /** Tab: the next kind of Pokémon in the selection leads the card (StarCraft's subgroups). */
-  private nextLead() {
+  protected nextLead() {
     const sq = this.ctx.sel.squads(this.ctx.world);
     if (sq.length < 2) return;
     const lead = sq[0].species, k = sq.findIndex((s) => s.species !== lead);
     if (k > 0) this.ctx.sel.set([...sq.filter((s) => s.species !== lead), ...sq.filter((s) => s.species === lead)]);
   }
 
-  private toggleAuto(i: number): boolean {
+  protected toggleAuto(i: number): boolean {
     const c = this.card[i], sq = this.ctx.sel.squads(this.ctx.world);
     if (!c || c.skill === undefined || c.auto === undefined || !sq.length) return false;
     const id = sq[0].g?.skills[c.skill];
@@ -325,13 +325,13 @@ export class Hud {
     this.root.innerHTML = '';
   }
 
-  private aiming() { const c = this.controls; return !!(c.targeting || c.placing || c.casting); }
+  protected aiming() { const c = this.controls; return !!(c.targeting || c.placing || c.casting); }
 
   /** Match clock, kept across a rebuild. */
   get clockSeconds() { return this.clock; }
   set clockSeconds(v: number) { this.clock = v; }
 
-  private measureInset() {
+  protected measureInset() {
     // the bottom block: every visible HUD part that sits on the bottom edge (strip or floating panels)
     // measured from the HUD's own bottom edge (it sits inside the safe area, above the home-indicator strip)
     let h = 0;
@@ -364,7 +364,7 @@ export class Hud {
     this.slowAcc = 1;
   }
 
-  private selection(): Selection {
+  protected selection(): Selection {
     const sel = this.ctx.sel;
     const b = sel.building;
     if (b) return { kind: 'building', building: b, player: b.team === this.ctx.localTeam };
@@ -372,21 +372,21 @@ export class Hud {
     return squads.length ? { kind: 'squads', squads } : { kind: 'none' };
   }
 
-  private clearSelection() {
+  protected clearSelection() {
     this.ctx.sel.clear();
   }
 
-  private selectSpecies(species: string) {
+  protected selectSpecies(species: string) {
     const mine = this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && (s.species === species || (DATA.species[s.species].megaOf ?? '') === species || DATA.species[s.species].line[0] === species || DATA.species[DATA.species[s.species].megaOf ?? '']?.line[0] === species));
     if (!mine.length) return;
     this.ctx.sel.set(mine);
   }
 
-  private idleWorkers(): Squad[] {
+  protected idleWorkers(): Squad[] {
     return this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && DATA.species[s.species]?.class === 'worker' && !s.order && !s.g?.job && !s.g?.evo);
   }
 
-  private selectIdleWorker() {
+  protected selectIdleWorker() {
     const idle = this.idleWorkers();
     if (!idle.length) return;
     const s = idle[this.idleNext++ % idle.length];
@@ -396,11 +396,11 @@ export class Hud {
 
   // ---------------- command card ----------------
 
-  private showTip(c: Cmd, touch: boolean) {
+  protected showTip(c: Cmd, touch: boolean) {
     this.tooltip.show(c, !c.wired && !c.sub && !c.give && !c.place && c.skill === undefined && c.id !== 'back', touch, this.ctx.world.teams[this.ctx.localTeam]?.res);
   }
 
-  private press(i: number) {
+  protected press(i: number) {
     const c = this.card[i];
     if (!c) return;
     const touch = this.controls.touchUsed;
@@ -425,14 +425,14 @@ export class Hud {
   }
 
   /** Says what is missing when a price can't be paid. */
-  private canPay(c: Cmd): boolean {
+  protected canPay(c: Cmd): boolean {
     const res = this.ctx.world.teams[this.ctx.localTeam].res;
     for (let k = 0; k < 3; k++) if (res[k] < c.price![k]) { this.say(['needBerries', 'needStones', 'needMega'][k]); this.eco.flash(k); return false; }
     return true;
   }
 
   /** Cooldowns, what can be paid, and auto-cast marks, kept up between redraws. */
-  private liveCard() {
+  protected liveCard() {
     const res = this.ctx.world.teams[this.ctx.localTeam]?.res, sq = this.ctx.sel.squads(this.ctx.world)[0], t = this.ctx.world.tick;
     // (nobody working and nobody on the way: the worker buttons glow)
     const team = this.ctx.localTeam, none = !this.ctx.world.squads.some((s) => s.team === team && isWorkerSquad(s)) && !this.ctx.world.game?.structs.some((b) => b.team === team && b.queue.length);
@@ -450,7 +450,7 @@ export class Hud {
     });
   }
 
-  private drawCard() {
+  protected drawCard() {
     this.card.forEach((c, i) => {
       const b = this.slots[i];
       b.innerHTML = '';
@@ -546,17 +546,17 @@ export class Hud {
   }
 
   /** Trouble the player should hear about, each at most once in a while. */
-  private warn() {
+  protected warn() {
     const w = this.ctx.world, G = w.game!, team = this.ctx.localTeam, t = w.tick / 20, f = workforce(w, team), due = (k: string, every: number) => { if (t - (this.warned[k] ?? -1e9) < every && t >= (this.warned[k] ?? 0)) return false; this.warned[k] = t; return true; };
     const at = f.onGround[0];
     if (at && !G.structs.some((b) => b.team === team && (b.kind === 'campfire' || b.kind === 'center')) && due('rest', 90)) this.news('noRest', TEXT.g.note.noRest(''), at.x, at.y);
     const cc = G.structs.find((b) => b.team === team && b.kind === 'command');
     if (cc && t > 40 && w.teams[team].res[0] < 1 && G.upkeep(team) > 0 && due('hungry', 75)) this.news('hungry', TEXT.g.note.hungry(''), cc.x + 2, cc.y + 2);
   }
-  private warned: Record<string, number> = {};
+  protected warned: Record<string, number> = {};
 
   /** What a right click would do, shown by the pointer (StarCraft's and Age of Empires' cursors). */
-  private pointer() {
+  protected pointer() {
     const sel = this.ctx.sel.squads(this.ctx.world), G = this.ctx.world.game;
     let c = '';
     if (G && !this.controls.touchUsed && sel.length && sel[0].team === this.ctx.localTeam && !this.aiming()) {
@@ -567,10 +567,10 @@ export class Hud {
     }
     if (c !== this.cursor) { this.cursor = c; document.body.dataset.cur = c; }
   }
-  private cursor = '';
+  protected cursor = '';
 
   /** The short guide for new players (solo): one step at a time, done by doing it. */
-  private stepGuide() {
+  protected stepGuide() {
     const G = this.ctx.world.game!, team = this.ctx.localTeam, w = this.ctx.world;
     if (!this.guideOn) { if (this.guide.style.display !== 'none') this.guide.style.display = 'none'; return; }
     const mine = w.squads.filter((s) => s.team === team), has = (k: string) => G.structs.some((b) => b.team === team && b.key === k);
@@ -589,7 +589,7 @@ export class Hud {
   }
 
   /** Group buttons: the first squad's portrait and how many squads, dim when empty. */
-  private updateGroups() {
+  protected updateGroups() {
     const sel = this.ctx.sel, w = this.ctx.world;
     for (const bar of this.groupBars)
       bar.querySelectorAll<HTMLButtonElement>('.group-btn').forEach((b, k) => {
@@ -603,7 +603,7 @@ export class Hud {
       });
   }
 
-  private updateTop() {
+  protected updateTop() {
     const tier = this.ctx.tier;
     this.tierEl.textContent = TEXT.tierBadge(tier);
     const s = Math.floor(this.clock);
@@ -626,7 +626,7 @@ export class Hud {
 
   // ---------------- selection panel and portrait ----------------
 
-  private drawPanel(sel: Selection) {
+  protected drawPanel(sel: Selection) {
     const sig = sel.kind === 'squads'
       ? sel.squads.map((s) => `${s.id}:${s.order?.type ?? 'idle'}:${s.hp}:${s.members.length}`).join('|')
       : sel.kind === 'building' ? `b${sel.building.id}:${this.ctx.construction}:${this.ctx.tier}:${this.ctx.packId}` : 'none';
@@ -661,7 +661,7 @@ export class Hud {
     p.appendChild(grid);
   }
 
-  private drawSquad(s: Squad) {
+  protected drawSquad(s: Squad) {
     const face = this.ctx.portraits[s.species], g = s.g, G = this.ctx.world.game;
     const sp0 = DATA.species[s.species];
     const kit = sp0 ? { cls: sp0.class, passive: sp0.kit?.passive ?? '' } : null;
@@ -709,7 +709,7 @@ export class Hud {
   }
 
   /** What a squad is doing, for the panel. */
-  private jobText(s: Squad, g: SquadGame): string {
+  protected jobText(s: Squad, g: SquadGame): string {
     const J = TEXT.g.jobs, j = g.job;
     if (s.order?.type === 'cast') return J.cast;
     if (!j) return s.order?.type === 'attackB' ? TEXT.orders.attack : g.inside ? J.inside : TEXT.orders[s.order?.type ?? 'idle'] ?? '';
@@ -722,7 +722,7 @@ export class Hud {
   }
 
   /** A building of a match: HP, progress and wood, what is in training, who is inside. */
-  private drawStruct(st: Struct, player: boolean) {
+  protected drawStruct(st: Struct, player: boolean) {
     const G = this.ctx.world.game!, w = this.ctx.world, pic = this.buildingPortrait(st);
     this.portraitBox.appendChild(img(pic ?? icon(`b:${st.key}`), pic ? 'portrait building-pic' : 'portrait pixel'));
     const info = el('div', 'sel-info'), name = el('div', 'sel-name', TEXT.buildings[st.key] ?? st.key);
@@ -766,7 +766,7 @@ export class Hud {
     this.selPanel.appendChild(info);
   }
 
-  private drawBuilding(b: Building, player: boolean) {
+  protected drawBuilding(b: Building, player: boolean) {
     const st = this.ctx.world.game?.struct(b.id);
     if (st) { this.drawStruct(st, player); return; }
     const key = buildingKey(b);

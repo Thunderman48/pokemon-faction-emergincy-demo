@@ -243,17 +243,17 @@ const ICONS: Record<string, string[]> = {
 };
 
 // Pokémon type colours (the games' type-label colours), for tinted icons: Plates, evolution stones.
-const TYPE: Record<string, string> = {
+export const TYPE: Record<string, string> = {
   normal: '#a8a878', fire: '#f08030', water: '#6890f0', electric: '#f8d030', grass: '#78c850', ice: '#98d8d8',
   fighting: '#c03028', poison: '#a040a0', ground: '#e0c068', flying: '#a890f0', psychic: '#f85888', bug: '#a8b820',
   rock: '#b8a038', ghost: '#705898', dragon: '#7038f8', dark: '#705848', steel: '#b8b8d0', fairy: '#ee99ac',
 };
-const PLATE_TYPE: Record<string, string> = {
+export const PLATE_TYPE: Record<string, string> = {
   flame: 'fire', splash: 'water', zap: 'electric', meadow: 'grass', icicle: 'ice', fist: 'fighting', toxic: 'poison',
   earth: 'ground', sky: 'flying', mind: 'psychic', insect: 'bug', stone: 'rock', spooky: 'ghost', draco: 'dragon',
   dread: 'dark', iron: 'steel', pixie: 'fairy', blank: 'normal',
 };
-const EVO_TYPE: Record<string, string> = {
+export const EVO_TYPE: Record<string, string> = {
   vaporeon: 'water', jolteon: 'electric', flareon: 'fire', espeon: 'psychic', umbreon: 'dark', leafeon: 'grass',
   glaceon: 'ice', sylveon: 'fairy', linoone: 'normal', bibarel: 'water', raticate: 'normal',
 };
@@ -297,8 +297,15 @@ function darker(hex: string) {
 
 const cache = new Map<string, string>();
 
-/** Data URL of a pixel icon (12×12 art pixels). Unknown names show the padlock. */
-export function icon(name: keyof typeof ICONS | string): string {
+let source: ((name: string) => string | null) | null = null;
+/** The new interface brings its own symbols (src/ui/theme/icons.ts); null goes back to these. */
+export const setIconSource = (f: typeof source) => { source = f; };
+
+/** Data URL of a symbol for the interface. */
+export const icon = (name: string): string => source?.(name) ?? pixelIcon(name);
+/** The pixel art itself (12×12 art pixels; unknown names show the padlock): what is drawn on the map, whatever the
+ *  interface looks like. A smooth symbol has no pixel size, so on the map it would be huge. */
+export function pixelIcon(name: keyof typeof ICONS | string): string {
   let url = cache.get(name);
   if (url) return url;
   const [shape, tint] = resolve(name);

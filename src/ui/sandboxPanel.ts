@@ -15,6 +15,7 @@ import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
 import { pics, STYLES, styleScreen } from './style/kits';
+import { ARRANGEMENTS, LOOKS as LOOKS_NEW, newUi, setNewUi, type Arrangement, type LookId } from './theme';
 import { LOOKS, lookScreen } from './style/looks/looks';
 import './style/stage.css';
 import { el, img, shield } from './dom';
@@ -36,7 +37,7 @@ export interface SandboxActions {
   newMap?(size: MapSize, kind: MapKind | null): void;
 }
 
-export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'styles' | 'lab' | 'lab2';
+export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'newui' | 'styles' | 'lab' | 'lab2';
 type Tab = SandboxTab;
 /** The tool a click on the map uses, so its button stays marked while it is on. */
 type ToolId = `place:${string}` | `build:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
@@ -68,7 +69,7 @@ export class SandboxPanel {
     this.el = el('div', 'box sb-panel');
     this.el.appendChild(el('div', 'win-title', dev ? TEXT.sb.devTitle : TEXT.sb.title));
     const bar = el('div', 'tabs');
-    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'styles', 'lab', 'lab2'] : ['units', 'players', 'tools'];
+    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'newui', 'styles', 'lab', 'lab2'] : ['units', 'players', 'tools'];
     for (const t of tabs) {
       const b = el('button', 'tab', TEXT.sb.tabs[t]);
       b.addEventListener('click', () => this.show(t));
@@ -88,7 +89,7 @@ export class SandboxPanel {
     this.buildUnits();
     this.buildPlayers();
     this.buildTools();
-    if (dev) { this.buildDev(); this.buildStyles(); this.buildLab(); this.buildLab2(); }
+    if (dev) { this.buildDev(); this.buildNewUi(); this.buildStyles(); this.buildLab(); this.buildLab2(); }
     controls.onToolEnd = () => { this.toolId = null; this.refresh(); };
     // a tap on the panel counts as touch use too, so the hints name taps, not right clicks
     this.el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.controls.touchUsed = true; }, { capture: true });
@@ -308,6 +309,14 @@ export class SandboxPanel {
   }
 
   // ---------------- DEV: the owner's open choices ----------------
+
+  /** The new interface, live: look and arrangement (owner, 2026-12-25: "try both… so that I can compare"). */
+  private buildNewUi() {
+    const p = this.pages.get('newui')!, N = TEXT.g.nui; p.appendChild(el('div', 'sb-note', N.note));
+    const pick = (look: LookId | null, arr?: Arrangement) => setNewUi(look ? { look, arr: arr ?? newUi()?.arr ?? 'console' } : null);
+    const a = this.row(p, N.use); this.opt(a, N.off, () => pick(null), () => !newUi()); for (const l of LOOKS_NEW) this.opt(a, N.looks[l], () => pick(l), () => newUi()?.look === l);
+    const b = this.row(p, N.arr); for (const k of ARRANGEMENTS) this.opt(b, N[k], () => pick(newUi()?.look ?? 'strategy', k), () => newUi()?.arr === k);
+  }
 
   /** The UI styles to choose from (owner, 2026-12-25): pictures drawn over the match, or a menu. */
   private shown = el('div', 'us-stage');

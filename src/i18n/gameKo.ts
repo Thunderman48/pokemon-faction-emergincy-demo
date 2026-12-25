@@ -306,6 +306,12 @@ export const gameKo: GameStrings = {
     kind: '전투', atk: '공격', def: '방어', spd: '속도', cmds: ['공격', '이동', '정지', '대기', '건설', '기술'], text: '앞줄을 지키고 작은 부대를 보호합니다.',
     names: { battle: '1 배틀 판', touch: '2 터치 버튼', slant: '3 기울임', compact: '4 촘촘한 창', story: '5 이야기책', dex: '6 포켓몬 도감', watch: '7 포켓치', card: '8 트레이너 카드', pc: '9 PC 박스', war: '10 작전실', console: '11 콘솔', gameboy: '12 게임보이' },
   },
+  // the new interface (src/ui/theme/)
+  nui: {
+    note: '이 창 뒤의 경기에서 실제로 작동하는 새 화면입니다. 두 배치와 세 스타일을 모두 써 보세요.', off: '현재', use: '화면', arr: '배치', console: '콘솔', corners: '모서리',
+    looks: { strategy: '전략', modern: '현대 포켓몬', shaded: '음영 픽셀' },
+    army: '군대', workers: '일꾼', nobody: '아직 없음', squads: (n: number) => `부대 ${n}개`, pokemon: (n: number) => `포켓몬 ${n}마리`, atk: '공격', def: '방어', spd: '속도', kills: '쓰러뜨림', inside: '안',
+  },
   sbMap: '새 지도', sbMapTip: '새 무작위 지도에서 샌드박스를 다시 시작합니다', sbAnyMap: '아무거나',
   sbNote: '경제, 기술, 적 기지도 여기서 작동합니다. 양쪽 모두 배치할 수 있습니다.', sbBuildings: '건물', sbRich: '자원 가득', sbAi: '적 AI',
 };

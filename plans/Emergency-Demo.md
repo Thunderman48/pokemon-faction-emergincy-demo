@@ -127,7 +127,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 
 ## Waiting for you
 
-- **UI style:** the owner says it needn't be pixel, Nintendo or Pokémon, just the best possible. Six new smooth styles (A to F) are in Dev Mode → STYLES, above the twelve pixel ones. Pick favourites; colours and details follow for those only. The home screen stays a plain list until then.
+- **The match interface:** a complete new one works in Dev Mode → NEW UI: three looks (Strategy, Modern Pokémon, Shaded pixel) in two arrangements (Console, Corners). Pick one look and one arrangement. Then it becomes the game's interface, and the title (a live battle behind the menu), ready, room, party, settings, loading and results screens follow in the same look. The 18 earlier style pictures go then. Research and the full feature list: [Game-UI.md](../research/Game-UI.md).
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 
 ## For the wiki (I didn't edit it)

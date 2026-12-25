@@ -14,3 +14,10 @@ test('every UI style file has a name in both languages', () => {
   expect(Object.keys(gameEn.styles.names).sort()).toEqual(ids);
   expect(Object.keys(gameKo.styles.names).sort()).toEqual(ids);
 });
+
+test('every symbol of the new interface has its shape', async () => {
+  const { ITEM_SYMBOL, SHAPE, STATUS_SYMBOL, SYMBOL } = await import('../src/ui/theme/shapes');
+  const { ITEM_ORDER } = await import('../src/data/itemsFx');
+  for (const o of [SYMBOL, ITEM_SYMBOL, STATUS_SYMBOL]) for (const [id, [shape, color]] of Object.entries(o)) { expect(SHAPE[shape], id).toBeTruthy(); expect(color).toMatch(/^#[0-9a-f]{6}$/); }
+  for (const i of ITEM_ORDER) expect(ITEM_SYMBOL[i], i).toBeTruthy();
+});

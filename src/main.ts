@@ -31,6 +31,8 @@ import { el } from './ui/dom';
 import type { World } from './sim/world';
 import type { NetGame } from './net/lockstep';
 import { Hud } from './ui/hud';
+import { NextHud } from './ui/theme/hud';
+import { newUi, startNewUi } from './ui/theme';
 import { Screens, type Mode, type StartOptions } from './ui/screens';
 import { SandboxPanel } from './ui/sandboxPanel';
 import { loadDmgNumbers, loadTiltShift, saveDmgNumbers, saveTiltShift, Settings, type SettingsActions } from './ui/settings';
@@ -309,8 +311,10 @@ async function main() {
     s.displayPage.prepend(layoutRow(uiAc.signal));
     return s;
   };
+  startNewUi();
+  window.addEventListener('newuichange', () => { const g = hud.guideOn, c = hud.clockSeconds; hud.dispose(); hud = makeHud(settings!); hud.guideOn = g; hud.clockSeconds = c; hud.refresh(); });
   const makeHud = (st: Settings) => {
-    const h = new Hud(hudRoot, ctx, st, controls, () => view);
+    const h = new (newUi() ? NextHud : Hud)(hudRoot, ctx, st, controls, () => view);
     h.buildingPortrait = (b) => view.buildingPortrait(b.id);
     return h;
   };

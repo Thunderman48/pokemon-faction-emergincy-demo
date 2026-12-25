@@ -116,3 +116,5 @@ What the good ones share:
 | D Lean | parallelogram | Beastieball, sport graphics | Archivo |
 | E Line | circle on a line | Mini Metro | Overpass |
 | F Quiet | one column of thin lines | Endless Space 2, Northgard | Source Sans 3 |
+
+**All later interface research is in [Game-UI.md](Game-UI.md).**

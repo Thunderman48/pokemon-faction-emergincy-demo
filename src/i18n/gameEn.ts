@@ -389,6 +389,12 @@ export const gameEn = {
     kind: 'Fighter', atk: 'ATK', def: 'DEF', spd: 'SPD', cmds: ['Attack', 'Move', 'Stop', 'Hold', 'Build', 'Skill'], text: 'Holds the front line and guards smaller squads.',
     names: { battle: '1 Battle plates', touch: '2 Touch buttons', slant: '3 Slant', compact: '4 Compact frame', story: '5 Storybook', dex: '6 Pokédex', watch: '7 Pokétch', card: '8 Trainer card', pc: '9 PC Box', war: '10 War room', console: '11 Console', gameboy: '12 Game Boy' } as Record<string, string>,
   },
+  // the new interface (src/ui/theme/)
+  nui: {
+    note: 'The new interface, working in the match behind this panel. Try both arrangements and all three looks.', off: 'Current', use: 'INTERFACE', arr: 'ARRANGEMENT', console: 'Console', corners: 'Corners',
+    looks: { strategy: 'Strategy', modern: 'Modern Pokémon', shaded: 'Shaded pixel' } as Record<string, string>,
+    army: 'Army', workers: 'Workers', nobody: 'None yet', squads: (n: number) => `${n} squads`, pokemon: (n: number) => `${n} Pokémon`, atk: 'Attack', def: 'Defense', spd: 'Speed', kills: 'Defeated', inside: 'Inside',
+  },
   sbMap: 'NEW MAP', sbMapTip: 'Starts the sandbox again on a new random map', sbAnyMap: 'Any',
   sbNote: 'Economy, skills and the enemy base work here too. Units placed for either side.', sbBuildings: 'BUILDINGS', sbRich: 'RICH', sbAi: 'ENEMY AI',
 };
