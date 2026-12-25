@@ -560,7 +560,7 @@ export const en = {
   sb: {
     title: 'SANDBOX',
     devTitle: 'DEV MODE',
-    tabs: { units: 'UNITS', players: 'PLAYERS', tools: 'TOOLS', dev: 'DEV', lab: 'LAB', lab2: 'PATHFINDING' } as Record<string, string>,
+    tabs: { units: 'UNITS', players: 'PLAYERS', tools: 'TOOLS', dev: 'DEV', styles: 'STYLES', lab: 'LAB', lab2: 'PATHFINDING' } as Record<string, string>,
     side: 'SIDE',
     sides: ['You', 'Enemy'],
     sideLong: 'Whose units you place and command',

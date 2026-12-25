@@ -127,7 +127,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 
 ## Waiting for you
 
-- **Home screen:** the six painted versions are gone (you said they look AI-made). For now it is a plain list. Next: plain versions that follow real menus closely, with a logo typeface and any background art picked by you.
+- **UI style:** pick favourites from the style catalogue (Dev Mode → STYLES, or the pictures I sent). The home screen stays a plain list until then, and is designed in the chosen style.
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 
 ## For the wiki (I didn't edit it)

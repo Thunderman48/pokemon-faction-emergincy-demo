@@ -383,6 +383,14 @@ export const gameEn = {
       'The Pokémon Lab unlocks skills and upgrades. Now take your army and destroy the enemy Command Center!',
     ],
   },
+  // the UI style catalogue (Dev Mode → STYLES)
+  styles: {
+    title: 'POKÉMON FACTIONS', stats: 'ATK 36  DEF 44', text: 'Holds the front line and guards smaller squads.', buttons: ['Train', 'Chosen', 'Pressed', 'Locked'],
+    window: 'WINDOW', colour: 'COLOUR', body: 'BODY', font: 'FONT', note: 'Try any window with any colour. Tell me the ones you like by name.',
+    designs: { thick: '1 Thick frame', thin: '2 Thin frame', double: '3 Double line', border: '4 Colour border', square: '5 Square', bars: '6 Bars', glass: '7 See-through', plates: '8 Plates', flat: '9 Flat', cut: '10 Cut corners' } as Record<string, string>,
+    hues: { red: 'Red', blue: 'Blue', teal: 'Teal', green: 'Green', gold: 'Gold', purple: 'Purple', grey: 'Grey', slate: 'Slate', brown: 'Brown', white: 'White' } as Record<string, string>,
+    bodies: { Ink: 'Dark', Navy: 'Navy', Black: 'Black', White: 'White', Cream: 'Cream' } as Record<string, string>,
+  },
   sbMap: 'NEW MAP', sbMapTip: 'Starts the sandbox again on a new random map', sbAnyMap: 'Any',
   sbNote: 'Economy, skills and the enemy base work here too. Units placed for either side.', sbBuildings: 'BUILDINGS', sbRich: 'RICH', sbAi: 'ENEMY AI',
 };

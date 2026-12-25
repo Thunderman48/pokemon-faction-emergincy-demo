@@ -561,7 +561,7 @@ export const ko: Strings = {
   sb: {
     title: '샌드박스',
     devTitle: '개발 모드',
-    tabs: { units: '유닛', players: '플레이어', tools: '도구', dev: '개발', lab: '실험', lab2: '길찾기' } as Record<string, string>,
+    tabs: { units: '유닛', players: '플레이어', tools: '도구', dev: '개발', styles: '스타일', lab: '실험', lab2: '길찾기' } as Record<string, string>,
     side: '진영',
     sides: ['나', '적'],
     sideLong: '배치하고 지휘할 쪽',

@@ -14,6 +14,9 @@ import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
+import { DESIGNS } from './style/frames';
+import { BODIES, HUES } from './style/palettes';
+import { styleSample } from './style/sample';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
 import { pokeName, TEXT } from './strings';
@@ -33,7 +36,7 @@ export interface SandboxActions {
   newMap?(size: MapSize, kind: MapKind | null): void;
 }
 
-export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'lab' | 'lab2';
+export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'styles' | 'lab' | 'lab2';
 type Tab = SandboxTab;
 /** The tool a click on the map uses, so its button stays marked while it is on. */
 type ToolId = `place:${string}` | `build:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
@@ -65,7 +68,7 @@ export class SandboxPanel {
     this.el = el('div', 'box sb-panel');
     this.el.appendChild(el('div', 'win-title', dev ? TEXT.sb.devTitle : TEXT.sb.title));
     const bar = el('div', 'tabs');
-    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'lab', 'lab2'] : ['units', 'players', 'tools'];
+    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'styles', 'lab', 'lab2'] : ['units', 'players', 'tools'];
     for (const t of tabs) {
       const b = el('button', 'tab', TEXT.sb.tabs[t]);
       b.addEventListener('click', () => this.show(t));
@@ -85,7 +88,7 @@ export class SandboxPanel {
     this.buildUnits();
     this.buildPlayers();
     this.buildTools();
-    if (dev) { this.buildDev(); this.buildLab(); this.buildLab2(); }
+    if (dev) { this.buildDev(); this.buildStyles(); this.buildLab(); this.buildLab2(); }
     controls.onToolEnd = () => { this.toolId = null; this.refresh(); };
     // a tap on the panel counts as touch use too, so the hints name taps, not right clicks
     this.el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.controls.touchUsed = true; }, { capture: true });
@@ -100,6 +103,7 @@ export class SandboxPanel {
   dispose() {
     this.ac.abort();
     this.stopTool();
+    this.shown.remove();
     this.controls.onToolEnd = null;
     this.el.remove();
   }
@@ -108,6 +112,7 @@ export class SandboxPanel {
     this.tab = t;
     for (const [k, b] of this.tabBtns) b.classList.toggle('active', k === t);
     for (const [k, p] of this.pages) p.style.display = k === t ? '' : 'none';
+    if (t === 'styles') document.body.appendChild(this.shown); else this.shown.remove();
     this.refresh();
   }
 
@@ -302,6 +307,20 @@ export class SandboxPanel {
   }
 
   // ---------------- DEV: the owner's open choices ----------------
+
+  /** The UI style catalogue (owner, 2026-12-25): any window with any colour and font, shown over the match. */
+  private shown = el('div', 'us-stage');
+  private buildStyles() {
+    const p = this.pages.get('styles')!, S = TEXT.g.styles, pick = { design: 'thick', hue: 'red', body: 'Ink', font: 'Galmuri9' };
+    const draw = () => this.shown.replaceChildren(styleSample(pick.design, pick.hue + pick.body, `'${pick.font}'`));
+    p.appendChild(el('div', 'sb-note', S.note));
+    const row = (label: string, key: keyof typeof pick, all: readonly string[], name: (k: string) => string) => { const r = this.row(p, label); for (const k of all) this.opt(r, name(k), () => { pick[key] = k; draw(); }, () => pick[key] === k); };
+    row(S.window, 'design', DESIGNS.map((d) => d.id), (k) => S.designs[k]);
+    row(S.colour, 'hue', HUES, (k) => S.hues[k]);
+    row(S.body, 'body', BODIES, (k) => S.bodies[k]);
+    row(S.font, 'font', ['Galmuri9', 'Pixelify Sans', 'Jersey 15'], (k) => k);
+    draw();
+  }
 
   private buildDev() {
     const p = this.pages.get('dev')!;

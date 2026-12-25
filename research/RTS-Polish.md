@@ -65,3 +65,15 @@ The owner rejected two rounds: first web-like pages over the game, then six pain
 - White background with one large flat shape in pink and grey, partly off the screen, and two thin lines.
 
 **StarCraft main menu:** no real picture could be opened (MobyGames, StrategyWiki, TCRF and others refuse automated reading). Nothing is built until there is one.
+
+## UI style (2026-12-25)
+
+The owner wants the interface style chosen before any screen. Real window tiles studied for how they are built (24 × 24 pixels, stretched from the corners); none are used in the game.
+
+- **PokéRogue** ([assets](https://github.com/pagefaultgames/pokerogue-assets), non-commercial licence): windows 1 to 4 are the same tile in red, teal, grey and gold. A 1-pixel near-black outline, a 3-pixel frame, a dark purple-grey body, and two or three in-between shades inside. Window 5 is grey with two cut corners. The extra thin version has a 1-pixel frame.
+- **FireRed and Emerald** ([pret](https://github.com/pret/pokefirered)): white body, light grey inner line, a coloured frame that is lighter at the top left and darker at the bottom right. FireRed has the same tile in slate, red, green and blue. Emerald also has decorated ones (flowers, candy, stone).
+- **Wargroove** (Interface In Game): cream windows with one thin dark outline; list rows are flat tan plates; the chosen row turns brown with light words. Nothing else changes.
+- **StarCraft** (a match picture): dark console panels with cut corners and thin lines. Ours is flat, without its metal.
+- **Mystery Dungeon and Diamond/Pearl:** no real picture could be opened, so designs 7 (see-through) and 5 (square) are our own in that spirit, not copies.
+
+The catalogue is in `src/ui/style/` and in Dev Mode → STYLES: ten windows, ten colours, five body colours. `tests/style.test.ts` checks that tiles use at most six colours and that all words are easy to read.

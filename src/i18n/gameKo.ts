@@ -301,6 +301,13 @@ export const gameKo: GameStrings = {
     '메가스톤으로 부대를 진화시킵니다. 먼저 커맨드 센터를 티어 2로 올리세요.',
     '포켓몬 연구소에서 기술과 업그레이드를 엽니다. 이제 군대를 이끌고 적의 커맨드 센터를 파괴하세요!',
   ] },
+  styles: {
+    title: '포켓몬 팩션', stats: '공격 36  방어 44', text: '앞줄을 지키고 작은 부대를 보호합니다.', buttons: ['훈련', '선택됨', '누름', '잠김'],
+    window: '창', colour: '색', body: '바탕', font: '글꼴', note: '어떤 창과 색이든 섞어 보세요. 마음에 드는 이름을 알려 주세요.',
+    designs: { thick: '1 두꺼운 테두리', thin: '2 얇은 테두리', double: '3 두 줄', border: '4 색 테두리', square: '5 네모', bars: '6 막대', glass: '7 비치는 창', plates: '8 판', flat: '9 평평함', cut: '10 깎은 모서리' },
+    hues: { red: '빨강', blue: '파랑', teal: '청록', green: '초록', gold: '금색', purple: '보라', grey: '회색', slate: '청회색', brown: '갈색', white: '흰색' },
+    bodies: { Ink: '어두움', Navy: '남색', Black: '검정', White: '흰색', Cream: '크림' },
+  },
   sbMap: '새 지도', sbMapTip: '새 무작위 지도에서 샌드박스를 다시 시작합니다', sbAnyMap: '아무거나',
   sbNote: '경제, 기술, 적 기지도 여기서 작동합니다. 양쪽 모두 배치할 수 있습니다.', sbBuildings: '건물', sbRich: '자원 가득', sbAi: '적 AI',
 };
