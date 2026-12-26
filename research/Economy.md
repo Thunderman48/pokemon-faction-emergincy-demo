@@ -87,7 +87,7 @@ Two or three prices joined by + are Berries + Stones + Mega Stones.
 | Snorlax | 130, 45 | 140, 45 |
 | Dubwool | 90, 30 | 80, 25 |
 | Ursaring | 90, 30 | 55, 15 |
-| Ursaluna | 180, 90 | 80, 30 |
+| Ursaluna | 180, 90 | 210, 70 (the wiki: "pretty expensive") |
 | Kangaskhan Mega | 300, 220 | 250, 130 |
 | Loudred | 70, 20 | 45, 10 |
 | Exploud | 140, 60 | 60, 20 |
@@ -126,6 +126,8 @@ Computer against computer at Normal, equal plans. Before: 16 matches. After: 32 
 - The opening, played in the browser with one action every 6 seconds: Training Grounds ready at 2:43, first fighter 3:13, first point 3:30.
 - Easy lost all 6 matches against Normal.
 
+- After Ursaluna's price was raised to fit the wiki: 12 more matches on fresh maps with random parties, median 15.2 minutes (12.0 to 22.7), all finished.
+
 ## Not reached
 
 - **Only 8 of 32 matches last 15 to 20 minutes.** About half (15) last 12 to 15. One lost big fight usually decides the match.
@@ -140,4 +142,5 @@ Tried and left out: stronger buildings and towers. They made no difference to ma
 
 - Audino and other healers are too strong in groups, even at 290 Berries. Munchlax is still strong at 220.
 - Exploud, Porygon-Z and Lopunny are weak for evolved forms, even when cheap.
-- Kangaskhan's and Zangoose's fighting strength doesn't earn a high price, though the wiki calls Kangaskhan expensive.
+- Kangaskhan and Zangoose lose to almost everything at the same price, even after getting cheaper.
+- Ursaluna: the wiki says it is pretty expensive but its high stats always pay off. At equal price they don't yet.

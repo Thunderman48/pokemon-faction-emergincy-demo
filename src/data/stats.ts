@@ -54,7 +54,7 @@ export const STATS: Record<string, UnitStats> = {
   // bruisers
   teddiursa: { base: [60, 80, 50, 50, 50, 40], cost: 95, time: 18 },
   ursaring: { base: [90, 130, 75, 75, 75, 55], evo: [55, 15] },
-  ursaluna: { base: [130, 140, 105, 45, 80, 50], evo: [80, 30] },
+  ursaluna: { base: [130, 140, 105, 45, 80, 50], evo: [210, 70] },
   kangaskhan: { base: [105, 95, 80, 40, 80, 90], cost: 200, time: 32 },
   kangaskhanMega: { base: [105, 125, 100, 60, 100, 100], evo: [250, 130] },
   whismur: { base: [64, 51, 23, 51, 23, 28], cost: 95, time: 16, range: 2.5 },
