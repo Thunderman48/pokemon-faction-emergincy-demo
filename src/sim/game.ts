@@ -833,6 +833,9 @@ export class Game {
 
   // ---- building ----
 
+  /** Trees no builder could get to. */
+  private badTrees = new Set<number>();
+
   private stepBuilder(sq: Squad, id: number) {
     const g = sq.g!, b = this.struct(id), map = this.w.map;
     if (!b || !b.construction) { this.endJob(sq); return; }
@@ -851,7 +854,11 @@ export class Game {
     }
     if (g.ph === 'tree') {
       if (!map.isTree(g.tree % map.n, Math.floor(g.tree / map.n))) { g.ph = 'go'; g.t = 0; this.startPhase(sq); return; }
-      if (!this.at(sq, this.tileRect(g.tree), 1)) return;
+      if (!this.at(sq, this.tileRect(g.tree), 1)) {
+        // (standing at a gap its body doesn't fit through: that tree is left alone, or the building would wait forever)
+        if (g.t > sec(16)) { this.badTrees.add(g.tree); g.tree = -1; g.ph = 'go'; g.t = 0; }
+        return;
+      }
       g.ph = 'chop'; g.t = g.n.cut ? 1 : sec(ECON.chopSec / Math.max(0.4, this.buildSpeed(sq))); g.n.cut = 0;
       this.faceWork(sq, this.tileRect(g.tree), true);
     } else if (g.ph === 'chop') {
@@ -909,7 +916,7 @@ export class Game {
         for (let i = Math.floor(cx) - r; i <= Math.floor(cx) + r; i++) {
           if (Math.max(Math.abs(i - Math.floor(cx)), Math.abs(j - Math.floor(cy))) !== r || !map.isTree(i, j) || !map.inPlay(i, j)) continue;
           const k = j * n + i;
-          if (taken.has(k) || !mask[k]) continue;
+          if (taken.has(k) || this.badTrees.has(k) || !mask[k]) continue;
           const d = dist2(i + 0.5, j + 0.5, cx, cy) + 0.3 * dist2(i + 0.5, j + 0.5, sq.x, sq.y);
           if (d < bd) { bd = d; best = k; }
         }

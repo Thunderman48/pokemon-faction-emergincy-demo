@@ -36,6 +36,8 @@ export class Ai {
   private scouts = new Set<number>();
   /** Enemy buildings it has seen (id → place), and the most the enemy army it saw was worth. */
   private seen = new Map<number, Struct>();
+  /** The most the enemy army it has seen lately was worth. */
+  private threatSeen = 0;
   /** For checks: what it last wanted to build. */
   wants = '';
 
@@ -73,6 +75,7 @@ export class Ai {
   private think() {
     for (const b of this.g.structs) if (b.team !== this.team && this.fog.visibleAt(b.x + b.w / 2, b.y + b.h / 2)) this.seen.set(b.id, b);
     for (const [id, b] of this.seen) if (!this.g.struct(id) && this.fog.visibleAt(b.x + b.w / 2, b.y + b.h / 2)) this.seen.delete(id);
+    this.threatSeen = Math.max(this.threatSeen * Math.pow(0.985, this.lv.thinkSec / 1.2), this.worth(this.foes()));
     const ws = this.w.squads.filter((s) => s.team === this.team && worker(s)), bases = this.structs('command');
     if (!bases.length) return;
     this.workers(ws, bases);
@@ -84,8 +87,9 @@ export class Ai {
 
   private workers(ws: Squad[], bases: Struct[]) {
     const mines = this.structs('mine'), jobs = (r: string) => ws.filter((s) => (s.g!.job?.k === 'gather' && s.g!.job.res === r) || (s.g!.job?.k !== 'gather' && s.g!.back?.k === 'gather' && s.g!.back.res === r)).length;
-    const wantStone = Math.max(this.sec < 40 ? 1 : 2, Math.round(ws.length * (this.res[1] > 500 ? 0.1 : this.res[1] > 260 ? 0.2 : 0.32)));
-    const wantMega = Math.min(mines.length * (this.lv.thinkSec < 1 ? 3 : 2), Math.round(ws.length * 0.35));
+    // (Stones and Mega Stones by need: more hands when short, fewer when they lie around)
+    const pile = this.res[1], wantStone = Math.max(1, Math.round(ws.length * (pile > 450 ? 0.02 : pile > 300 ? 0.07 : pile > 160 ? 0.14 : pile > 70 ? 0.22 : 0.28)));
+    const wantMega = Math.min(mines.length * (this.lv.thinkSec > 2 ? 2 : 3), Math.round(ws.length * (this.res[2] > 220 ? 0.1 : this.res[2] > 90 ? 0.2 : 0.28)));
     const have = { stone: jobs('stone'), mega: jobs('mega'), berry: jobs('berry') };
     const send = (s: Squad, r: 'berry' | 'stone' | 'mega') => {
       const at = r === 'mega' && mines.length ? mines[have.mega % mines.length] : null, near = this.closest(bases, s);
@@ -126,6 +130,7 @@ export class Ai {
 
   /** The build order: the first goal not met yet that makes sense now. */
   private buildings(ws: Squad[], bases: Struct[]) {
+    if (this.crisis()) this.saving = null;
     if (this.w.tick - this.lastPlace < 6 * T || ws.some((s) => s.g!.job?.k === 'place')) return;
     const n = (k: BuildKey) => this.structs(k, false).length, sec = this.sec, army = this.army().length;
     const goals: [BuildKey, boolean, P?][] = [
@@ -134,18 +139,25 @@ export class Ai {
       ['mine', n('mine') < 1 && this.pointFree() !== null],
       ['lab', n('lab') < 1 && army >= 2],
       ['campfire', n('campfire') < Math.ceil(ws.length / 7)],
+      // (a second base when the bushes at home are taken, a third when they thin out; not while the enemy is at the door)
+      ['command', sec > this.lv.expandAt && n('command') < (sec > this.lv.expandAt + 420 ? 3 : 2) && ws.length > 9 && army >= 3 && this.threatSeen < this.worth(this.army()) * 1.6, this.expansion()],
       ['storehouse', n('storehouse') < 1 && sec > 150 && this.stonesFar(bases) !== null, this.stonesFar(bases) ?? undefined],
       ['mine', this.pointFree() !== null && n('mine') < (this.lv.thinkSec > 2 ? 2 : 5)],
-      ['training', n('training') < Math.min(this.lv.trainers, 1 + Math.floor(sec / 240)) && this.res[0] > 300],
-      ['command', sec > this.lv.expandAt && n('command') < (sec > 900 ? 3 : 2) && ws.length > 9, this.expansion()],
+      ['training', n('training') < Math.min(this.lv.trainers, 1 + Math.floor(sec / (this.lv.waveGap < 60 ? 130 : 240))) && this.res[0] > (this.lv.waveGap < 60 ? 160 : 300)],
       ['center', n('center') < 1 && sec > 330],
-      ['watchtower', n('watchtower') < Math.min(3, Math.floor(sec / 280)), this.front(9)],
+      ['watchtower', n('watchtower') < Math.min(4, Math.floor(sec / 240)) + (this.res[1] > 320 ? 2 : 0) + (this.threatSeen > this.worth(this.army()) * 1.15 && sec > 240 ? 1 : 0), n('watchtower') % 2 && bases.length > 1 ? { x: bases[1].x + 2, y: bases[1].y + 6 } : this.front(7)],
       ['altar0', this.tier >= 4 && n('altar0') < 1 && this.hasHero('regigigas')],
       ['altar1', this.tier >= 5 && n('altar1') < 1 && this.hasHero('arceus')],
       ['converter', this.tier >= 4 && n('converter') < 1 && this.res[1] > 700],
     ];
+    const next = TIER_UP[this.tier + 1], need = new Set<BuildKey>(['campfire', 'training', 'mine', 'lab', 'command']);
+    // (a tier that is due comes before anything that isn't needed to live)
+    const due = !!next && this.tier < this.lv.maxTier && sec > 225 + this.lv.tierDelay && sec - this.lastTier > this.lv.tierDelay + 75 && army >= 2 && !this.g.tierProblem(this.team);
+    const crisis = this.crisis();
     for (const [key, want, at] of goals) {
       if (!want || this.tier < BUILDINGS[key].tier) continue;
+      if (crisis && key !== 'training' && key !== 'watchtower' && key !== 'campfire') continue;
+      if (due && key !== 'campfire' && key !== 'command' && (!need.has(key) || n(key) >= (key === 'lab' ? 1 : key === 'training' && this.lv.waveGap < 60 ? 3 : 2))) { this.wants = 'tier'; this.saving = next.cost; return; }
       this.wants = key;
       const cost = BUILDINGS[key].cost;
       if (!this.can(cost)) { if (key === 'command' || key === 'mine' || key === 'campfire' || key === 'training') this.saving = cost; return; }
@@ -162,6 +174,8 @@ export class Ai {
   }
   /** Keeps this much back from the army for the next building. */
   private saving: Cost3 | null = null;
+  /** The enemy army seen lately is clearly stronger: everything goes into fighters and towers, nothing is saved. */
+  private crisis() { return this.sec > 200 && this.threatSeen > 300 && this.threatSeen > this.worth(this.army()) * 1.35; }
   private hasHero(id: string) { return this.g.rules.parties[this.team].slots.some((s) => s.species === id); }
 
   private pointFree(): P | null {
@@ -243,7 +257,7 @@ export class Ai {
     }
     // tiers
     const cc = bases[0], next = TIER_UP[this.tier + 1];
-    if (next && this.tier < this.lv.maxTier && !this.g.tierProblem(this.team) && this.structs('training').length && this.sec - this.lastTier > this.lv.tierDelay + 45 && (this.army().length >= 2 + this.tier || this.res[0] > 900)) {
+    if (next && !this.crisis() && this.tier < this.lv.maxTier && !this.g.tierProblem(this.team) && this.structs('training').length && this.sec - this.lastTier > this.lv.tierDelay + 45 && this.sec > 200 + this.lv.tierDelay && (this.army().length >= 2 + this.tier || this.res[0] > 900)) {
       if (this.can(next.cost)) { this.issue({ t: 'tierUp', b: cc.id }); this.lastTier = this.sec; this.saving = null; }
       else if (this.army().length >= 3 + 2 * this.tier && !this.saving) this.saving = next.cost;
     }
@@ -313,8 +327,11 @@ export class Ai {
 
   // ---------------------------------------------------------------- the army
 
+  /** A point the whole army goes and takes (Dawn of War), when one squad alone would be lost. */
+  private prize: P | null = null;
   /** Where the army waits: before the base, at a captured point if there is one that way. */
   private muster(): P {
+    if (this.prize) return { x: this.prize.x + 0.5, y: this.prize.y + 0.5 };
     let best = this.front(11), bd = -Infinity;
     for (const p of this.g.points) if (p.team === this.team && this.g.structs.some((b) => b.team === this.team && b.kind === 'mine' && Math.abs(b.x - p.x) < 3 && Math.abs(b.y - p.y) < 3)) { const d = -d2(p, this.foe) - d2(p, this.home) * 0.8; if (d > bd && d2(p, this.home) < 700) { bd = d; const f = Math.sqrt(d2(p, this.foe)); best = { x: p.x + ((this.foe.x - p.x) / f) * 3, y: p.y + ((this.foe.y - p.y) / f) * 3 }; } }
     const [i, j] = this.w.nearestWalkable(Math.floor(best.x), Math.floor(best.y));
@@ -338,10 +355,19 @@ export class Ai {
     const danger = foes.filter((f) => canAttack(f.species) && mine.some((b) => rectDist(f.x, f.y, b) < 11));
     if (danger.length) {
       const at = danger.reduce((a, f) => (d2(f, this.home) < d2(a, this.home) ? f : a)), near = army.filter((s) => this.mode !== 'attack' || d2(s, at) < d2(s, this.foe) || danger.length > 2);
-      const strong = this.worth(near), threat = this.worth(danger);
-      if (near.length && (strong > threat * 0.45 || d2(at, this.home) < 250)) {
+      const strong = this.worth(near), threat = this.worth(danger), base = this.structs('command')[0], towers = mine.filter((b) => b.kind === 'watchtower' && !b.construction && rectDist(at.x, at.y, b) < 9).length;
+      // (fight together or not at all: single squads sent into a whole army are only lost. Too weak, they gather behind the
+      // Command Center, where they reinforce for free, and come out when there are enough of them or it is about to fall)
+      const go = strong + towers * 150 > threat * 0.62 || !!base && base.hp < base.maxHp * 0.45;
+      if (near.length && go) {
         this.order(near.filter((s) => !s.engaged), { t: 'attackMove', squads: [], x: quant(at.x), y: quant(at.y) }, `def:${Math.round(at.x / 4)}:${Math.round(at.y / 4)}`);
         if (this.mode === 'attack' && danger.length > 2) this.mode = 'gather';
+        return;
+      }
+      if (near.length && threat > 250) {
+        const h = base ? { x: base.x + base.w / 2, y: base.y + base.h / 2 } : this.home, l = Math.sqrt(d2(h, at)) || 1, [i, j] = this.w.nearestWalkable(Math.floor(h.x + ((h.x - at.x) / l) * 6), Math.floor(h.y + ((h.y - at.y) / l) * 6));
+        this.order(near.filter((s) => d2(s, { x: i + 0.5, y: j + 0.5 }) > 16), { t: 'moveOnly', squads: [], x: i + 0.5, y: j + 0.5 }, `hold:${i >> 2}:${j >> 2}`);
+        if (this.mode === 'attack') this.mode = 'gather';
         return;
       }
     }
@@ -352,7 +378,8 @@ export class Ai {
     const want = this.g.points.filter((p, k) => p.team !== this.team && !this.g.structs.some((b) => b.point === k) && !foes.some((f) => canAttack(f.species) && d2(f, p) < 80)).sort((a, b) => d2(a, this.home) - d2(b, this.home));
     if (want.length && army.length >= (this.sec > 200 ? 2 : 1) && this.scouts.size < (this.lv.thinkSec < 1 && army.length > 5 ? 2 : 1) && this.mode !== 'attack') {
       const p = want[this.scouts.size] ?? want[0], s = [...main].filter((q) => !q.engaged).sort((a, b) => d2(a, p) - d2(b, p))[0];
-      if (s) this.scouts.add(s.id);
+      // (alone only where no army has been seen lately, or close to home; else the whole army goes, below)
+      if (s && (this.threatSeen < s.g!.value * 1.3 || d2(p, this.home) < 420)) this.scouts.add(s.id);
     }
     let k = 0;
     for (const id of [...this.scouts]) {
@@ -361,12 +388,14 @@ export class Ai {
       if (d2(s, { x: p.x + 0.5, y: p.y + 0.5 }) > 3) this.order([s], { t: 'attackMove', squads: [], x: p.x + 0.5, y: p.y + 0.5 }, `cap:${p.x}:${p.y}`);
     }
     const group = army.filter((s) => !this.scouts.has(s.id)), worth = this.worth(group);
+    this.prize = this.mode === 'gather' && group.length >= 3 && worth > this.threatSeen * 1.1 ? want.find((p) => d2(p, this.home) < d2(p, this.foe) * 1.6) ?? null : null;
     // ---- waves
-    const need = this.lv.firstWave + this.lv.waveGrowth * this.waves, m = this.muster();
+    // (late in a long match nobody waits for ever: the bar comes down, and after four quiet minutes it goes anyway)
+    const late = this.sec > 1080 ? Math.max(0.45, 1 - (this.sec - 1080) / 900) : 1, need = (this.waves ? this.lv.firstWave + this.lv.waveGrowth * (this.waves - 1) : this.lv.raid) * late, tired = this.sec > 900 && this.sec - this.lastWave > 240, m = this.muster();
     if (this.mode === 'gather') {
       this.order(group.filter((s) => d2(s, m) > 30), { t: 'attackMove', squads: [], x: quant(m.x), y: quant(m.y) }, `mus:${Math.round(m.x)}:${Math.round(m.y)}`);
       const together = group.filter((s) => d2(s, m) < 120).length >= group.length * 0.7;
-      if (group.length >= 3 && together && worth >= need && this.sec - this.lastWave > this.lv.waveGap) { this.mode = 'attack'; this.waves++; this.lastWave = this.sec; this.aim = null; }
+      if (group.length >= 3 && together && worth >= need && (worth > this.threatSeen * 1.05 || this.res[0] > 900 || tired) && this.sec - this.lastWave > this.lv.waveGap) { this.mode = 'attack'; this.waves++; this.lastWave = this.sec; this.aim = null; }
     } else if (this.mode === 'attack') {
       if (!group.length) { this.mode = 'gather'; this.lastWave = this.sec; return; }
       const c = this.centre(group), near = foes.filter((f) => d2(f, c) < 190), towers = [...this.seen.values()].filter((b) => b.kind === 'watchtower' && !b.construction && rectDist(c.x, c.y, b) < 9).length;

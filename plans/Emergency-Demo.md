@@ -27,11 +27,11 @@ Each line is something I decided alone. If you don't like one, say so and I'll c
 
 | What | Choice | Why |
 |---|---|---|
-| Start | 60 Berries, 60 Stones, 4 worker squads | One worker squad at once, like StarCraft. 50 was too few: upkeep took the first Berry before you could click. |
-| Load per trip (full squad) | 15 Berries, 11 Stones, 9 Mega Stones | Aims for matches of about 8–20 minutes |
-| Bushes | Hold 520 Berries, 26 grow back a minute | You need more bushes as you grow |
-| Rocks | 450, 800 or 1,300 Stones by size, then gone | Pushes you to expand |
-| Upkeep | 5 Berries a minute for a first form, 7 middle, 10 final or no evolution, 40 Mega, 60 Regigigas, 90 Arceus, 2 for workers; +1.5 % for each squad you own | The wiki says it rises a little with each squad |
+| Start | 100 Berries, 60 Stones, no workers | Owner's answer |
+| Load per trip (full squad) | 12 Berries, 8 Stones, 5 Mega Stones | Retuned 2026-12-26, see `research/Economy.md` |
+| Bushes | Hold 640 Berries, 32 grow back a minute | You need more bushes as you grow |
+| Rocks | 160, 280 or 450 Stones by size, then gone | Pushes you to expand |
+| Upkeep | 5 Berries a minute for a first form, 7 middle, 10 final or no evolution, 40 Mega, 60 Regigigas, 90 Arceus, 2 for workers; +4 % for each squad you own | The wiki says it rises a little with each squad |
 | Capture | A squad stands within 2.6 tiles for 8 seconds; a mine on the point locks it | Dawn of War |
 | Cancelling | A building gives back 75 %, a queue everything | StarCraft |
 | Queue | 5 long | StarCraft |
@@ -128,6 +128,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 ## Waiting for you
 
 - **The match interface:** the style will be pixel (owner, 2026-12-26). Eight pixel styles work in Dev Mode → NEW UI, each in two arrangements (Console, Corners): 1 Carved stone, 2 Navy plate, 3 Wood and paper, 4 Black and gold, 5 War machine, 6 Battle banner, 7 Tactics grid, 8 Black and White. Pick one, and one arrangement. Then it becomes the game's interface, and the title (a live battle behind the menu), ready, room, party, settings, loading and results screens follow in the same style. Research and the full feature list: [Game-UI.md](../research/Game-UI.md).
+- **Economy (2026-12-26):** growing first is too safe, healers are too strong in groups, and some final forms are too weak. Price can't fix these; the list is at the end of `research/Economy.md`.
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 
 ## For the wiki (I didn't edit it)
