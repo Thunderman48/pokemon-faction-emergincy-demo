@@ -1,5 +1,5 @@
 // What each Pokémon is worth for its price: every one fights every other with armies of the SAME total cost on open ground.
-//   STAGE=first|evolved PATCH=numbers.json WORTH=900 SHARD=0/4 npx vitest run --config scripts/aivai.config.ts scripts/value.test.ts
+//   STAGE=first|evolved (or LIST=audinoMega,snorlax,...) PATCH=numbers.json WORTH=900 SHARD=0/4 npx vitest run --config scripts/aivai.config.ts scripts/value.test.ts
 // Mega Stones count as MEGA Berries each (default 2.5). Prints for each pair how much more of its cost the first keeps, as
 // an army of its own kind and as half of a mixed army; scripts/value-report.mjs adds them up. Healers and helpers can only be judged in the mixed army.
 import { readFileSync } from 'node:fs';
@@ -16,12 +16,12 @@ const merge = (to: Record<string, unknown>, from: Record<string, unknown>) => { 
 if (env.PATCH) { const all: Record<string, unknown> = { ECON, STATS, STAGE_POWER }; for (const [k, v] of Object.entries(JSON.parse(readFileSync(env.PATCH, 'utf8')))) if (all[k]) merge(all[k] as Record<string, unknown>, v as Record<string, unknown>); }
 const MEGA = Number(env.MEGA ?? 2.5), WORTH = Number(env.WORTH ?? 1000);
 /** Everything paid for a squad of this form, in Berries. */
-const price = (id: string): number => { const l = DATA.species[id].line; let c = STATS[l[0]].cost ?? 0; const path = l[0] === 'eevee' && id !== 'eevee' ? [id] : l.slice(1, l.indexOf(id) + 1); for (const f of path) { const e = STATS[f].evo; if (e) c += e[0] + e[1] * MEGA; } return c; };
+const price = (id: string): number => { const mega = DATA.species[id].megaOf, e0 = STATS[id].evo; if (mega && e0) return price(mega) + e0[0] + e0[1] * MEGA; const l = DATA.species[id].line; let c = STATS[l[0]].cost ?? 0; const path = l[0] === 'eevee' && id !== 'eevee' ? [id] : l.slice(1, l.indexOf(id) + 1); for (const f of path) { const e = STATS[f].evo; if (e) c += e[0] + e[1] * MEGA; } return c; };
 
 test('value', () => {
   const firsts = partyChoices('free').filter((s) => DATA.species[s].class !== 'worker');
   const lines = firsts.flatMap((s) => (s === 'eevee' ? DATA.species[s].evolves : [DATA.species[s].line[DATA.species[s].line.length - 1]]));
-  const pool = env.STAGE === 'evolved' ? [...new Set(lines)].filter((s) => !DATA.species[s].megaOf) : firsts;
+  const pool = env.LIST ? env.LIST.split(',') : env.STAGE === 'evolved' ? [...new Set(lines)].filter((s) => !DATA.species[s].megaOf) : firsts;
   const def = buildMatchMap({ parties: [defaultParty(), defaultParty()] }, { seed: 6, size: 'small', kind: 'lake' });
   const m = new Match(def, 5), w = m.world;
   // the widest open ground on the map, away from both bases
@@ -43,8 +43,11 @@ test('value', () => {
   let k = 0;
   const say = (kind: string, a: string, b: string, v: () => number) => { if (k++ % parts === part) console.log('PAIR', kind, a, b, v().toFixed(3)); };
   for (const s of pool) if (part === 0) console.log('PRICE', s, DATA.species[s].class, Math.round(price(s)));
+  // (ONLY=audino,ursaluna: just the pairs with one of these, to look at a few quickly)
+  const only = env.ONLY?.split(',');
   for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) {
     const [a, b] = [pool[i], pool[j]];
+    if (only && !only.includes(a) && !only.includes(b)) continue;
     say('alone', a, b, () => score(fill([a], WORTH), fill([b], WORTH)));
     say('mixed', a, b, () => score([...fill([a], WORTH / 2), ...fill(friend, WORTH * 0.6)], [...fill([b], WORTH / 2), ...fill(friend, WORTH * 0.6)]));
   }

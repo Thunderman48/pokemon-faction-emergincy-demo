@@ -19,6 +19,8 @@ export interface UnitStats {
   atkMul?: number;
   /** Heals the lowest-HP ally near instead of attacking when someone is hurt (wiki: "Its default heal"). */
   healer?: true;
+  /** Own share on that default heal (default 1); its skills heal what the wiki says. */
+  healMul?: number;
 }
 
 export const STAGE_POWER = {
@@ -54,29 +56,29 @@ export const STATS: Record<string, UnitStats> = {
   // bruisers
   teddiursa: { base: [60, 80, 50, 50, 50, 40], cost: 95, time: 18 },
   ursaring: { base: [90, 130, 75, 75, 75, 55], evo: [55, 15] },
-  ursaluna: { base: [130, 140, 105, 45, 80, 50], evo: [210, 70] },
+  ursaluna: { base: [130, 140, 105, 45, 80, 50], evo: [210, 70], hpMul: 1.65, atkMul: 1.4 },
   kangaskhan: { base: [105, 95, 80, 40, 80, 90], cost: 200, time: 32 },
   kangaskhanMega: { base: [105, 125, 100, 60, 100, 100], evo: [250, 130] },
   whismur: { base: [64, 51, 23, 51, 23, 28], cost: 95, time: 16, range: 2.5 },
   loudred: { base: [84, 71, 43, 71, 43, 48], evo: [45, 10], range: 2.5 },
-  exploud: { base: [104, 91, 63, 91, 73, 68], evo: [60, 20], range: 3 },
+  exploud: { base: [104, 91, 63, 91, 73, 68], evo: [60, 20], range: 3, hpMul: 1.15, atkMul: 1.05 },
   zangoose: { base: [73, 115, 60, 60, 60, 90], cost: 145, time: 25 },
   // supporters
   happiny: { base: [100, 5, 5, 15, 65, 30], cost: 150, time: 18, range: 4, hpMul: 0.6, atkMul: 2, healer: true },
-  chansey: { base: [250, 5, 5, 35, 105, 50], evo: [90, 30], range: 4, hpMul: 0.45, atkMul: 1.4, healer: true },
-  blissey: { base: [255, 10, 10, 75, 135, 55], evo: [170, 70], range: 5, hpMul: 0.5, healer: true },
-  audino: { base: [103, 60, 86, 60, 86, 50], cost: 290, time: 25, range: 4, healer: true },
-  audinoMega: { base: [103, 60, 126, 80, 126, 50], evo: [180, 90], range: 5, healer: true },
+  chansey: { base: [250, 5, 5, 35, 105, 50], evo: [90, 30], range: 4, hpMul: 0.45, atkMul: 1.4, healer: true, healMul: 0.7 },
+  blissey: { base: [255, 10, 10, 75, 135, 55], evo: [170, 70], range: 5, hpMul: 0.5, healer: true, healMul: 0.6 },
+  audino: { base: [103, 60, 86, 60, 86, 50], cost: 240, time: 25, range: 4, healer: true, healMul: 0.35 },
+  audinoMega: { base: [103, 60, 126, 80, 126, 50], evo: [180, 90], range: 5, healer: true, healMul: 0.4 },
   // ranged dealers
   porygon: { base: [65, 60, 70, 85, 75, 40], cost: 135, time: 20, range: 5, hpMul: 0.75 },
   porygon2: { base: [85, 80, 90, 105, 95, 60], evo: [50, 15], range: 5.5, hpMul: 0.75 },
-  porygonZ: { base: [85, 80, 70, 135, 75, 90], evo: [60, 25], range: 6, hpMul: 0.7 },
+  porygonZ: { base: [85, 80, 70, 135, 75, 90], evo: [60, 25], range: 6, hpMul: 0.7, atkMul: 1.3 },
   castform: { base: [70, 70, 70, 70, 70, 70], cost: 120, time: 20, range: 5, hpMul: 0.85 },
   // assassins
   zigzagoon: { base: [38, 30, 41, 30, 41, 60], cost: 55, time: 13, hpMul: 1.1, atkMul: 1.35, move: 3.4 },
   linoone: { base: [78, 70, 61, 50, 61, 100], evo: [65, 20], move: 4 },
   buneary: { base: [55, 66, 44, 44, 56, 85], cost: 90, time: 16 },
-  lopunny: { base: [65, 76, 84, 54, 96, 105], evo: [60, 20], move: 3.7 },
+  lopunny: { base: [65, 76, 84, 54, 96, 105], evo: [60, 20], move: 3.7, atkMul: 1.25 },
   lopunnyMega: { base: [65, 136, 94, 54, 96, 135], evo: [220, 110], move: 4 },
   rattata: { base: [30, 56, 35, 25, 35, 72], cost: 50, time: 9, move: 3.4 },
   raticate: { base: [55, 81, 60, 50, 70, 97], evo: [65, 15], move: 3.7 },

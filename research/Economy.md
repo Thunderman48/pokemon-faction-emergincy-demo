@@ -74,7 +74,7 @@ Two or three prices joined by + are Berries + Stones + Mega Stones.
 | Kangaskhan | 240 | 200 |
 | Zangoose | 180 | 145 |
 | Happiny | 100 | 150 |
-| Audino | 170 | 290 |
+| Audino | 170 | 240 (290 until its healing was lowered, see Strength) |
 | Porygon | 130 | 135 |
 | Castform | 140 | 120 |
 | Zigzagoon | 70 | 55 |
@@ -138,9 +138,26 @@ Computer against computer at Normal, equal plans. Before: 16 matches. After: 32 
 
 Tried and left out: stronger buildings and towers. They made no difference to match length (13.3 and 13.4 minutes), and they are strength, not price.
 
-## For the owner: price can't fix these
+## Strength (owner allowed it, 2026-12-26)
 
-- Audino and other healers are too strong in groups, even at 290 Berries. Munchlax is still strong at 220.
-- Exploud, Porygon-Z and Lopunny are weak for evolved forms, even when cheap.
-- Kangaskhan and Zangoose lose to almost everything at the same price, even after getting cheaper.
-- Ursaluna: the wiki says it is pretty expensive but its high stats always pay off. At equal price they don't yet.
+Price alone couldn't fix these, so their fighting strength changed in `src/data/stats.ts`. The real base stats and every skill amount in the wiki stay as they were; only each form's own share of HP, attack and the basic heal changed. Score: how much more of its cost it keeps than others in mixed armies of equal price, evolved forms. 0 is fair.
+
+| | Change | Score before | After |
+|---|---|---|---|
+| Audino | basic heal 35 %, price 290 to 240 | +0.78 | +0.32 |
+| Mega Audino | basic heal 40 % | +0.59 | +0.17 |
+| Blissey | basic heal 60 % (Chansey 70 %) | +0.47 | +0.12 |
+| Ursaluna | HP +65 %, attack +40 % | -0.39 | +0.05; won 15 of 20 matchups alone, before 0 |
+| Exploud | HP +15 %, attack +5 % | -0.06 | +0.11; alone from -0.30 to -0.15 |
+| Porygon-Z | attack +30 % | -0.20 | -0.05 |
+| Lopunny | attack +25 % | -0.29 | -0.29; alone from -0.19 to +0.03 |
+
+Happiny and Sylveon were not too strong and stay. Full matches afterwards, 36 on fresh maps: medians 16.2, 15.5 and 15.3 minutes; 34 finished within 32 minutes. (In the first 24, Audino still healed 45 % and cost 250.)
+
+## Still open, for the owner
+
+- Audino swings: weak against first forms (-0.43), still a bit strong against evolved ones (+0.32). One heal number can't fix both.
+- Mega Lopunny loses every matchup at its price; Mega Kangaskhan too when alone, but is fair in a mixed army.
+- Munchlax is still strong at 220: 12 of 13 matchups.
+- Kangaskhan and Zangoose are weak as first purchases but win most matchups against evolved forms of the same price.
+- Assassins (Lopunny, Jolteon, Raticate) do badly in a big mixed fight. The arena only has them walk in from the front, so this may not be a real weakness.

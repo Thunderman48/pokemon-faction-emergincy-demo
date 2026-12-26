@@ -790,7 +790,7 @@ export class SkillFx {
     if (!STATS[sq.species]?.healer || this.has(sq, 'atkOff') || sq.g!.passive === 'pixilate') return;
     const o = this.lowest(sq, sq.range + 2, 0.97);
     if (!o) return;
-    this.heal(o, this.baseHit(sq) * sq.members.length * 1.1 * (this.big(o) ? 0.6 : 1), sq);
+    this.heal(o, this.baseHit(sq) * sq.members.length * 1.1 * (STATS[sq.species].healMul ?? 1) * (this.big(o) ? 0.6 : 1), sq);
     for (const m of sq.members) { m.cooldown = Math.max(m.cooldown, 16); if (m.atkStart < this.w.tick - 14) { m.atkStart = this.w.tick; m.hitTick = -1; m.atkScale = 1; if (o !== sq) { m.fx = o.x - m.x; m.fy = o.y - m.y; } } }
   }
 
