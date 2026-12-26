@@ -13,7 +13,7 @@ import { Hud } from '../hud';
 import { icon } from '../icons';
 import { itemIcon, itemName } from '../production';
 import { pokeName, TEXT } from '../strings';
-import { symbolOf, themedIcon } from './icons';
+import { RECIPE, symbolOf, themedIcon } from './icons';
 import { newUi } from './index';
 
 const QUEUE = 5;
@@ -89,8 +89,10 @@ export class NextHud extends Hud {
       if (!c) return;
       const b = this.slots[i], s = symbolOf(c.icon);
       b.dataset.kind = c.icon.startsWith('poke:') ? 'face' : c.place ? 'pic' : 'sym';
-      if (s) b.style.setProperty('--tone', s[1]);
-      if (s && newUi()?.look === 'modern') b.querySelector<HTMLImageElement>('.slot-icon')!.src = themedIcon(c.icon, 'modern', true)!;
+      // (plain orders are pale: as a button's colour a deeper blue-grey, so the white symbol shows)
+      if (s) b.style.setProperty('--tone', s[1] === '#dfe7ee' ? '#6f7f98' : s[1]);
+      const look = newUi()?.look;
+      if (s && look && RECIPE[look].tile) b.querySelector<HTMLImageElement>('.slot-icon')!.src = themedIcon(c.icon, look, true)!;
     });
   }
 

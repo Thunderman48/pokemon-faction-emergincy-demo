@@ -69,6 +69,25 @@ From studying the screens themselves, not from an article:
 
 **Shaded pixel** (Sea of Stars, Songs of Conquest, Triangle Strategy, Octopath Traveler II, from their Steam pages): the interface is calm and dark although the world is rich. Songs of Conquest: violet-black panels with grey carved stone corners, thin resource bar, unit pictures with a number under them. Sea of Stars: navy plates with an exact one-pixel light edge and dark outline, pixel lettering in capitals, warm health bars. Triangle Strategy: header strips, thin lines, the chosen row filled with light.
 
+## The eight pixel styles (2026-12-26)
+
+The owner: "Let's just do the style as a pixel style, make many pixel styles for me to choose from." Same structure in all; each after a real pixel game. Seen on their Steam pages, except StarCraft (six original and remastered pictures in [Mic](https://mic.com/articles/172288/star-craft-remastered-see-how-the-remaster-compares-to-the-original-in-6-screenshots)) and Black/White (pictures in Nintendo's manual).
+
+| Style | Game | What it really does, and what I took |
+|---|---|---|
+| Carved stone | Songs of Conquest | violet-black panels, grey stone corners, number under each unit |
+| Navy plate | Sea of Stars | one exact light line on navy, capitals, thin health bar with the number above it |
+| Wood and paper | Stardew Valley | orange planks with jointed, nailed corners round tan paper; dark brown words; name on a plaque |
+| Black and gold | Blasphemous | hair-thin gold lines, chased corners, old-style letters for names only, deep red |
+| War machine | StarCraft: Brood War | bolted steel round black screens, **all symbols in one yellow**, green names and numbers, health in small blocks |
+| Battle banner | Wargroove | chipped pale stone with a heavy outline, cream inside, plum ribbon with the name, health in tenths |
+| Tactics grid | Into the Breach | flat blue-black with one slate line, name on a slate tab, one corner cut, health in blocks, amber for what is chosen |
+| Black and White | Pokémon Black / White | black plates with a cut corner on white squared paper, slanted ends, red |
+
+**What makes them different:** material, corner, lettering, how the name is presented, the health bar and how symbols are shaded. In grey and at half size all eight can still be told apart.
+
+**Learned while building:** thin pixel letters need a second pixel of width on dark grounds; light panels need their own darker warning and money colours; a white symbol needs a deep button behind it.
+
 ## Everything the interface must hold
 
 Taken from the code and the wiki. Nothing may be missing.

@@ -1006,11 +1006,9 @@ All sounds are original and made in code (`src/client/audio.ts`); no recordings 
 ## Fonts
 
 - **Galmuri 9** (Korean text): by Lee Minseo (quiple), [github.com/quiple/galmuri](https://github.com/quiple/galmuri), SIL Open Font License 1.1. Bundled in `public/fonts/galmuri/` with its license (`OFL.txt`).
-- **Galmuri 7, 11, 11 Bold and 14** (UI styles in Dev Mode): the same author, source and license, in the same folder.
-- **Silkscreen** (UI styles): by Jason Kottke, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1. `public/fonts/silkscreen/`.
-- **Press Start 2P** (UI styles): by CodeMan38, © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1. `public/fonts/pressstart2p/`.
-- **VT323** (UI styles): by Peter Hull, © 2011 The VT323 Project Authors, SIL Open Font License 1.1. `public/fonts/vt323/`.
-- **Smooth typefaces** (UI styles in Dev Mode, `public/fonts/ui/`, licence texts in `LICENSES.txt`), all SIL Open Font License 1.1: **Alegreya Sans SC** by Juan Pablo del Peral (Huerta Tipográfica); **Barlow Semi Condensed** by Jeremy Tribby; **Spectral** and **Spectral SC** by Production Type; **Archivo** by Omnibus-Type; **Overpass** by Delve Withrington, Dave Bailey, Thomas Jockin and others for Red Hat; **Source Sans 3** by Paul D. Hunt for Adobe.
-- **Symbols of the new interface** (`src/ui/theme/shapes.ts`, 84 shapes, named there): from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured, and redrawn as pixels for the shaded look. Its lettering is Source Sans 3, Barlow Semi Condensed and Galmuri (below and above).
-- **Interface icons** (UI styles in Dev Mode): from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured. Used: crossed-swords, walking-boot, halt, checked-shield, gavel, power-lightning, raspberry, rock, crystal-growth, earth-america, paw-print, sand-castle, cog.
+- **Galmuri 11, 11 Bold and 14** (new interface): the same author, source and license, in the same folder.
+- **Silkscreen** (new interface): by Jason Kottke, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1. `public/fonts/silkscreen/`.
+- **VT323** (new interface): by Peter Hull, © 2011 The VT323 Project Authors, SIL Open Font License 1.1. `public/fonts/vt323/`.
+- **DotGothic16** by Fontworks (© 2020 The DotGothic16 Project Authors), **Jacquard 12** and **Jersey 10** by Sarah Cadigan-Fried (© 2023 The Soft Type Project Authors) (new interface), SIL Open Font License 1.1. `public/fonts/pixel/`, licences in `LICENSES.txt`.
+- **Symbols of the new interface** (`src/ui/theme/shapes.ts`, 84 shapes, named there): from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured and redrawn as pixels.
 - **Pixelify Sans** and **Jersey 15** (English text): Google Fonts, SIL Open Font License 1.1, loaded from fonts.google.com.

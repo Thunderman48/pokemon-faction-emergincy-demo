@@ -1,5 +1,5 @@
-// The symbols of the new interface, from one set of shapes: lit and outlined (strategy), flat (modern), or as shaded pixel
-// art worked out from the same shapes (shaded).
+// The symbols of the new interface: pixel art worked out from one set of shapes, shaded the way each style does it.
+
 import { EVO_TYPE, PLATE_TYPE, TYPE } from '../icons';
 import type { LookId } from './index';
 import { ITEM_SYMBOL, SHAPE, STATUS_SYMBOL, SYMBOL } from './shapes';
@@ -20,38 +20,42 @@ const rgb = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16))
 const hex = (c: number[]) => `#${c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
 export const mix = (a: string, b: string, t: number) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, k) => v + (q[k] - v) * t)); };
 
-function vector(shape: string, inner: string, stroke: string) {
-  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 544 544">${inner}<path d="${SHAPE[shape]}" ${stroke}/></svg>`)}`;
-}
+/** How a style draws its symbols: the light, middle and dark tone of each one's colour, and the outline. */
+interface Recipe { hi: [string, number]; lt: [string, number]; dk: [string, number]; dd: [string, number]; line: string; /** One colour for everything. */ mono?: string; /** White symbols on a button in the symbol's own colour. */ tile?: boolean }
+const relief = (line: string): Recipe => ({ hi: ['#fff6dc', 0.6], lt: ['#fff6dc', 0.22], dk: ['#2a1440', 0.38], dd: ['#1c0d30', 0.6], line });
+const flat = (line: string): Recipe => ({ hi: ['#ffffff', 0.32], lt: ['#ffffff', 0.12], dk: ['#0a1428', 0.12], dd: ['#0a1428', 0.34], line });
+export const RECIPE: Record<LookId, Recipe> = {
+  stone: relief('#120b1c'), sea: { ...relief('#05080f'), hi: ['#ffffff', 0.7], dk: ['#102a50', 0.34], dd: ['#0a1c3c', 0.55] }, wood: { ...relief('#43200d'), dk: ['#6b3414', 0.34], dd: ['#43200d', 0.55] },
+  gold: { ...relief('#080506'), hi: ['#fff2c0', 0.75], dk: ['#2a1608', 0.5], dd: ['#1a0c06', 0.7], mono: '#d3a650' }, steel: { ...flat('#040606'), mono: '#f5e02a' }, banner: { ...flat('#2b2135'), tile: true }, grid: { ...flat('#04070c'), hi: ['#ffffff', 0.12] }, gen5: flat('#0b0c10'),
+};
 /** 24 x 24 art pixels: the shape's own pixels, light from the top left, a dark outline. */
-function pixels(shape: string, color: string) {
+function pixels(shape: string, color: string, r: Recipe) {
   const N = 24, S = 8, big = document.createElement('canvas'); big.width = big.height = N * S;
   const g = big.getContext('2d', { willReadFrequently: true })!; g.translate(S * 1.5, S * 1.5); g.scale((N - 3) * S / 512, (N - 3) * S / 512); g.fill(new Path2D(SHAPE[shape]));
   const a = g.getImageData(0, 0, N * S, N * S).data, on: boolean[] = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let n = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) n += a[((j * S + y) * N * S + i * S + x) * 4 + 3]; on.push(n / (S * S * 255) > 0.42); }
   const at = (i: number, j: number) => i >= 0 && j >= 0 && i < N && j < N && on[j * N + i];
   const c = document.createElement('canvas'); c.width = c.height = N; const h = c.getContext('2d')!;
-  const hi = mix(color, '#fff6dc', 0.6), lt = mix(color, '#fff6dc', 0.22), dk = mix(color, '#2a1440', 0.38), dd = mix(color, '#1c0d30', 0.6);
+  const [hi, lt, dk, dd] = [r.hi, r.lt, r.dk, r.dd].map(([to, t]) => mix(color, to, t));
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     let col = '';
     if (at(i, j)) { const top = !at(i, j - 1), left = !at(i - 1, j), low = !at(i, j + 1), right = !at(i + 1, j); col = (top && !low) ? hi : low && !top ? dd : left && !right ? lt : right && !left ? dk : j < 8 ? lt : j > 15 ? dk : color; }
-    else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) col = '#120b1c';
+    else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) col = r.line;
     if (col) { h.fillStyle = col; h.fillRect(i, j, 1, 1); }
   }
   return c.toDataURL();
 }
 
 const cache = new Map<string, string>();
-/** `white`: the plain white symbol that goes on a coloured button (modern). */
+/** Resources and warnings keep their own colours even in a style of one colour: they are told apart by it. */
+const KEEP = new Set(['berry', 'stone', 'mega', 'heal', 'reinforce']);
+/** `white`: the white symbol that goes on a coloured button. */
 export function themedIcon(id: string, look: LookId, white = false): string | null {
   const key = `${look}|${white}|${id}`, have = cache.get(key);
   if (have) return have;
   const s = symbolOf(id);
   if (!s) return null;
-  const [shape, color] = s;
-  const url = look === 'shaded' ? pixels(shape, color)
-    : look === 'modern' ? vector(shape, '', `fill="${white ? '#fff' : mix(color, '#ffffff', 0.12)}"`)
-    : vector(shape, `<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(color, '#ffffff', 0.45)}"/><stop offset=".5" stop-color="${color}"/><stop offset="1" stop-color="${mix(color, '#0b1118', 0.4)}"/></linearGradient></defs>`, 'fill="url(#a)" stroke="#0b1118" stroke-width="26" stroke-linejoin="round" paint-order="stroke"');
+  const r = RECIPE[look], url = pixels(s[0], white ? '#ffffff' : r.mono && !KEEP.has(id) && !id.startsWith('st:') ? r.mono : s[1], r);
   cache.set(key, url);
   return url;
 }

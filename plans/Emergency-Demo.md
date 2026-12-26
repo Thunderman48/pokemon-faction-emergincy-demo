@@ -127,12 +127,12 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 
 ## Waiting for you
 
-- **The match interface:** a complete new one works in Dev Mode → NEW UI: three looks (Strategy, Modern Pokémon, Shaded pixel) in two arrangements (Console, Corners). Pick one look and one arrangement. Then it becomes the game's interface, and the title (a live battle behind the menu), ready, room, party, settings, loading and results screens follow in the same look. The 18 earlier style pictures go then. Research and the full feature list: [Game-UI.md](../research/Game-UI.md).
+- **The match interface:** the style will be pixel (owner, 2026-12-26). Eight pixel styles work in Dev Mode → NEW UI, each in two arrangements (Console, Corners): 1 Carved stone, 2 Navy plate, 3 Wood and paper, 4 Black and gold, 5 War machine, 6 Battle banner, 7 Tactics grid, 8 Black and White. Pick one, and one arrangement. Then it becomes the game's interface, and the title (a live battle behind the menu), ready, room, party, settings, loading and results screens follow in the same style. Research and the full feature list: [Game-UI.md](../research/Game-UI.md).
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 
 ## For the wiki (I didn't edit it)
 
-- UI style: the wiki and `CLAUDE.md` still ask for a pixel Pokémon style. Update both once a style is chosen.
+- UI style: the wiki and `CLAUDE.md` ask for a pixel *Pokémon* style. It will be pixel, but after the chosen style. Update both once it is chosen.
 - Start: no workers, 100 Berries, 60 Stones.
 - Maps: random, four kinds (River Valley, Highlands, Lake Land, Deep Forest), two sizes, sides differ but are checked fair.
 

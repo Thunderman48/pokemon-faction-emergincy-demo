@@ -14,10 +14,7 @@ import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
-import { pics, STYLES, styleScreen } from './style/kits';
-import { ARRANGEMENTS, LOOKS as LOOKS_NEW, newUi, setNewUi, type Arrangement, type LookId } from './theme';
-import { LOOKS, lookScreen } from './style/looks/looks';
-import './style/stage.css';
+import { ARRANGEMENTS, LOOKS, newUi, setNewUi, type Arrangement, type LookId } from './theme';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
 import { pokeName, TEXT } from './strings';
@@ -37,7 +34,7 @@ export interface SandboxActions {
   newMap?(size: MapSize, kind: MapKind | null): void;
 }
 
-export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'newui' | 'styles' | 'lab' | 'lab2';
+export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'newui' | 'lab' | 'lab2';
 type Tab = SandboxTab;
 /** The tool a click on the map uses, so its button stays marked while it is on. */
 type ToolId = `place:${string}` | `build:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
@@ -69,7 +66,7 @@ export class SandboxPanel {
     this.el = el('div', 'box sb-panel');
     this.el.appendChild(el('div', 'win-title', dev ? TEXT.sb.devTitle : TEXT.sb.title));
     const bar = el('div', 'tabs');
-    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'newui', 'styles', 'lab', 'lab2'] : ['units', 'players', 'tools'];
+    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'newui', 'lab', 'lab2'] : ['units', 'players', 'tools'];
     for (const t of tabs) {
       const b = el('button', 'tab', TEXT.sb.tabs[t]);
       b.addEventListener('click', () => this.show(t));
@@ -89,7 +86,7 @@ export class SandboxPanel {
     this.buildUnits();
     this.buildPlayers();
     this.buildTools();
-    if (dev) { this.buildDev(); this.buildNewUi(); this.buildStyles(); this.buildLab(); this.buildLab2(); }
+    if (dev) { this.buildDev(); this.buildNewUi(); this.buildLab(); this.buildLab2(); }
     controls.onToolEnd = () => { this.toolId = null; this.refresh(); };
     // a tap on the panel counts as touch use too, so the hints name taps, not right clicks
     this.el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.controls.touchUsed = true; }, { capture: true });
@@ -104,7 +101,6 @@ export class SandboxPanel {
   dispose() {
     this.ac.abort();
     this.stopTool();
-    this.shown.remove(); document.body.classList.remove('styling');
     this.controls.onToolEnd = null;
     this.el.remove();
   }
@@ -113,8 +109,6 @@ export class SandboxPanel {
     this.tab = t;
     for (const [k, b] of this.tabBtns) b.classList.toggle('active', k === t);
     for (const [k, p] of this.pages) p.style.display = k === t ? '' : 'none';
-    document.body.classList.toggle('styling', t === 'styles');
-    if (t === 'styles') { document.body.appendChild(this.shown); void this.drawStyle(); } else this.shown.remove();
     this.refresh();
   }
 
@@ -314,32 +308,8 @@ export class SandboxPanel {
   private buildNewUi() {
     const p = this.pages.get('newui')!, N = TEXT.g.nui; p.appendChild(el('div', 'sb-note', N.note));
     const pick = (look: LookId | null, arr?: Arrangement) => setNewUi(look ? { look, arr: arr ?? newUi()?.arr ?? 'console' } : null);
-    const a = this.row(p, N.use); this.opt(a, N.off, () => pick(null), () => !newUi()); for (const l of LOOKS_NEW) this.opt(a, N.looks[l], () => pick(l), () => newUi()?.look === l);
-    const b = this.row(p, N.arr); for (const k of ARRANGEMENTS) this.opt(b, N[k], () => pick(newUi()?.look ?? 'strategy', k), () => newUi()?.arr === k);
-  }
-
-  /** The UI styles to choose from (owner, 2026-12-25): pictures drawn over the match, or a menu. */
-  private shown = el('div', 'us-stage');
-  private styleOf = { id: LOOKS[0].id, what: 'match' as 'match' | 'menu' };
-  private drawStyle = async () => {
-    const W = this.shown.clientWidth, H = this.shown.clientHeight, m = document.querySelector<HTMLCanvasElement>('.minimap');
-    if (!W || !H) return;
-    // two screen pixels for one of its own; a small screen shows the tablet picture smaller
-    const w = Math.max(590, Math.round(W / 2)), h = Math.max(390, Math.round((w * H) / W)), { id, what } = this.styleOf;
-    if (m && !pics.get('map')) { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d')!.drawImage(m, 0, 0); pics.set('map', c); }
-    if (LOOKS.some((l) => l.id === id)) {
-      const z = Math.min(W / 1180, H / 820), box = el('div', 'us-fit'); box.style.cssText = `width:${W / z}px;height:${H / z}px;transform:scale(${z})`;
-      box.appendChild(lookScreen(id, what, m?.toDataURL())); this.shown.replaceChildren(box); return;
-    }
-    const c = await styleScreen(id, what, w, h);
-    if (id === this.styleOf.id && what === this.styleOf.what) this.shown.replaceChildren(c);
-  };
-  private buildStyles() {
-    const p = this.pages.get('styles')!, S = TEXT.g.styles; p.appendChild(el('div', 'sb-note', S.note));
-    const a = this.row(p, S.screen); for (const k of ['match', 'menu'] as const) this.opt(a, S[k], () => { this.styleOf.what = k; void this.drawStyle(); }, () => this.styleOf.what === k);
-    const n = this.row(p, S.free); for (const k of LOOKS) this.opt(n, S.looks[k.id], () => { this.styleOf.id = k.id; void this.drawStyle(); }, () => this.styleOf.id === k.id);
-    const b = this.row(p, S.pixel); for (const k of STYLES) this.opt(b, S.names[k.id], () => { this.styleOf.id = k.id; void this.drawStyle(); }, () => this.styleOf.id === k.id);
-    window.addEventListener('resize', () => { if (this.tab === 'styles') void this.drawStyle(); }, { signal: this.ac.signal });
+    const a = this.row(p, N.use); this.opt(a, N.off, () => pick(null), () => !newUi()); for (const l of LOOKS) this.opt(a, N.looks[l], () => pick(l), () => newUi()?.look === l);
+    const b = this.row(p, N.arr); for (const k of ARRANGEMENTS) this.opt(b, N[k], () => pick(newUi()?.look ?? 'stone', k), () => newUi()?.arr === k);
   }
 
   private buildDev() {

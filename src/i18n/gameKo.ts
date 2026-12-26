@@ -301,15 +301,10 @@ export const gameKo: GameStrings = {
     '메가스톤으로 부대를 진화시킵니다. 먼저 커맨드 센터를 티어 2로 올리세요.',
     '포켓몬 연구소에서 기술과 업그레이드를 엽니다. 이제 군대를 이끌고 적의 커맨드 센터를 파괴하세요!',
   ] },
-  styles: {
-    note: '서로 다른 디자인을 경기 위에 그립니다. 그림이라서 버튼은 아직 작동하지 않습니다. 마음에 드는 글자나 번호를 알려 주세요.', objective: '점령 지점', looks: { banner: 'A 깃발', tactic: 'B 전술', cards: 'C 카드', lean: 'D 기울임', line: 'E 노선', quiet: 'F 고요' }, free: '새 스타일', pixel: '픽셀 스타일', screen: '화면', match: '경기 중', menu: '메뉴', style: '스타일',
-    kind: '전투', atk: '공격', def: '방어', spd: '속도', cmds: ['공격', '이동', '정지', '대기', '건설', '기술'], text: '앞줄을 지키고 작은 부대를 보호합니다.',
-    names: { battle: '1 배틀 판', touch: '2 터치 버튼', slant: '3 기울임', compact: '4 촘촘한 창', story: '5 이야기책', dex: '6 포켓몬 도감', watch: '7 포켓치', card: '8 트레이너 카드', pc: '9 PC 박스', war: '10 작전실', console: '11 콘솔', gameboy: '12 게임보이' },
-  },
   // the new interface (src/ui/theme/)
   nui: {
-    note: '이 창 뒤의 경기에서 실제로 작동하는 새 화면입니다. 두 배치와 세 스타일을 모두 써 보세요.', off: '현재', use: '화면', arr: '배치', console: '콘솔', corners: '모서리',
-    looks: { strategy: '전략', modern: '현대 포켓몬', shaded: '음영 픽셀' },
+    note: '이 창 뒤의 경기에서 실제로 작동하는 새 화면입니다. 픽셀 스타일 여덟 가지와 배치 두 가지가 있습니다.', off: '현재', use: '화면', arr: '배치', console: '콘솔', corners: '모서리',
+    looks: { stone: '1 새긴 돌', sea: '2 남색 판', wood: '3 나무와 종이', gold: '4 검정과 금', steel: '5 전쟁 기계', banner: '6 전투 깃발', grid: '7 전술 격자', gen5: '8 블랙 앤 화이트' },
     army: '군대', workers: '일꾼', nobody: '아직 없음', squads: (n: number) => `부대 ${n}개`, pokemon: (n: number) => `포켓몬 ${n}마리`, atk: '공격', def: '방어', spd: '속도', kills: '쓰러뜨림', inside: '안',
   },
   sbMap: '새 지도', sbMapTip: '새 무작위 지도에서 샌드박스를 다시 시작합니다', sbAnyMap: '아무거나',

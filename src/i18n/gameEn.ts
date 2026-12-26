@@ -383,16 +383,10 @@ export const gameEn = {
       'The Pokémon Lab unlocks skills and upgrades. Now take your army and destroy the enemy Command Center!',
     ],
   },
-  // the UI styles to choose from (Dev Mode → STYLES)
-  styles: {
-    note: 'Designs drawn over the match. They are pictures: their buttons do nothing yet. Tell me the ones you like by letter or number.', objective: 'Capture points', looks: { banner: 'A Banner', tactic: 'B Tactic', cards: 'C Cards', lean: 'D Lean', line: 'E Line', quiet: 'F Quiet' } as Record<string, string>, free: 'NEW: ANY STYLE', pixel: 'PIXEL STYLES', screen: 'SCREEN', match: 'In a match', menu: 'Menu', style: 'STYLE',
-    kind: 'Fighter', atk: 'ATK', def: 'DEF', spd: 'SPD', cmds: ['Attack', 'Move', 'Stop', 'Hold', 'Build', 'Skill'], text: 'Holds the front line and guards smaller squads.',
-    names: { battle: '1 Battle plates', touch: '2 Touch buttons', slant: '3 Slant', compact: '4 Compact frame', story: '5 Storybook', dex: '6 Pokédex', watch: '7 Pokétch', card: '8 Trainer card', pc: '9 PC Box', war: '10 War room', console: '11 Console', gameboy: '12 Game Boy' } as Record<string, string>,
-  },
   // the new interface (src/ui/theme/)
   nui: {
-    note: 'The new interface, working in the match behind this panel. Try both arrangements and all three looks.', off: 'Current', use: 'INTERFACE', arr: 'ARRANGEMENT', console: 'Console', corners: 'Corners',
-    looks: { strategy: 'Strategy', modern: 'Modern Pokémon', shaded: 'Shaded pixel' } as Record<string, string>,
+    note: 'The new interface, working in the match behind this panel. Eight pixel styles, each in two arrangements.', off: 'Current', use: 'INTERFACE', arr: 'ARRANGEMENT', console: 'Console', corners: 'Corners',
+    looks: { stone: '1 Carved stone', sea: '2 Navy plate', wood: '3 Wood and paper', gold: '4 Black and gold', steel: '5 War machine', banner: '6 Battle banner', grid: '7 Tactics grid', gen5: '8 Black and White' } as Record<string, string>,
     army: 'Army', workers: 'Workers', nobody: 'None yet', squads: (n: number) => `${n} squads`, pokemon: (n: number) => `${n} Pokémon`, atk: 'Attack', def: 'Defense', spd: 'Speed', kills: 'Defeated', inside: 'Inside',
   },
   sbMap: 'NEW MAP', sbMapTip: 'Starts the sandbox again on a new random map', sbAnyMap: 'Any',
