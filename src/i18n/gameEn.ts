@@ -385,7 +385,7 @@ export const gameEn = {
   },
   // the new interface (src/ui/theme/)
   nui: {
-    note: 'The new interface, working in the match behind this panel. Eight pixel styles, each in two arrangements.', off: 'Current', use: 'INTERFACE', arr: 'ARRANGEMENT', console: 'Console', corners: 'Corners',
+    note: 'The remade interface, working in the match behind this panel: three pixel styles, each as StarCraft bar and as Party Bar.', remake: 'STYLE', skins: { guild: "A Explorer's guild", council: 'B War council', gear: "C Trainer's gear" } as Record<string, string>, older: 'The older try: eight styles in two arrangements.', off: 'Current', use: 'INTERFACE', arr: 'ARRANGEMENT', console: 'Console', corners: 'Corners',
     looks: { stone: '1 Carved stone', sea: '2 Navy plate', wood: '3 Wood and paper', gold: '4 Black and gold', steel: '5 War machine', banner: '6 Battle banner', grid: '7 Tactics grid', gen5: '8 Black and White' } as Record<string, string>,
     army: 'Army', workers: 'Workers', nobody: 'None yet', squads: (n: number) => `${n} squads`, pokemon: (n: number) => `${n} Pokémon`, atk: 'Attack', def: 'Defense', spd: 'Speed', kills: 'Defeated', inside: 'Inside',
   },

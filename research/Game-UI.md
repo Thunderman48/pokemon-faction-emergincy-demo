@@ -88,6 +88,24 @@ The owner: "Let's just do the style as a pixel style, make many pixel styles for
 
 **Learned while building:** thin pixel letters need a second pixel of width on dark grounds; light panels need their own darker warning and money colours; a white symbol needs a deep button behind it.
 
+## The remake (2026-12-27)
+
+The owner: "Remake the UI, the base will be a pixel style, and the structure will be based (not is) on the one before you started making the emergency demo." Their answers: both old arrangements, three new pixel styles to compare, the match first, then every other screen; the old title flow with a live battle behind it. Code: `src/ui/match/`.
+
+**The old structure** (commit `3bc2aa5`, run and photographed): StarCraft bar = minimap, selection, big picture, 4 × 3 commands on one bar, group tabs above it. Party Bar = ten party slots as rows on the left, minimap top right, loose panels below. Clear, but the panels were large, white and empty when nothing was selected.
+
+**Kept and improved:** the same places. The picture box became a living portrait (the Pokémon's own sprite, idling and attacking on a battle platform). With nothing selected: the army and workers by kind, and the Command Center in the picture box (press: select it). Party rows show health and what is in training.
+
+**The three styles,** each from real screens of a pixel Pokémon game:
+
+| Style | Game and source | What it really does, and what I took |
+|---|---|---|
+| A Explorer's guild | Mystery Dungeon: Explorers of Sky ([RPGFan](https://www.rpgfan.com/gallery/pokemon-mystery-dungeon-explorers-of-sky-screenshots/), [Serebii](https://www.serebii.net/dungeonsky/pics.shtml)) | near-black glass in a bright round frame (dark, colour, white, colour, dark); names in light blue, a white rule under a heading, orange HP, a flat health line, framed faces |
+| B War council | Pokémon Conquest ([RPGFan](https://www.rpgfan.com/gallery/pokemon-conquest-screenshots/), [Serebii](https://serebii.net/nobunaga/pics.shtml)) | paper with a lattice and gold flecks; slanted navy banners between gold lines, crimson for the enemy; violet keys with a thick shadow and a white key cap; units in blue frames, chosen ones yellow, numbers in yellow on a slanted dark tag; pale tiles in lists |
+| C Trainer's gear | HeartGold / SoulSilver (pictures in Nintendo's manual) | keys in two flat tones split across the middle, colour by meaning (FIGHT red, BAG orange, POKéMON green, RUN blue); green party plates on teal stripes; orange HP tag on a dark capsule; blue header; white message box |
+
+**Learned:** the game's own small pictures of Berries, Stones and Mega Stones read better than symbols, because they look like the things on the map. Buildings need a pale tile behind them. Pixel letters stay sharp only at the sizes they were drawn for (Galmuri: 12, 15, 24 px).
+
 ## Everything the interface must hold
 
 Taken from the code and the wiki. Nothing may be missing.

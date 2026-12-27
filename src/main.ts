@@ -32,6 +32,8 @@ import type { World } from './sim/world';
 import type { NetGame } from './net/lockstep';
 import { Hud } from './ui/hud';
 import { NextHud } from './ui/theme/hud';
+import { MatchHud } from './ui/match/hud';
+import { matchSkin, startMatchSkin } from './ui/match';
 import { newUi, startNewUi } from './ui/theme';
 import { Screens, type Mode, type StartOptions } from './ui/screens';
 import { SandboxPanel } from './ui/sandboxPanel';
@@ -311,10 +313,12 @@ async function main() {
     s.displayPage.prepend(layoutRow(uiAc.signal));
     return s;
   };
-  startNewUi();
+  startNewUi(); startMatchSkin();
+  // (the remade interface is built for one arrangement: a new one is a new HUD)
+  window.addEventListener('layoutchange', () => { if (matchSkin()) window.dispatchEvent(new Event('newuichange')); });
   window.addEventListener('newuichange', () => { const g = hud.guideOn, c = hud.clockSeconds; hud.dispose(); hud = makeHud(settings!); hud.guideOn = g; hud.clockSeconds = c; hud.refresh(); });
   const makeHud = (st: Settings) => {
-    const h = new (newUi() ? NextHud : Hud)(hudRoot, ctx, st, controls, () => view);
+    const h = new (matchSkin() ? MatchHud : newUi() ? NextHud : Hud)(hudRoot, ctx, st, controls, () => view);
     h.buildingPortrait = (b) => view.buildingPortrait(b.id);
     return h;
   };

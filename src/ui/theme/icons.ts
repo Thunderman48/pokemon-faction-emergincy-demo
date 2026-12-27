@@ -21,15 +21,15 @@ const hex = (c: number[]) => `#${c.map((v) => Math.max(0, Math.min(255, Math.rou
 export const mix = (a: string, b: string, t: number) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, k) => v + (q[k] - v) * t)); };
 
 /** How a style draws its symbols: the light, middle and dark tone of each one's colour, and the outline. */
-interface Recipe { hi: [string, number]; lt: [string, number]; dk: [string, number]; dd: [string, number]; line: string; /** One colour for everything. */ mono?: string; /** White symbols on a button in the symbol's own colour. */ tile?: boolean }
-const relief = (line: string): Recipe => ({ hi: ['#fff6dc', 0.6], lt: ['#fff6dc', 0.22], dk: ['#2a1440', 0.38], dd: ['#1c0d30', 0.6], line });
+export interface Recipe { hi: [string, number]; lt: [string, number]; dk: [string, number]; dd: [string, number]; line: string; /** One colour for everything. */ mono?: string; /** White symbols on a button in the symbol's own colour. */ tile?: boolean }
+export const relief = (line: string): Recipe => ({ hi: ['#fff6dc', 0.6], lt: ['#fff6dc', 0.22], dk: ['#2a1440', 0.38], dd: ['#1c0d30', 0.6], line });
 const flat = (line: string): Recipe => ({ hi: ['#ffffff', 0.32], lt: ['#ffffff', 0.12], dk: ['#0a1428', 0.12], dd: ['#0a1428', 0.34], line });
 export const RECIPE: Record<LookId, Recipe> = {
   stone: relief('#120b1c'), sea: { ...relief('#05080f'), hi: ['#ffffff', 0.7], dk: ['#102a50', 0.34], dd: ['#0a1c3c', 0.55] }, wood: { ...relief('#43200d'), dk: ['#6b3414', 0.34], dd: ['#43200d', 0.55] },
   gold: { ...relief('#080506'), hi: ['#fff2c0', 0.75], dk: ['#2a1608', 0.5], dd: ['#1a0c06', 0.7], mono: '#d3a650' }, steel: { ...flat('#040606'), mono: '#f5e02a' }, banner: { ...flat('#2b2135'), tile: true }, grid: { ...flat('#04070c'), hi: ['#ffffff', 0.12] }, gen5: flat('#0b0c10'),
 };
 /** 24 x 24 art pixels: the shape's own pixels, light from the top left, a dark outline. */
-function pixels(shape: string, color: string, r: Recipe) {
+export function pixels(shape: string, color: string, r: Recipe) {
   const N = 24, S = 8, big = document.createElement('canvas'); big.width = big.height = N * S;
   const g = big.getContext('2d', { willReadFrequently: true })!; g.translate(S * 1.5, S * 1.5); g.scale((N - 3) * S / 512, (N - 3) * S / 512); g.fill(new Path2D(SHAPE[shape]));
   const a = g.getImageData(0, 0, N * S, N * S).data, on: boolean[] = [];

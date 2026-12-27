@@ -14,6 +14,8 @@ import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
+import { LAYOUTS, applyLayout, layout } from './layouts';
+import { SKINS, matchSkin, setMatchSkin } from './match';
 import { ARRANGEMENTS, LOOKS, newUi, setNewUi, type Arrangement, type LookId } from './theme';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
@@ -307,8 +309,12 @@ export class SandboxPanel {
   /** The new interface, live: look and arrangement (owner, 2026-12-25: "try both… so that I can compare"). */
   private buildNewUi() {
     const p = this.pages.get('newui')!, N = TEXT.g.nui; p.appendChild(el('div', 'sb-note', N.note));
-    const pick = (look: LookId | null, arr?: Arrangement) => setNewUi(look ? { look, arr: arr ?? newUi()?.arr ?? 'console' } : null);
-    const a = this.row(p, N.use); this.opt(a, N.off, () => pick(null), () => !newUi()); for (const l of LOOKS) this.opt(a, N.looks[l], () => pick(l), () => newUi()?.look === l);
+    // the remake (owner, 2026-12-26): three styles on the structure from before the emergency demo, both arrangements
+    const skin = this.row(p, N.remake); for (const s of SKINS) this.opt(skin, N.skins[s], () => { setNewUi(null); setMatchSkin(s); }, () => matchSkin() === s);
+    const lay = this.row(p, N.arr); for (const l of LAYOUTS) this.opt(lay, TEXT.layouts[l], () => { if (!matchSkin()) setMatchSkin('guild'); applyLayout(l); }, () => !!matchSkin() && layout() === l);
+    p.appendChild(el('div', 'sb-note', N.older));
+    const pick = (look: LookId | null, arr?: Arrangement) => { setMatchSkin(null); setNewUi(look ? { look, arr: arr ?? newUi()?.arr ?? 'console' } : null); };
+    const a = this.row(p, N.use); this.opt(a, N.off, () => pick(null), () => !newUi() && !matchSkin()); for (const l of LOOKS) this.opt(a, N.looks[l], () => pick(l), () => newUi()?.look === l);
     const b = this.row(p, N.arr); for (const k of ARRANGEMENTS) this.opt(b, N[k], () => pick(newUi()?.look ?? 'stone', k), () => newUi()?.arr === k);
   }
 

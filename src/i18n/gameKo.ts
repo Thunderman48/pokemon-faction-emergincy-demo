@@ -303,7 +303,7 @@ export const gameKo: GameStrings = {
   ] },
   // the new interface (src/ui/theme/)
   nui: {
-    note: '이 창 뒤의 경기에서 실제로 작동하는 새 화면입니다. 픽셀 스타일 여덟 가지와 배치 두 가지가 있습니다.', off: '현재', use: '화면', arr: '배치', console: '콘솔', corners: '모서리',
+    note: '이 창 뒤의 경기에서 실제로 작동하는 새로 만든 화면입니다. 픽셀 스타일 세 가지를 스타크래프트 바와 파티 바로 볼 수 있습니다.', remake: '스타일', skins: { guild: 'A 탐험대 길드', council: 'B 작전 회의', gear: 'C 트레이너 기어' }, older: '이전 시안: 스타일 여덟 가지와 배치 두 가지.', off: '현재', use: '화면', arr: '배치', console: '콘솔', corners: '모서리',
     looks: { stone: '1 새긴 돌', sea: '2 남색 판', wood: '3 나무와 종이', gold: '4 검정과 금', steel: '5 전쟁 기계', banner: '6 전투 깃발', grid: '7 전술 격자', gen5: '8 블랙 앤 화이트' },
     army: '군대', workers: '일꾼', nobody: '아직 없음', squads: (n: number) => `부대 ${n}개`, pokemon: (n: number) => `포켓몬 ${n}마리`, atk: '공격', def: '방어', spd: '속도', kills: '쓰러뜨림', inside: '안',
   },
