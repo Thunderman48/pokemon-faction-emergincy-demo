@@ -28,13 +28,8 @@ import { MAP_KINDS, type MapKind, type MapSize } from './data/mapGen';
 import type { Party } from './sim/game';
 import { showResults } from './ui/results';
 import { el } from './ui/dom';
-import type { World } from './sim/world';
 import type { NetGame } from './net/lockstep';
 import { Hud } from './ui/hud';
-import { NextHud } from './ui/theme/hud';
-import { MatchHud } from './ui/match/hud';
-import { matchSkin, startMatchSkin } from './ui/match';
-import { newUi, startNewUi } from './ui/theme';
 import { Screens, type Mode, type StartOptions } from './ui/screens';
 import { SandboxPanel } from './ui/sandboxPanel';
 import { loadDmgNumbers, loadTiltShift, saveDmgNumbers, saveTiltShift, Settings, type SettingsActions } from './ui/settings';
@@ -73,26 +68,6 @@ function layoutRow(signal: AbortSignal) {
   return r;
 }
 
-/** Life for the home base behind the menus: a few finished buildings, workers at work, and the party strolling about. */
-function liven(w: World, party: Party) {
-  const G = w.game, at = w.scene.bases?.[0];
-  if (!G || !at) return;
-  w.teams[0].res = [9e5, 9e5, 9e5];
-  const n = w.map.n, mid = { x: n / 2 - at.x, y: n / 2 - at.y }, l = Math.hypot(mid.x, mid.y) || 1;
-  /** The free spot nearest a wanted one. */
-  const free = (x: number, y: number, a: number, b: number): [number, number] | null => { for (let r = 0; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && w.map.canBuild(Math.round(x) + i - 1, Math.round(y) + j - 1, a + 2, b + 2)) return [Math.round(x) + i, Math.round(y) + j]; return null; };
-  for (const [key, d, turn] of [['training', 8, 0.9], ['campfire', 7, -0.5], ['storehouse', 9, -1.3], ['watchtower', 11, 0.1]] as const) {
-    const c = Math.cos(turn), s = Math.sin(turn), x = (mid.x * c - mid.y * s) / l, y = (mid.x * s + mid.y * c) / l, [a, b] = G.foot(key), p = free(at.x + x * d, at.y + y * d, a, b);
-    if (p) G.addStruct(key, p[0], p[1], 0, true);
-  }
-  const bushes = [...G.bushes.keys()].sort((p, q) => G.tileD2(p, at.x, at.y) - G.tileD2(q, at.x, at.y));
-  party.slots.filter((s) => s.species && s.kind !== 'sub' && s.kind !== 'legend').forEach((s, k) => {
-    const a = k * 0.8, x = at.x + (mid.x / l) * 6 + Math.cos(a) * 5, y = at.y + (mid.y / l) * 6 + Math.sin(a) * 5, [i, j] = w.nearestWalkable(Math.floor(x), Math.floor(y)), q = w.addSquad(s.species!, 0, i + 0.5, j + 0.5);
-    if (DATA.species[s.species!].class === 'worker') G.smartWork([q], { bush: bushes[k * 2] });
-    else w.orderPatrol([q], at.x + (mid.x / l) * 9 + Math.cos(a + 2.4) * 7, at.y + (mid.y / l) * 9 + Math.sin(a + 2.4) * 7);
-  });
-}
-
 /** Every form the parties can turn into: what a match needs drawn. */
 function formsOf(parties: Party[]): string[] {
   const out = new Set<string>();
@@ -129,6 +104,7 @@ async function main() {
       setPack: (p) => setPackHook(p),
       openSettings: () => settings?.open('display'),
       startGame: (m, o) => startGame(m, o),
+      lobbyRows: (page) => page.appendChild(layoutRow(uiAc.signal)),
       nextMap: (size) => nextMap(size),
       thisMap: (o) => mapOf(o),
     });
@@ -138,7 +114,7 @@ async function main() {
   let screens = makeScreens();
   screens.show('title');
   let startGame = (_m: Mode, _o?: StartOptions) => {};
-  // ---- the next match's random map: made in a worker while the ready screen shows it, and painted ahead
+  // ---- the next match's random map: made in a worker while the lobby shows it, and painted ahead
   const made = new Map<string, Promise<MatchDef>>(), upcoming: Partial<Record<MapSize, MatchMap>> = {};
   const mapOf = (o: MatchMap): Promise<MatchDef> => {
     const id = mapId(o);
@@ -172,21 +148,19 @@ async function main() {
     if (noFog) fog.enabled = false;
     return { match, fog };
   };
-  /** The living base behind the title and the menus: a new land each time. */
-  let homeDef: SceneDef = withRules(await makeMap(rollMap('small')), { parties: [loadParty(), defaultParty()] });
   const sceneState = (name: SceneId) => {
     let st = scenes.get(name);
     if (!st) {
-      const def = name === 'duel' ? homeDef : name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
+      const def = name === 'map' ? buildScene() : name === 'gallery' ? buildGallery() : name === 'lab' ? buildLab() : buildTestMap(Number(name.slice(3)));
       // the gallery, the Lab map and the generated measuring maps have no player units to see with, so fog starts off
-      st = { def, ...newMatch(def, name !== 'map' && name !== 'duel') };
+      st = { def, ...newMatch(def, name !== 'map') };
       void bank.need([...def.squads.map((q) => q.species)]);
       scenes.set(name, st);
     }
     return st;
   };
-  const first = sceneState('duel');
-  liven(first.match.world, loadParty());
+  // the showcase base stands behind the title and the menus
+  const first = sceneState('map');
   let match = first.match;
   let seq = 0;
   /** The computer player, the other browser, and whether the match stands still (a pause, the results). */
@@ -197,7 +171,7 @@ async function main() {
     match.schedule({ tick: match.tick, player: ctx.localTeam, seq: seq++, c });
   };
   const ctx: ViewCtx = {
-    world: first.match.world, fog: first.fog, sel: new Selection(), localTeam: PLAYER, issue, alpha: 1, sprites, portraits: bank.portraits, needSprites: (k) => { void bank.need(k).catch(() => {}); }, scene: 'duel', packId: 'classic', tier: 1, construction: false, damaged: false, viewInsetBottom: 0, season: 'summer', tiltShift: loadTiltShift(),
+    world: first.match.world, fog: first.fog, sel: new Selection(), localTeam: PLAYER, issue, alpha: 1, sprites, portraits: bank.portraits, needSprites: (k) => { void bank.need(k).catch(() => {}); }, scene: 'map', packId: 'classic', tier: 1, construction: false, damaged: false, viewInsetBottom: 0, season: 'summer', tiltShift: loadTiltShift(),
     tileSize: CONFIG.tileSize, markers: [], minimap: null, hover: null, showAllBars: false, shiftHeld: false, dmgNumbers: loadDmgNumbers(), mode: 'solo', debug: newDebugView(),
   };
   gameCtx = ctx;
@@ -228,6 +202,7 @@ async function main() {
     hudRef?.refresh();
   };
   let hudRef: { refresh(): void } | null = null;
+  let goHome = () => {};
   let fitTimers: number[] = [];
   const fitSoon = () => {
     fitScreen();
@@ -301,8 +276,8 @@ async function main() {
       ctx.sel.clear();
       controls.setTargeting(null);
       setPanel(false);
-      screens.home();
-      void freshHome();
+      screens.show('title');
+      goHome();
     },
     changed: () => hud.refresh(),
     setLanguage: (l) => relanguage(l),
@@ -313,12 +288,8 @@ async function main() {
     s.displayPage.prepend(layoutRow(uiAc.signal));
     return s;
   };
-  startNewUi(); startMatchSkin();
-  // (the remade interface is built for one arrangement: a new one is a new HUD)
-  window.addEventListener('layoutchange', () => { if (matchSkin()) window.dispatchEvent(new Event('newuichange')); });
-  window.addEventListener('newuichange', () => { const g = hud.guideOn, c = hud.clockSeconds; hud.dispose(); hud = makeHud(settings!); hud.guideOn = g; hud.clockSeconds = c; hud.refresh(); });
   const makeHud = (st: Settings) => {
-    const h = new (matchSkin() ? MatchHud : newUi() ? NextHud : Hud)(hudRoot, ctx, st, controls, () => view);
+    const h = new Hud(hudRoot, ctx, st, controls, () => view);
     h.buildingPortrait = (b) => view.buildingPortrait(b.id);
     return h;
   };
@@ -344,14 +315,14 @@ async function main() {
     hud.refresh();
   };
   // ---------- matches: the computer player, the network, pause and results ----------
-  const note = (key: string, arg?: string, x?: number, y?: number) => {
+  const note = (key: string, arg?: string) => {
     const name = arg === undefined ? undefined : ['trained', 'heroReady', 'heroFell', 'squadFell', 'evolved', 'megaDone', 'shardDone'].includes(key) ? pokeName(arg) : key === 'researched' ? researchName(arg) : key === 'plateDone' ? TEXT.plates[arg] : arg;
-    hud.say(key, name, x, y);
+    hud.say(key, name);
   };
   ctx.onEvent = (e) => {
     if (screens.current !== 'game' || !ctx.world.game) return;
-    if (e.t === 'note' && e.team === ctx.localTeam && e.key !== 'squadFell') note(e.key, e.arg, e.x, e.y);
-    else if (e.t === 'build' && e.team === ctx.localTeam && (e.what === 'done' || e.what === 'destroyed') && ctx.world.tick > 5) hud.say(e.what === 'done' ? 'buildDone' : 'buildLost', TEXT.buildings[e.kind], e.x + e.w / 2, e.y + e.h / 2);
+    if (e.t === 'note' && e.team === ctx.localTeam && e.key !== 'squadFell') note(e.key, e.arg);
+    else if (e.t === 'build' && e.team === ctx.localTeam && (e.what === 'done' || e.what === 'destroyed') && ctx.world.tick > 5) hud.say(e.what === 'done' ? 'buildDone' : 'buildLost', TEXT.buildings[e.kind]);
     const c = view.getCenter();
     soundFor(e, ctx.localTeam, (x, y) => (ctx.fog.visibleAt(x, y) ? Math.max(0, 1 - Math.hypot(x - c.x, y - c.y) / (34 / view.zoom)) : 0));
   };
@@ -496,9 +467,7 @@ async function main() {
     screens.dispose(); settings!.dispose(); hud.dispose();
     screens = makeScreens();
     settings = makeSettings();
-    const guide = hud.guideOn;
     hud = makeHud(settings);
-    hud.guideOn = guide;
     hud.clockSeconds = clock;
     screens.restore(st);
     if (open) settings.open(open.tab, open);
@@ -517,28 +486,14 @@ async function main() {
   hud.refresh();
   win.__gameReady = true;
   setPackHook = (p) => { ctx.packId = p; void applyArt(); };
-  /** The base the camera circles behind the menus. */
-  let home = first.def.start;
-  ctx.fog.enabled = false;
+  const start = first.def.start;
   let last = performance.now();
   /** Every match starts fresh: a new map (trees grown back), a new seed, both parties; its sprites load first. */
-  startGame = (mode: Mode, opts?: StartOptions) => { void beginMatch(mode, opts).catch((e) => { console.error(e); screens.loading(null); hud.setStatus(e instanceof Error ? e.message : String(e)); }); };
+  startGame = (mode: Mode, opts?: StartOptions) => { void beginMatch(mode, opts).catch((e) => { console.error(e); hud.setStatus(e instanceof Error ? e.message : String(e)); }); };
   let starting = false;
   paintAhead = (d) => { if (!skipMenus) void view.prebake(d).catch(() => {}); };
-  /** Back at the menus after a match: a new living base, made while the old field still shows. */
-  const freshHome = async () => {
-    const def = withRules(await makeMap(rollMap('small')), { parties: [loadParty(), defaultParty()] });
-    if (starting || screens.current === 'game') return;
-    homeDef = def;
-    scenes.delete('duel');
-    ctx.scene = 'duel';
-    const st = sceneState('duel');
-    liven(st.match.world, loadParty());
-    match = st.match; ctx.world = st.match.world; ctx.fog = st.fog; ctx.fog.enabled = false; ctx.localTeam = PLAYER;
-    home = st.def.start;
-    loop.reset();
-    await view.newMatch(undefined, home);
-  };
+  /** Back at the title after a match: the showcase base again. */
+  goHome = () => { scenes.delete('map'); ctx.localTeam = PLAYER; ctx.tier = 1; if (ctx.scene === 'map') ctx.scene = 'duel'; switchScene('map'); };
   const beginMatch = async (mode: Mode, opts?: StartOptions) => {
     if (starting) return;
     starting = true;
@@ -548,14 +503,12 @@ async function main() {
       const n = opts?.net, parties = n ? n.parties : [loadParty(), defaultParty()];
       ctx.mode = mode;
       const size = opts?.map?.size ?? 'small', map = opts?.map ?? nextMap(size).o;
-      const about = { map, parties, team: n ? n.team : PLAYER, foe: mode === 'solo' ? `${TEXT.lobby.computer} · ${TEXT.lobby.difficulties[opts?.difficulty ?? 1]}` : TEXT.g.lobby.opponent };
-      screens.loading(about);
       screens.show('game');
+      hud.setStatus(TEXT.loading);
       const land = await mapOf(map);
       made.delete(mapId(map)); // (a map is played once; the next match gets a new one)
       for (const k of ['small', 'large'] as const) if (upcoming[k] && mapId(upcoming[k]!) === mapId(map)) delete upcoming[k];
-      screens.loading({ ...about, def: land });
-      await bank.need(formsOf(parties), (d, t) => screens.progress(TEXT.loadSteps.spritesN(d, t), 0.3 * (d / Math.max(1, t))));
+      await bank.need(formsOf(parties), (d, t) => hud.setStatus(TEXT.loadSteps.spritesN(d, t)));
       const team = n ? n.team : PLAYER;
       if (ctx.scene !== 'duel') { ctx.scene = 'duel'; }
       const def = withRules(land, { parties });
@@ -576,12 +529,12 @@ async function main() {
       const at = def.bases![team];
       view.setZoom(CONFIG.camera.startZoom);
       view.setCenter(at.x + 0.5, at.y + 1.5);
-      await view.newMatch((f, key) => screens.progress(TEXT.painting(TEXT.bakeSteps[key] ?? key, Math.round(f * 100)), 0.3 + 0.7 * f), { x: at.x + 0.5, y: at.y + 1.5 });
-      screens.loading(null);
+      hud.setStatus(TEXT.loading);
+      await view.newMatch((f, key) => hud.setStatus(TEXT.painting(TEXT.bakeSteps[key] ?? key, Math.round(f * 100))), { x: at.x + 0.5, y: at.y + 1.5 });
+      hud.setStatus(null);
       if (n) { net = n.net; net.begin(m); net.onChange = () => {}; net.onTurn = pump; }
       else if (mode === 'solo') setAi(true);
       auto = params.has('auto') && (!n || params.has('peer')) ? new Ai(m.world, team, Number(params.get('auto') || 1), issue) : null;
-      hud.guideOn = mode === 'solo' && (opts?.difficulty ?? 1) < 2 && !params.has('noguide');
       hud.resetClock();
       hud.refresh();
       started = true;
@@ -603,7 +556,7 @@ async function main() {
     const dt = Math.min(0.25, (now - last) / 1000) * ((window as unknown as { __timeScale?: number }).__timeScale ?? 1);
     last = now;
     const inGame = screens.current === 'game';
-    // behind the title and menus the home base goes on living
+    // the match only runs during play; behind the title and menus it stands still
     if (inGame) {
       // the movement lab: pause, one tick at a time, and slow motion (the view stays live)
       const inLab = labOn();
@@ -613,7 +566,7 @@ async function main() {
       loop.frame(inLab ? (lab.paused ? 0 : dt * lab.speed) : ctx.scene === 'duel' && !started ? 0 : dt * speedUp, inLab ? () => { match.step(); ctx.fog.onTick(); return true; } : tickMatch);
       ctx.alpha = loop.alpha;
       ctx.sel.prune(ctx.world);
-    } else if (!starting && !screens.covered && ctx.world.scene === homeDef) { loop.frame(dt, () => { match.step(); return true; }); ctx.alpha = loop.alpha; } else ctx.alpha = 1;
+    } else ctx.alpha = 1;
     for (const m of ctx.markers) m.age += dt;
     while (ctx.markers.length && ctx.markers[0].age > 0.6) ctx.markers.shift();
     controls.enabled = inGame;
@@ -621,10 +574,7 @@ async function main() {
     else {
       // behind the title and menus the camera drifts slowly around the base
       drift += dt * CONFIG.camera.titleDrift;
-      // (toward the middle of the land, so its dark edge stays out of the picture; beside the menu column)
-      const mid = ctx.world.map.n / 2, W = innerWidth;
-      view.setZoom(Math.max(1, Math.min(2, W / 900)));
-      view.setCenter(home.x + (mid - home.x) * 0.3 + Math.cos(drift) * 3, home.y + (mid - home.y) * 0.3 + Math.sin(drift) * 2);
+      if (ctx.scene === 'map') { view.setZoom(CONFIG.camera.startZoom); view.setCenter(start.x + Math.cos(drift) * 6, start.y + Math.sin(drift) * 4); }
     }
     // the shown tier follows the local side's tier in the match; the panel shows the match's numbers
     const tier = ctx.world.teams[ctx.localTeam]?.tier ?? 1;
@@ -632,7 +582,8 @@ async function main() {
     slow += dt;
     if (slow > 0.25) { slow = 0; panel?.refresh(); }
     labBar.setVisible(labOn());
-    if (!screens.covered) { view.render(dt); app.renderer.render(app.stage); }
+    view.render(dt);
+    app.renderer.render(app.stage);
     hud.update(dt);
     requestAnimationFrame(frame);
   };

@@ -127,7 +127,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 
 ## Waiting for you
 
-- **The match interface (2026-12-27):** remade on the structure from before the demo, as StarCraft bar and Party Bar. Three pixel styles to choose from in Dev Mode → NEW UI: A Explorer's guild, B War council, C Trainer's gear. Once one is picked it becomes the game's interface, the title, lobby and other screens follow in the same style, and the older styles go.
+- **The interface (2026-12-27):** back to the version before the demo, with only what is needed to play added in the old look (owner's choice). The new styles are gone from the game; `research/Game-UI.md` says where they are in the history. What comes next is the owner's call.
 - **Economy (2026-12-26):** growing first is too safe. Healers, Ursaluna, Exploud, Porygon-Z and Lopunny were changed in strength (owner allowed it); what is still open is at the end of `research/Economy.md`.
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 

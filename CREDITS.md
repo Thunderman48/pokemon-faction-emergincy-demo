@@ -1006,9 +1006,4 @@ All sounds are original and made in code (`src/client/audio.ts`); no recordings 
 ## Fonts
 
 - **Galmuri 9** (Korean text): by Lee Minseo (quiple), [github.com/quiple/galmuri](https://github.com/quiple/galmuri), SIL Open Font License 1.1. Bundled in `public/fonts/galmuri/` with its license (`OFL.txt`).
-- **Galmuri 11, 11 Bold and 14** (new interface): the same author, source and license, in the same folder.
-- **Silkscreen** (new interface): by Jason Kottke, © 2001 The Silkscreen Project Authors, SIL Open Font License 1.1. `public/fonts/silkscreen/`.
-- **VT323** (new interface): by Peter Hull, © 2011 The VT323 Project Authors, SIL Open Font License 1.1. `public/fonts/vt323/`.
-- **DotGothic16** by Fontworks (© 2020 The DotGothic16 Project Authors), **Jacquard 12** and **Jersey 10** by Sarah Cadigan-Fried (© 2023 The Soft Type Project Authors) (new interface), SIL Open Font License 1.1. `public/fonts/pixel/`, licences in `LICENSES.txt`.
-- **Symbols of the new interface** (`src/ui/theme/shapes.ts`, 84 shapes, named there): from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured and redrawn as pixels.
 - **Pixelify Sans** and **Jersey 15** (English text): Google Fonts, SIL Open Font License 1.1, loaded from fonts.google.com.

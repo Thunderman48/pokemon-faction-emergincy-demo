@@ -217,14 +217,14 @@ export class IsoView implements View {
   /** A new match on the map already painted: everything a match changes starts again. */
   async newMatch(progress?: (fraction: number, label: string) => void, target?: { x: number; y: number }) {
     this.clearUnits();
-    // (painted ahead, while the ready screen showed it; a map that was played on is never used again)
+    // (painted ahead, while the lobby showed it; a map that was played on is never used again)
     if (this.cache.has(this.artKey()) && !GPU_PACKS.has(this.ctx.packId)) await this.client.reset();
     this.builtFor = '';
     await this.rebuild(progress, target);
   }
 
 
-  /** Paints a match's map ahead of time (the ready screen), so the match starts at once. */
+  /** Paints a match's map ahead of time (the lobby), so the match starts at once. */
   async prebake(def: SceneDef, progress?: (fraction: number, label: string) => void) {
     const pack = this.ctx.packId, T = this.ctx.tileSize, key = `${def.mapId}:${pack}:${T}`;
     if (GPU_PACKS.has(pack) || this.cache.has(key)) return;

@@ -1,9 +1,0 @@
-/* A plain list on one flat colour. */
-.home { position: absolute; inset: 0; overflow: auto; background: #3a4868; color: #f8f8f8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; box-sizing: border-box; padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b)); }
-.home-name, .home-btn, .home-small, .title-name { font-family: 'Galmuri9', var(--font); }
-.home-name { font-size: 36px; font-weight: 400; text-align: center; }
-.home-list { display: flex; flex-direction: column; gap: 6px; width: min(420px, 100%); }
-.home-btn { font-size: 20px; font-weight: 400; color: var(--text); text-align: left; padding: 11px 18px; min-height: 50px; opacity: 0.6; } .home-btn.on { opacity: 1; }
-.home-foot { display: flex; gap: 24px; } .home-small { font-size: 16px; color: inherit; background: none; border: 0; padding: 12px 8px; } .home-small:hover, .home-small:focus-visible { text-decoration: underline; outline: none; }
-.title-name { color: #f8f8f8; font-size: min(48px, 10vw); text-align: center; text-shadow: 2px 2px 0 #202838; }
-@media (max-height: 500px) { .home { gap: 10px; } .home-name { font-size: 24px; } .home-btn { min-height: 44px; padding: 6px 14px; font-size: 17px; } .home-list { gap: 4px; } .home-small { padding: 6px 8px; } }

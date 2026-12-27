@@ -6,6 +6,8 @@
 // - console: minimap, selection panel, portrait and the 4 × 3 command card.
 // Skin: Pokémon menu boxes and the battle HP bar (src/style.css, src/ui/skins/). Icons are pixel art drawn in code.
 import { CONFIG } from '../config';
+import { ui as sound } from '../client/audio';
+import { isWorkerSquad } from '../client/economy';
 import { DATA } from '../data';
 import { BUILDINGS, ECON } from '../data/economy';
 import { SKILLS } from '../data/skills';
@@ -17,13 +19,6 @@ import type { View, ViewCtx } from '../views/View';
 import { CARD_SLOTS, cardFor, researchName, type Card, type Cmd, type Selection } from './commandCards';
 import { el, hpBar, img, shield } from './dom';
 import { icon } from './icons';
-import { isWorkerSquad, siteWaits, workforce } from '../client/economy';
-import { ui as sound } from '../client/audio';
-import './eco.css';
-import { BuildPanel } from './buildPanel';
-import { EcoBar } from './ecoBar';
-import { FieldInfo } from './fieldInfo';
-import { itemName, Production } from './production';
 import { Minimap } from './minimap';
 import type { Settings } from './settings';
 import { pokeName, TEXT } from './strings';
@@ -36,51 +31,46 @@ export class Hud {
   /** Set by main: a picture of a building in the current art style, or null if it can't be drawn. */
   buildingPortrait: (b: Building) => string | null = () => null;
 
-  protected console: HTMLDivElement;
-  protected selPanel: HTMLDivElement;
-  protected portraitBox: HTMLDivElement;
-  protected cardEl: HTMLDivElement;
-  protected slots: HTMLButtonElement[] = [];
-  protected tooltip = new Tooltip();
-  protected hint: HTMLDivElement;
-  protected deselect: HTMLButtonElement;
-  protected help: HTMLDivElement;
-  protected status: HTMLDivElement;
-  protected tierEl: HTMLSpanElement;
-  protected clockEl: HTMLSpanElement;
-  protected partyCells: { btn: HTMLButtonElement; species: string | null; tier: number; count: HTMLSpanElement }[] = [];
-  protected idleNext = 0;
+  private console: HTMLDivElement;
+  private selPanel: HTMLDivElement;
+  private portraitBox: HTMLDivElement;
+  private cardEl: HTMLDivElement;
+  private slots: HTMLButtonElement[] = [];
+  private tooltip = new Tooltip();
+  private hint: HTMLDivElement;
+  private deselect: HTMLButtonElement;
+  private help: HTMLDivElement;
+  private status: HTMLDivElement;
+  private tierEl: HTMLSpanElement;
+  private clockEl: HTMLSpanElement;
+  private partyCells: { btn: HTMLButtonElement; species: string | null; tier: number; count: HTMLSpanElement }[] = [];
+  private idleBtn: HTMLButtonElement;
+  private idleCount: HTMLSpanElement;
+  private idleNext = 0;
 
-  protected card: Card = [];
-  protected subs: string[] = [];
-  protected selSig = '';
-  protected cardSig = '';
-  protected panelSig = '';
-  protected clock = 0;
-  protected fitTop = () => {};
-  protected frames = 0;
-  protected fpsAcc = 0;
-  protected slowAcc = 1;
-  protected toast: HTMLDivElement;
-  protected toastTimer = 0;
-  protected cardLook = '';
-  protected guide: HTMLDivElement;
-  protected guideStep = -1;
-  protected eco: EcoBar;
-  protected buildBtn: HTMLButtonElement;
-  protected panel: BuildPanel;
-  protected making: Production;
-  protected field: FieldInfo;
-  protected feed: HTMLDivElement;
-  /** Set by main: pause, and whether the guide shows (solo). */
-  guideOn = false;
-  protected groupBars: HTMLDivElement[];
+  private card: Card = [];
+  private subs: string[] = [];
+  private selSig = '';
+  private cardSig = '';
+  private panelSig = '';
+  private clock = 0;
+  private fitTop = () => {};
+  private frames = 0;
+  private fpsAcc = 0;
+  private slowAcc = 1;
+  private resVals: HTMLSpanElement[] = [];
+  private upkeepVal: HTMLSpanElement;
+  private pointVal: HTMLSpanElement;
+  private toast: HTMLDivElement;
+  private toastTimer = 0;
+  private cardLook = '';
+  private groupBars: HTMLDivElement[];
   /** Removes the window listeners when the HUD is rebuilt (language change). */
-  protected ac = new AbortController();
-  protected ro: ResizeObserver;
-  protected root: HTMLElement;
+  private ac = new AbortController();
+  private ro: ResizeObserver;
+  private root: HTMLElement;
 
-  constructor(root: HTMLElement, protected ctx: ViewCtx, protected settings: Settings, protected controls: Controls, protected getView: () => View | null) {
+  constructor(root: HTMLElement, private ctx: ViewCtx, private settings: Settings, private controls: Controls, private getView: () => View | null) {
     // ---------- menu bar ----------
     const topLeft = el('div', 'top-left');
     const menuBtn = el('button', 'box menu-btn', TEXT.menu);
@@ -114,8 +104,24 @@ export class Hud {
       topCenter.style.setProperty('--tight-left', `${Math.round(l.right - at + 8)}px`);
     };
 
-    // ---------- the economy, and help ----------
-    this.eco = new EcoBar(ctx, { select: (l, next) => this.goTo(next ? [l[this.idleNext++ % l.length]] : l, !!next) });
+    // ---------- resources, upkeep, points, help ----------
+    const res = el('div', 'box resources');
+    const resItem = (ic: string, title: string, cls = '') => {
+      const r = el('span', `res ${cls}`.trim());
+      r.title = title;
+      const v = el('span', 'res-val', '0');
+      r.append(img(icon(ic), 'res-icon'), v);
+      res.appendChild(r);
+      return v;
+    };
+    // Berries, Stones and Mega Stones show the local side's stock in the match (set in the sandbox for now)
+    this.resVals = [
+      resItem('berry', `${TEXT.berries}: ${TEXT.resourcesNote}`),
+      resItem('stone', `${TEXT.stones}: ${TEXT.resourcesNote}`),
+      resItem('mega', `${TEXT.megaStones}: ${TEXT.resourcesNote}`),
+    ];
+    this.upkeepVal = resItem('upkeep', TEXT.upkeepLong, 'extra');
+    this.pointVal = resItem('point', TEXT.pointsLong, 'extra');
     const helpBtn = el('button', 'box help-btn', TEXT.help);
     this.help = el('div', 'box help');
     this.help.style.display = 'none';
@@ -128,7 +134,7 @@ export class Hud {
       }
     });
     const topRight = el('div', 'top-right');
-    topRight.append(this.eco.el, helpBtn);
+    topRight.append(res, helpBtn);
 
     // ---------- party strip (own layout): the 10 party slots ----------
     const party = el('div', 'box party-strip');
@@ -147,20 +153,18 @@ export class Hud {
       party.appendChild(b);
     }
 
-    // ---------- building without looking for a worker, and what is being made (owner, 2026-12-24) ----------
-    this.buildBtn = el('button', 'build-btn');
-    this.buildBtn.append(img(icon('build'), 'build-btn-icon'), el('span', '', TEXT.g.build.button), el('kbd', '', 'B'));
-    this.buildBtn.title = TEXT.g.build.buttonTip;
-    this.panel = new BuildPanel(ctx, (k) => controls.startPlacing(k));
-    this.buildBtn.addEventListener('click', () => this.toggleBuild());
-    this.making = new Production(ctx, (b) => { ctx.sel.selectBuilding(b); this.getView()?.setCenter(b.x + b.w / 2, b.y + b.h / 2); });
-    this.field = new FieldInfo(ctx, controls, getView);
-    this.feed = el('div', 'feed');
+    // ---------- idle workers (StarCraft II) ----------
+    this.idleBtn = el('button', 'box idle-btn');
+    this.idleBtn.title = TEXT.idleLong;
+    const worker = this.partySlots().find((p) => p.kind === 'worker')!.species!;
+    if (ctx.portraits[worker]) this.idleBtn.appendChild(img(ctx.portraits[worker], 'idle-icon'));
+    this.idleCount = el('span', 'idle-count', '0');
+    this.idleBtn.appendChild(this.idleCount);
+    this.idleBtn.addEventListener('click', () => this.selectIdleWorker());
 
     // ---------- control groups (StarCraft II's group tabs above the console; rows in the Party Bar) ----------
     this.groupBars = [el('div', 'box group-bar sc'), el('div', 'group-bar party-groups')];
-    for (const bar of this.groupBars) {
-      const all = el('button', 'group-all', TEXT.g.army); all.title = TEXT.g.armyTip; all.addEventListener('click', () => this.selectArmy()); bar.appendChild(all);
+    for (const bar of this.groupBars)
       for (let g = 1; g <= 9; g++) {
         const b = el('button', 'group-btn');
         b.title = TEXT.groupLong(g);
@@ -174,7 +178,6 @@ export class Hud {
         b.addEventListener('click', (e) => { if (saved) return; this.controls.group(g, e.ctrlKey || e.metaKey ? 'save' : e.shiftKey ? 'add' : 'select'); });
         bar.appendChild(b);
       }
-    }
     party.appendChild(this.groupBars[1]);
 
     this.status = el('div', 'box status');
@@ -211,12 +214,10 @@ export class Hud {
     this.deselect.addEventListener('click', () => { if (this.aiming()) this.controls.setTargeting(null); else this.clearSelection(); });
 
     this.toast = el('div', 'match-toast');
-    this.guide = el('div', 'box guide');
-    this.guide.style.display = 'none';
     ctx.say = (k, a) => this.say(k, a);
     controls.cardKey = (k) => this.cardKey(k);
-    root.append(this.toast, this.guide, topLeft, topCenter, topRight, this.help, party, this.groupBars[0], this.status, this.hint, this.console, this.making.el, this.feed, this.buildBtn, this.panel.el, this.field.el, this.eco.pop, this.tooltip.el, this.deselect);
-    shield(this.guide, topLeft, topCenter, topRight, this.help, party, this.groupBars[0], this.console, this.making.el, this.feed, this.buildBtn, this.panel.el, this.eco.pop, this.tooltip.el, this.deselect);
+    root.append(this.toast, topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.status, this.hint, this.console, this.tooltip.el, this.deselect);
+    shield(topLeft, topCenter, topRight, this.help, party, this.idleBtn, this.groupBars[0], this.console, this.tooltip.el, this.deselect);
 
     // keep the camera centred on the part of the screen the layout's bottom block leaves free
     const inset = () => this.measureInset();
@@ -229,7 +230,6 @@ export class Hud {
     // Esc closes an open sub-card first (StarCraft's Build menu), before it cancels targeting
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || document.body.dataset.screen !== 'game') return;
-      if (this.panel.isOpen) { this.panel.close(); e.stopImmediatePropagation(); return; }
       if (!this.subs.length) return;
       this.subs.pop();
       this.tooltip.hide();
@@ -237,64 +237,43 @@ export class Hud {
     }, { capture: true, signal });
   }
 
-  protected partySlots() {
+  private partySlots() {
     const G = this.ctx.world.game;
     return G ? G.rules.parties[this.ctx.localTeam].slots.map((p) => ({ kind: p.kind, species: p.species, tier: p.kind === 'sub' ? 4 : p.kind === 'legend' ? 5 : 1 })) : DATA.party;
   }
 
-  /** News with a place goes to the list at the side (click: go there); the rest is a short message over the console
-   *  (Warcraft III's yellow lines). */
-  say(key: string, arg?: string, x?: number, y?: number) {
+  /** A short message over the console (Warcraft III's yellow lines). */
+  say(key: string, arg?: string) {
     const f = TEXT.g.note[key];
     if (!f) return;
-    if (x !== undefined && y !== undefined && !['cantReach', 'needBerries'].includes(key)) { this.news(key, f(arg ?? ''), x, y); return; }
     this.toast.textContent = f(arg ?? '');
-    this.toast.classList.toggle('bad', key.startsWith('need') || ['blocked', 'noTarget', 'queueFull', 'cantReach', 'noWorker'].includes(key));
-    if (key.startsWith('need') || key === 'blocked') sound.error();
     this.toast.classList.remove('show');
     void this.toast.offsetWidth;
     this.toast.classList.add('show');
+    if (key.startsWith('need') || key === 'blocked') sound.error();
     clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => this.toast.classList.remove('show'), 2600);
   }
-  protected news(key: string, text: string, x: number, y: number) {
-    const bad = ['tired', 'noMore', 'pointLost', 'heroFell', 'buildLost', 'noRest', 'hungry'].includes(key), b = el('button', `news${bad ? ' bad' : ''}`);
-    b.append(img(icon(NEWS_ICON[key] ?? 'star'), 'news-icon'), el('span', '', text));
-    b.addEventListener('click', () => { this.getView()?.setCenter(x, y); b.remove(); });
-    // (the same news again only counts up)
-    const same = [...this.feed.children].find((c) => (c as HTMLElement).dataset.text === text) as HTMLElement | undefined;
-    if (same) { const n = Number(same.dataset.n ?? 1) + 1; same.remove(); b.dataset.n = String(n); b.appendChild(el('b', '', `×${n}`)); }
-    b.dataset.text = text;
-    this.feed.prepend(b);
-    while (this.feed.children.length > 4) this.feed.lastChild!.remove();
-    window.setTimeout(() => b.classList.add('old'), bad ? 9000 : 5500);
-    window.setTimeout(() => b.remove(), bad ? 9600 : 6100);
-  }
 
-  /** Every fighter (F2, StarCraft II; the ALL button by the groups). */
-  protected selectArmy() {
+  /** Every fighter (F2, StarCraft II). */
+  private selectArmy() {
     const l = this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && !isWorkerSquad(s) && !s.g?.until && s.members.length);
-    if (l.length) this.goTo(l, false); else this.say('noArmy');
+    if (l.length) this.ctx.sel.set(l); else this.say('noArmy');
   }
   /** Backspace: the camera to each Command Center in turn (StarCraft II). */
-  protected nextBase() {
+  private nextBase() {
     const l = this.ctx.world.game?.structs.filter((b) => b.team === this.ctx.localTeam && b.kind === 'command') ?? [], b = l[this.baseNext++ % Math.max(1, l.length)];
     if (b) this.getView()?.setCenter(b.x + b.w / 2, b.y + b.h / 2);
   }
-  protected baseNext = 0;
-
-  protected toggleBuild() { this.controls.setTargeting(null); this.eco.close(); this.tooltip.hide(); this.panel.toggle(); }
-  protected goTo(l: Squad[], camera: boolean) { this.ctx.sel.set(l); if (camera && l[0]) this.getView()?.setCenter(l[0].x, l[0].y); }
+  private baseNext = 0;
 
   /** A hotkey of the open card (matches). */
-  protected cardKey(key: string): boolean {
+  private cardKey(key: string): boolean {
     if (document.body.dataset.screen !== 'game') return false;
     if (key === 'F1') { this.selectIdleWorker(); return true; }
     if (key === 'F2') { this.selectArmy(); return true; }
     if (key === 'Backspace') { this.nextBase(); return true; }
     if (key === 'Tab') { this.nextLead(); return true; }
-    if (this.panel.key(key)) return true;
-    if (key === 'B' && this.ctx.world.game && !this.card.some((c) => c?.key === 'B')) { this.toggleBuild(); return true; }
     if (!this.ctx.world.game || key.length !== 1) return false;
     const i = this.card.findIndex((c) => c?.key === key);
     if (i < 0) return false;
@@ -303,14 +282,14 @@ export class Hud {
   }
 
   /** Tab: the next kind of Pokémon in the selection leads the card (StarCraft's subgroups). */
-  protected nextLead() {
+  private nextLead() {
     const sq = this.ctx.sel.squads(this.ctx.world);
     if (sq.length < 2) return;
     const lead = sq[0].species, k = sq.findIndex((s) => s.species !== lead);
     if (k > 0) this.ctx.sel.set([...sq.filter((s) => s.species !== lead), ...sq.filter((s) => s.species === lead)]);
   }
 
-  protected toggleAuto(i: number): boolean {
+  private toggleAuto(i: number): boolean {
     const c = this.card[i], sq = this.ctx.sel.squads(this.ctx.world);
     if (!c || c.skill === undefined || c.auto === undefined || !sq.length) return false;
     const id = sq[0].g?.skills[c.skill];
@@ -325,13 +304,13 @@ export class Hud {
     this.root.innerHTML = '';
   }
 
-  protected aiming() { const c = this.controls; return !!(c.targeting || c.placing || c.casting); }
+  private aiming() { const c = this.controls; return !!(c.targeting || c.placing || c.casting); }
 
   /** Match clock, kept across a rebuild. */
   get clockSeconds() { return this.clock; }
   set clockSeconds(v: number) { this.clock = v; }
 
-  protected measureInset() {
+  private measureInset() {
     // the bottom block: every visible HUD part that sits on the bottom edge (strip or floating panels)
     // measured from the HUD's own bottom edge (it sits inside the safe area, above the home-indicator strip)
     let h = 0;
@@ -364,7 +343,7 @@ export class Hud {
     this.slowAcc = 1;
   }
 
-  protected selection(): Selection {
+  private selection(): Selection {
     const sel = this.ctx.sel;
     const b = sel.building;
     if (b) return { kind: 'building', building: b, player: b.team === this.ctx.localTeam };
@@ -372,21 +351,21 @@ export class Hud {
     return squads.length ? { kind: 'squads', squads } : { kind: 'none' };
   }
 
-  protected clearSelection() {
+  private clearSelection() {
     this.ctx.sel.clear();
   }
 
-  protected selectSpecies(species: string) {
+  private selectSpecies(species: string) {
     const mine = this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && (s.species === species || (DATA.species[s.species].megaOf ?? '') === species || DATA.species[s.species].line[0] === species || DATA.species[DATA.species[s.species].megaOf ?? '']?.line[0] === species));
     if (!mine.length) return;
     this.ctx.sel.set(mine);
   }
 
-  protected idleWorkers(): Squad[] {
+  private idleWorkers(): Squad[] {
     return this.ctx.world.squads.filter((s) => s.team === this.ctx.localTeam && DATA.species[s.species]?.class === 'worker' && !s.order && !s.g?.job && !s.g?.evo);
   }
 
-  protected selectIdleWorker() {
+  private selectIdleWorker() {
     const idle = this.idleWorkers();
     if (!idle.length) return;
     const s = idle[this.idleNext++ % idle.length];
@@ -396,17 +375,16 @@ export class Hud {
 
   // ---------------- command card ----------------
 
-  protected showTip(c: Cmd, touch: boolean) {
+  private showTip(c: Cmd, touch: boolean) {
     this.tooltip.show(c, !c.wired && !c.sub && !c.give && !c.place && c.skill === undefined && c.id !== 'back', touch, this.ctx.world.teams[this.ctx.localTeam]?.res);
   }
 
-  protected press(i: number) {
+  private press(i: number) {
     const c = this.card[i];
     if (!c) return;
     const touch = this.controls.touchUsed;
     if (c.lock) { this.showTip(c, true); return; }
     if (c.id === 'back') { this.subs.pop(); this.tooltip.hide(); return; }
-    if (c.sub === 'build' && this.ctx.world.game) { this.toggleBuild(); return; }
     if (c.sub) { this.subs.push(c.sub); this.tooltip.hide(); return; }
     if (c.wired === 'stop') { this.controls.stopSelected(); return; }
     if (c.wired === 'hold') { this.controls.holdSelected(); return; }
@@ -425,22 +403,19 @@ export class Hud {
   }
 
   /** Says what is missing when a price can't be paid. */
-  protected canPay(c: Cmd): boolean {
+  private canPay(c: Cmd): boolean {
     const res = this.ctx.world.teams[this.ctx.localTeam].res;
-    for (let k = 0; k < 3; k++) if (res[k] < c.price![k]) { this.say(['needBerries', 'needStones', 'needMega'][k]); this.eco.flash(k); return false; }
+    for (let k = 0; k < 3; k++) if (res[k] < c.price![k]) { this.say(['needBerries', 'needStones', 'needMega'][k]); return false; }
     return true;
   }
 
   /** Cooldowns, what can be paid, and auto-cast marks, kept up between redraws. */
-  protected liveCard() {
+  private liveCard() {
     const res = this.ctx.world.teams[this.ctx.localTeam]?.res, sq = this.ctx.sel.squads(this.ctx.world)[0], t = this.ctx.world.tick;
-    // (nobody working and nobody on the way: the worker buttons glow)
-    const team = this.ctx.localTeam, none = !this.ctx.world.squads.some((s) => s.team === team && isWorkerSquad(s)) && !this.ctx.world.game?.structs.some((b) => b.team === team && b.queue.length);
     this.card.forEach((c, i) => {
       if (!c) return;
       const b = this.slots[i];
       if (c.price && res) b.classList.toggle('poor', !c.lock && c.price.some((v, k) => res[k] < v));
-      if (c.give?.t === 'train') b.classList.toggle('first-step', none && !c.lock && DATA.species[c.give.species].class === 'worker' && !b.classList.contains('poor'));
       if (c.skill !== undefined && sq?.g) {
         const s = SKILLS[sq.g.skills[c.skill]], left = Math.max(0, sq.g.cd[c.skill] - t) / 20;
         b.style.setProperty('--cd', `${s && left > 0 ? Math.min(100, (left / s.cd) * 100) : 0}%`);
@@ -450,7 +425,7 @@ export class Hud {
     });
   }
 
-  protected drawCard() {
+  private drawCard() {
     this.card.forEach((c, i) => {
       const b = this.slots[i];
       b.innerHTML = '';
@@ -514,8 +489,6 @@ export class Hud {
       if (look !== this.cardLook || !inMatch) { this.cardLook = look; this.drawCard(); }
       this.cardEl.classList.toggle('sub-open', !!sub);
     }
-    this.field.update();
-    this.pointer();
     if (inMatch) this.liveCard();
     const t = this.controls.targeting;
     // Reinforce shows when it's working (owner, 2026-12-09): lit while the repeat is on, pulsing while healing
@@ -538,58 +511,21 @@ export class Hud {
       this.updateTop();
       this.fitTop();
       this.updateGroups();
-      this.eco.update(); this.making.update(); this.panel.update();
-      this.buildBtn.style.display = this.ctx.world.game ? '' : 'none';
-      this.buildBtn.classList.toggle('on', this.panel.isOpen);
-      if (this.ctx.world.game) { this.stepGuide(); this.warn(); }
+      const res = this.ctx.world.teams[this.ctx.localTeam]?.res;
+      const G = this.ctx.world.game;
+      if (G) {
+        const up = G.upkeep(this.ctx.localTeam), held = G.points.filter((p) => p.team === this.ctx.localTeam).length;
+        this.setText(this.upkeepVal, `-${Math.round(up)}`); this.upkeepVal.parentElement!.title = TEXT.g.upkeepVal(Math.round(up));
+        this.setText(this.pointVal, `${held}/${G.points.length}`); this.pointVal.parentElement!.title = TEXT.g.pointsVal(held, G.points.length);
+      }
+      if (res) this.resVals.forEach((v, k) => { const t = String(Math.floor(res[k])); if (v.textContent !== t) v.textContent = t; });
     }
   }
 
-  /** Trouble the player should hear about, each at most once in a while. */
-  protected warn() {
-    const w = this.ctx.world, G = w.game!, team = this.ctx.localTeam, t = w.tick / 20, f = workforce(w, team), due = (k: string, every: number) => { if (t - (this.warned[k] ?? -1e9) < every && t >= (this.warned[k] ?? 0)) return false; this.warned[k] = t; return true; };
-    const at = f.onGround[0];
-    if (at && !G.structs.some((b) => b.team === team && (b.kind === 'campfire' || b.kind === 'center')) && due('rest', 90)) this.news('noRest', TEXT.g.note.noRest(''), at.x, at.y);
-    const cc = G.structs.find((b) => b.team === team && b.kind === 'command');
-    if (cc && t > 40 && w.teams[team].res[0] < 1 && G.upkeep(team) > 0 && due('hungry', 75)) this.news('hungry', TEXT.g.note.hungry(''), cc.x + 2, cc.y + 2);
-  }
-  protected warned: Record<string, number> = {};
-
-  /** What a right click would do, shown by the pointer (StarCraft's and Age of Empires' cursors). */
-  protected pointer() {
-    const sel = this.ctx.sel.squads(this.ctx.world), G = this.ctx.world.game;
-    let c = '';
-    if (G && !this.controls.touchUsed && sel.length && sel[0].team === this.ctx.localTeam && !this.aiming()) {
-      const t = this.controls.pointed(), foe = this.ctx.hover && this.ctx.hover.team !== this.ctx.localTeam, workers = sel.some(isWorkerSquad), b = t?.b !== undefined ? G.struct(t.b) : undefined;
-      if (foe || (b && b.team !== this.ctx.localTeam)) c = workers && !sel.some((s) => !isWorkerSquad(s)) ? '' : 'attack';
-      else if (workers && (t?.bush !== undefined || t?.rock !== undefined || b?.kind === 'mine' && !b.construction)) c = 'gather';
-      else if (workers && b && (b.construction || b.hp < b.maxHp - 1)) c = 'build';
-    }
-    if (c !== this.cursor) { this.cursor = c; document.body.dataset.cur = c; }
-  }
-  protected cursor = '';
-
-  /** The short guide for new players (solo): one step at a time, done by doing it. */
-  protected stepGuide() {
-    const G = this.ctx.world.game!, team = this.ctx.localTeam, w = this.ctx.world;
-    if (!this.guideOn) { if (this.guide.style.display !== 'none') this.guide.style.display = 'none'; return; }
-    const mine = w.squads.filter((s) => s.team === team), has = (k: string) => G.structs.some((b) => b.team === team && b.key === k);
-    const done = [
-      mine.filter((s) => DATA.species[s.species].class === 'worker').length > 1, G.tg[team].stats.stones > 0 || mine.some((s) => s.g!.job?.k === 'gather' && s.g!.job.res === 'stone'),
-      has('campfire') || has('center'), mine.some((s) => DATA.species[s.species].class !== 'worker'), has('mine'), mine.some((s) => DATA.species[s.species].stage !== 'first' && DATA.species[s.species].stage !== 'single'), false,
-    ];
-    const step = done.indexOf(false);
-    if (step === this.guideStep) return;
-    this.guideStep = step;
-    this.guide.innerHTML = '';
-    this.guide.style.display = '';
-    const close = el('button', 'guide-close', TEXT.g.guide.close);
-    close.addEventListener('click', () => { this.guideOn = false; this.guide.style.display = 'none'; });
-    this.guide.append(el('div', 'guide-head', `${TEXT.g.guide.title} ${step + 1}/${done.length}`), el('div', 'guide-text', TEXT.g.guide.steps[step]), close);
-  }
+  private setText(e: HTMLElement, t: string) { if (e.textContent !== t) e.textContent = t; }
 
   /** Group buttons: the first squad's portrait and how many squads, dim when empty. */
-  protected updateGroups() {
+  private updateGroups() {
     const sel = this.ctx.sel, w = this.ctx.world;
     for (const bar of this.groupBars)
       bar.querySelectorAll<HTMLButtonElement>('.group-btn').forEach((b, k) => {
@@ -603,7 +539,7 @@ export class Hud {
       });
   }
 
-  protected updateTop() {
+  private updateTop() {
     const tier = this.ctx.tier;
     this.tierEl.textContent = TEXT.tierBadge(tier);
     const s = Math.floor(this.clock);
@@ -622,11 +558,14 @@ export class Hud {
       const kind = TEXT.partySlot[this.partySlots()[this.partyCells.indexOf(p)].kind];
       p.btn.title = !p.species ? `${kind}: ${TEXT.partyEmpty}` : tier < p.tier ? `${kind}: ${TEXT.heroLocked(name, p.tier)}` : `${kind}: ${name}. ${TEXT.partyAlive(n)}`;
     }
+    const idle = this.idleWorkers().length;
+    this.idleCount.textContent = `${idle}`;
+    this.idleBtn.classList.toggle('none', idle === 0);
   }
 
   // ---------------- selection panel and portrait ----------------
 
-  protected drawPanel(sel: Selection) {
+  private drawPanel(sel: Selection) {
     const sig = sel.kind === 'squads'
       ? sel.squads.map((s) => `${s.id}:${s.order?.type ?? 'idle'}:${s.hp}:${s.members.length}`).join('|')
       : sel.kind === 'building' ? `b${sel.building.id}:${this.ctx.construction}:${this.ctx.tier}:${this.ctx.packId}` : 'none';
@@ -661,7 +600,7 @@ export class Hud {
     p.appendChild(grid);
   }
 
-  protected drawSquad(s: Squad) {
+  private drawSquad(s: Squad) {
     const face = this.ctx.portraits[s.species], g = s.g, G = this.ctx.world.game;
     const sp0 = DATA.species[s.species];
     const kit = sp0 ? { cls: sp0.class, passive: sp0.kit?.passive ?? '' } : null;
@@ -688,8 +627,10 @@ export class Hud {
       info.appendChild(st);
     }
     if (g?.evo) { const c = el('div', 'build-bar'); c.style.setProperty('--p', `${Math.round((1 - g.evo.left / g.evo.total) * 100)}%`); c.appendChild(el('span', '', TEXT.g.jobs.evolving)); info.appendChild(c); }
-    else info.appendChild(el('div', 'sel-order', g && !enemy ? this.jobText(s, g) : TEXT.orders[s.order?.type ?? 'idle'] ?? ''));
-    if (g && G) info.appendChild(el('div', 'sel-stats', TEXT.g.stats(Math.round(G.fx.baseHit(s) * 5 * G.fx.power(s, null, null)), Math.round(G.fx.defOf(s)), s.speed.toFixed(1)) + (g.kills ? ` · ${TEXT.g.kills(g.kills)}` : '')));
+    const doing = el('div', 'sel-doing');
+    if (!g?.evo) doing.appendChild(el('div', 'sel-order', g && !enemy ? this.jobText(s, g) : TEXT.orders[s.order?.type ?? 'idle'] ?? ''));
+    if (g && G) doing.appendChild(el('div', 'sel-stats', TEXT.g.stats(Math.round(G.fx.baseHit(s) * 5 * G.fx.power(s, null, null)), Math.round(G.fx.defOf(s)), s.speed.toFixed(1)) + (g.kills ? ` · ${TEXT.g.kills(g.kills)}` : '')));
+    info.appendChild(doing);
     // held item and passive
     const passive = g ? TEXT.g.passives[g.passive] : kit ? TEXT.passiveNames[kit.passive] : null;
     const row = el('div', 'sel-slots');
@@ -709,7 +650,7 @@ export class Hud {
   }
 
   /** What a squad is doing, for the panel. */
-  protected jobText(s: Squad, g: SquadGame): string {
+  private jobText(s: Squad, g: SquadGame): string {
     const J = TEXT.g.jobs, j = g.job;
     if (s.order?.type === 'cast') return J.cast;
     if (!j) return s.order?.type === 'attackB' ? TEXT.orders.attack : g.inside ? J.inside : TEXT.orders[s.order?.type ?? 'idle'] ?? '';
@@ -722,7 +663,7 @@ export class Hud {
   }
 
   /** A building of a match: HP, progress and wood, what is in training, who is inside. */
-  protected drawStruct(st: Struct, player: boolean) {
+  private drawStruct(st: Struct, player: boolean) {
     const G = this.ctx.world.game!, w = this.ctx.world, pic = this.buildingPortrait(st);
     this.portraitBox.appendChild(img(pic ?? icon(`b:${st.key}`), pic ? 'portrait building-pic' : 'portrait pixel'));
     const info = el('div', 'sel-info'), name = el('div', 'sel-name', TEXT.buildings[st.key] ?? st.key);
@@ -734,8 +675,7 @@ export class Hud {
       const c = el('div', 'build-bar');
       c.style.setProperty('--p', `${Math.round(st.progress * 100)}%`);
       c.appendChild(el('span', '', TEXT.g.progress(Math.round(st.progress * 100))));
-      const wait = player ? siteWaits(w, st) : null;
-      info.append(c, el('div', `sel-order${wait ? ' waits' : ''}`, `${TEXT.g.woodLeft(st.wood, st.woodNeed)}${wait === 'builder' ? ` · ${TEXT.g.eco.waits.builder}` : ''}`));
+      info.append(c, el('div', 'sel-order', TEXT.g.woodLeft(st.wood, st.woodNeed)));
     } else if (player && st.queue.length) {
       const row = el('div', 'queue');
       row.title = TEXT.g.queueTip;
@@ -749,8 +689,7 @@ export class Hud {
         b.addEventListener('click', () => this.ctx.issue({ t: 'cancelItem', b: st.id, k }));
         row.appendChild(b);
       });
-      const q0 = st.queue[0];
-      info.append(el('div', 'sel-order now', TEXT.g.eco.making(itemName(q0), Math.ceil(q0.left / 20))), row);
+      info.appendChild(row);
     } else {
       const inside = w.squads.filter((s) => s.team === st.team && (s.g?.inside === st.id || (s.g?.ph === 'resting' && s.g.job && 'b' in s.g.job && s.g.job.b === st.id)));
       const room = st.kind === 'center' ? ECON.slots.center : st.kind === 'campfire' ? ECON.slots.campfire : st.kind === 'mine' ? ECON.slots.mine : BUILDINGS[st.key].shelter;
@@ -760,13 +699,13 @@ export class Hud {
         row.appendChild(el('span', 'sel-order', `${inside.length}/${room}`));
         info.appendChild(row);
       }
-      if (player && (st.kind === 'command' || st.kind === 'storehouse')) { const n = w.squads.filter((s) => s.team === st.team && s.g?.job?.k === 'gather' && G.dropOff(s) === st).length; info.appendChild(el('div', 'sel-order now', TEXT.g.eco.bringing(n))); }
       info.appendChild(el('div', 'sel-desc', TEXT.buildingDesc[st.key] ?? ''));
     }
+    void G;
     this.selPanel.appendChild(info);
   }
 
-  protected drawBuilding(b: Building, player: boolean) {
+  private drawBuilding(b: Building, player: boolean) {
     const st = this.ctx.world.game?.struct(b.id);
     if (st) { this.drawStruct(st, player); return; }
     const key = buildingKey(b);
@@ -789,12 +728,4 @@ export class Hud {
     info.appendChild(el('div', 'sel-desc', TEXT.buildingDesc[key] ?? ''));
     this.selPanel.appendChild(info);
   }
-}
-
-const NEWS_ICON: Record<string, string> = { trained: 'fx:star#58b060', heroReady: 'hero', tierDone: 'tierUp', researched: 'research', buildDone: 'build', buildLost: 'fx:flameI#f08030', evolved: 'evolve', megaDone: 'mega', tired: 'zzz', noRest: 'zzz', hungry: 'berry', noMore: 'fx:bangI#f89030', pointTaken: 'point', pointLost: 'fx:bangI#e84848', shardDone: 'shard', heroFell: 'fx:bangI#e84848', plateDone: 'plate' };
-/** Pointer pictures: the 12-pixel icons at twice their size. */
-for (const [id, name] of [['gather', 'gather'], ['build', 'build'], ['attack', 'attack']] as const) {
-  const i = new Image();
-  i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 26; const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; g.drawImage(i, 1, 1, 24, 24); document.documentElement.style.setProperty(`--cur-${id}`, `url(${c.toDataURL()}) 4 4`); };
-  i.src = icon(name);
 }

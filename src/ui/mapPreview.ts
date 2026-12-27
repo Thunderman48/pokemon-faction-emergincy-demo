@@ -1,4 +1,4 @@
-// The map as the ready screen shows it: the land from above with its cliffs shaded, both starts, the capture points and
+// The map as the lobby shows it: the land from above with its cliffs shaded, both starts, the capture points and
 // the resources (StarCraft II's and Age of Empires IV's lobby maps).
 import type { GameMap } from '../sim/map';
 import { Ground, Prop } from '../sim/map';

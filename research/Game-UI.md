@@ -106,6 +106,10 @@ The owner: "Remake the UI, the base will be a pixel style, and the structure wil
 
 **Learned:** the game's own small pictures of Berries, Stones and Mega Stones read better than symbols, because they look like the things on the map. Buildings need a pale tile behind them. Pixel letters stay sharp only at the sizes they were drawn for (Galmuri: 12, 15, 24 px).
 
+## Back to the old interface (2026-12-27)
+
+The owner: "first revert the UIs all back to the version before the emergency demo." None of the new styles was chosen. The game has the interface of `3bc2aa5` again (title with PRESS START, ▶ menu, lobby, StarCraft bar and Party Bar, Gen 4 and Gen 5 looks), plus only what is needed to play: prices, cooldowns, training queue, short messages, party screen, room codes, map size, results. The Build menu, income and worker counts, production strip, news list, guide and map labels went too (owner's choice). Everything removed is in the history: the three styles A to C and the eight before them at `db2674e` (`src/ui/match/`, `src/ui/theme/`).
+
 ## Everything the interface must hold
 
 Taken from the code and the wiki. Nothing may be missing.

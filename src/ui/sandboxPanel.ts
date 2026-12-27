@@ -14,9 +14,6 @@ import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
-import { LAYOUTS, applyLayout, layout } from './layouts';
-import { SKINS, matchSkin, setMatchSkin } from './match';
-import { ARRANGEMENTS, LOOKS, newUi, setNewUi, type Arrangement, type LookId } from './theme';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
 import { pokeName, TEXT } from './strings';
@@ -36,7 +33,7 @@ export interface SandboxActions {
   newMap?(size: MapSize, kind: MapKind | null): void;
 }
 
-export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'newui' | 'lab' | 'lab2';
+export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'lab' | 'lab2';
 type Tab = SandboxTab;
 /** The tool a click on the map uses, so its button stays marked while it is on. */
 type ToolId = `place:${string}` | `build:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
@@ -68,7 +65,7 @@ export class SandboxPanel {
     this.el = el('div', 'box sb-panel');
     this.el.appendChild(el('div', 'win-title', dev ? TEXT.sb.devTitle : TEXT.sb.title));
     const bar = el('div', 'tabs');
-    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'newui', 'lab', 'lab2'] : ['units', 'players', 'tools'];
+    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'lab', 'lab2'] : ['units', 'players', 'tools'];
     for (const t of tabs) {
       const b = el('button', 'tab', TEXT.sb.tabs[t]);
       b.addEventListener('click', () => this.show(t));
@@ -88,7 +85,7 @@ export class SandboxPanel {
     this.buildUnits();
     this.buildPlayers();
     this.buildTools();
-    if (dev) { this.buildDev(); this.buildNewUi(); this.buildLab(); this.buildLab2(); }
+    if (dev) { this.buildDev(); this.buildLab(); this.buildLab2(); }
     controls.onToolEnd = () => { this.toolId = null; this.refresh(); };
     // a tap on the panel counts as touch use too, so the hints name taps, not right clicks
     this.el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.controls.touchUsed = true; }, { capture: true });
@@ -296,27 +293,15 @@ export class SandboxPanel {
     const newMap = this.actions.newMap;
     if (newMap) {
       const rm = this.row(p, TEXT.g.sbMap, TEXT.g.sbMapTip);
-      for (const s of ['small', 'large'] as const) this.opt(rm, TEXT.g.home.sizes[s], () => { mapSize = s; }, () => mapSize === s);
+      for (const s of ['small', 'large'] as const) this.opt(rm, TEXT.g.lobby.sizes[s], () => { mapSize = s; }, () => mapSize === s);
       const rk = this.row(p, '');
-      for (const k of [null, ...MAP_KINDS]) this.opt(rk, k ? TEXT.g.home.kinds[k][0] : TEXT.g.sbAnyMap, () => newMap(mapSize, k), undefined, TEXT.g.sbMapTip);
+      for (const k of [null, ...MAP_KINDS]) this.opt(rk, k ? TEXT.g.lobby.kinds[k][0] : TEXT.g.sbAnyMap, () => newMap(mapSize, k), undefined, TEXT.g.sbMapTip);
     }
     const rr = this.row(p, TEXT.sb.reset);
     this.opt(rr, TEXT.sb.resetBtn, () => { this.stopTool(); this.ctx.sel.clear(); this.ctx.issue({ t: 'sbReset' }); }, undefined, TEXT.sb.resetLong);
   }
 
   // ---------------- DEV: the owner's open choices ----------------
-
-  /** The new interface, live: look and arrangement (owner, 2026-12-25: "try both… so that I can compare"). */
-  private buildNewUi() {
-    const p = this.pages.get('newui')!, N = TEXT.g.nui; p.appendChild(el('div', 'sb-note', N.note));
-    // the remake (owner, 2026-12-26): three styles on the structure from before the emergency demo, both arrangements
-    const skin = this.row(p, N.remake); for (const s of SKINS) this.opt(skin, N.skins[s], () => { setNewUi(null); setMatchSkin(s); }, () => matchSkin() === s);
-    const lay = this.row(p, N.arr); for (const l of LAYOUTS) this.opt(lay, TEXT.layouts[l], () => { if (!matchSkin()) setMatchSkin('guild'); applyLayout(l); }, () => !!matchSkin() && layout() === l);
-    p.appendChild(el('div', 'sb-note', N.older));
-    const pick = (look: LookId | null, arr?: Arrangement) => { setMatchSkin(null); setNewUi(look ? { look, arr: arr ?? newUi()?.arr ?? 'console' } : null); };
-    const a = this.row(p, N.use); this.opt(a, N.off, () => pick(null), () => !newUi() && !matchSkin()); for (const l of LOOKS) this.opt(a, N.looks[l], () => pick(l), () => newUi()?.look === l);
-    const b = this.row(p, N.arr); for (const k of ARRANGEMENTS) this.opt(b, N[k], () => pick(newUi()?.look ?? 'stone', k), () => newUi()?.arr === k);
-  }
 
   private buildDev() {
     const p = this.pages.get('dev')!;
