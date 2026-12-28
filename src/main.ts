@@ -36,7 +36,6 @@ import { loadDmgNumbers, loadTiltShift, saveDmgNumbers, saveTiltShift, Settings,
 import { initialLanguage, language, pokeName, setLanguage, TEXT, type Lang } from './ui/strings';
 import { researchName } from './ui/commandCards';
 import { applyUiStyle, initialUiStyle } from './ui/uiStyles';
-import { linkedDesign, useDesign } from './ui/designs';
 import { applyLayout, initialLayout, layoutPicker } from './ui/layouts';
 import { IsoView } from './views/isoView';
 import type { ViewCtx } from './views/View';
@@ -112,7 +111,6 @@ async function main() {
     document.body.appendChild(s.el);
     return s;
   };
-  if (linkedDesign()) useDesign(linkedDesign());
   let screens = makeScreens();
   screens.show('title');
   let startGame = (_m: Mode, _o?: StartOptions) => {};
@@ -402,7 +400,6 @@ async function main() {
         lab,
         ai: { get on() { return !!ai; }, set: setAi },
         rich: () => { for (const team of [0, 1]) issue({ t: 'sbSetRes', team, res: [5000, 5000, 5000] }); },
-        showScreen: (s) => { settingsActions.quitToTitle(); screens.show(s === 'lobby' ? 'menu' : s); if (s === 'lobby') screens.restore({ screen: 'lobby', credits: false, mode: 'solo', ready: true }); },
         newMap: ctx.mode === 'sandbox' ? (size, kind) => { const seed = newSeed() % 1e9; startGame('sandbox', { ...lastStart.opts, map: { seed, size, kind: kind ?? kindOf(seed) } }); } : undefined,
       }, tab);
       document.body.appendChild(panel.el);
@@ -464,9 +461,6 @@ async function main() {
   const relanguage = (l: Lang) => {
     if (l === language()) return;
     setLanguage(l, true);
-    rebuildUi();
-  };
-  const rebuildUi = () => {
     const st = screens.state, open = settings!.isOpen ? settings!.lastOpen : null, clock = hud.clockSeconds;
     uiAc.abort();
     uiAc = new AbortController();
@@ -482,8 +476,7 @@ async function main() {
     labBar.dispose();
     labBar = new LabBar(lab);
     hud.refresh();
-  };
-  window.addEventListener('designchange', () => rebuildUi());
+    };
 
   step(TEXT.loadSteps.painting);
   // the camera is placed first, so the chunks it shows are ready when the art appears

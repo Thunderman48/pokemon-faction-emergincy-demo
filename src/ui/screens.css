@@ -57,10 +57,20 @@ body:not([data-screen="game"]) #hud { display: none; }
 .locked-btn { display: flex; align-items: center; gap: 6px; opacity: 0.75; cursor: default; }
 .btn-lock { width: 18px; height: 18px; image-rendering: pixelated; }
 
+/* the clearer lobby (Dev Mode choice uiLobby): in the middle, a side in its team colour, a large Start under the map */
+.scr-lobby.clear { justify-content: safe center; }
+.clear .player-row { padding: 4px 10px 4px 14px; min-height: 40px; border: 0; border-radius: 4px; background: linear-gradient(90deg, var(--tc) 0 6px, color-mix(in srgb, var(--tc) 24%, transparent) 6px); }
+.clear .swatch { display: none; }
+.clear .player-name { font-size: 17px; }
+.clear .lobby-party { margin: 8px 0 12px; }
+.clear .multi-note + .start-btn, .clear .start-btn { margin-left: auto; }
+.clear .start-btn { width: calc((100% - 10px) * 0.375); min-height: 58px; font-size: 26px; font-weight: 600; letter-spacing: 1px; }
+
 @media (max-width: 760px) {
   .lobby-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "players" "map" "opts"; }
   .map-preview { width: 140px; height: 140px; }
   .lobby-foot { flex-wrap: wrap; }
+  .clear .start-btn { width: auto; flex: 1; }
   .multi-note { order: 5; flex-basis: 100%; text-align: left; }
   .menu-item { font-size: 17px; }
   .press { font-size: 20px; }

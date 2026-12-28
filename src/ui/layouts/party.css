@@ -25,6 +25,9 @@ body[data-layout="party"] .portrait-box { width: 140px; height: 140px; }
 body[data-layout="party"] .portrait { width: 128px; height: 128px; }
 body[data-layout="party"] .portrait.pixel { width: 84px; height: 84px; }
 body[data-layout="party"] .card { margin-left: auto; }
+/* (the panel is lower here: two rows of squads fit under a heading with smaller faces) */
+body[data-layout="party"] .headed .party-icon { width: 30px; height: 30px; }
+body[data-layout="party"] .headed .sel-head { font-size: 15px; }
 
 @media (max-width: 700px), (max-height: 500px) {
   body[data-layout="party"] { --pb: 50px; }
@@ -54,3 +57,8 @@ body[data-layout="party"] .card { margin-left: auto; }
 body[data-layout="party"] .group-bar.sc { display: none; }
 body[data-layout="party"] .party-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 6px; }
 body[data-layout="party"] .party-groups .group-btn { width: auto; height: 30px; }
+/* (an iPad held upright leaves little room: tiles of one size, and the panel scrolls when there are more) */
+@media (min-width: 701px) and (max-width: 1000px) {
+  body[data-layout="party"] .headed { overflow-y: auto; justify-content: flex-start; touch-action: pan-y; }
+  body[data-layout="party"] .headed .party { grid-template-columns: repeat(auto-fill, 46px); }
+}

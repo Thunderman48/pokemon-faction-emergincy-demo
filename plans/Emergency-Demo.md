@@ -128,13 +128,13 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 ## Waiting for you
 
 - **The interface (2026-12-27):** back to the version before the demo, with only what is needed to play added in the old look (owner's choice). The new styles are gone from the game; `research/Game-UI.md` says where they are in the history. What comes next is the owner's call.
-- **Pick a design (2026-12-28):** twelve pixel designs on the old structure, in Dev Mode → DESIGNS (or `?design=title` in the link): Title, FireRed, Advance Wars, Moonlighter, Emerald, Fire Emblem, Shovel Knight, Chained Echoes, Ranger, PokéRogue, Loop Hero, Game Boy. Mixing is possible (the frame of one, the keys of another). After the pick the remaining screens are finished in it and the others are removed.
+- **The look is settled (2026-12-28):** the game keeps its normal look (Gen 4, Gen 5 in Settings). The twelve pixel designs were shown and removed.
+- **Three small changes to compare:** in Dev Mode → DEV, each "Now" or "New": *Squads at a glance* (nothing selected shows your squads and the Command Center), *Picture for many* (many selected shows the leading kind), *Clearer lobby* (team colours, large Start). Say which to keep; those become the game's own, the others and the three entries go.
 - **Economy (2026-12-26):** growing first is too safe. Healers, Ursaluna, Exploud, Porygon-Z and Lopunny were changed in strength (owner allowed it); what is still open is at the end of `research/Economy.md`.
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 
 ## For the wiki (I didn't edit it)
 
-- UI style: the wiki and `CLAUDE.md` ask for a pixel *Pokémon* style. It will be pixel, but after the chosen style. Update both once it is chosen.
 - Start: no workers, 100 Berries, 60 Stones.
 - Maps: random, four kinds (River Valley, Highlands, Lake Land, Deep Forest), two sizes, sides differ but are checked fair.
 

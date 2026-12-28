@@ -29,6 +29,11 @@ const CHOICES: DevChoice[] = [
   { id: 'pingStyle', options: ['ringsIn', 'ringsOut', 'dot'], value: 'ringsIn' },
   { id: 'pingSize', options: ['6', '10', '14'], value: '10' },
   { id: 'pingTime', options: ['1.5', '3', '5'], value: '3' },
+  // three small changes to the interface (owner, 2026-12-28: "try all three and give me photos so that I can compare"):
+  // your squads at a glance with nothing selected, the leading kind's picture with many selected, a clearer lobby
+  { id: 'uiForces', options: ['now', 'new'], value: 'now' },
+  { id: 'uiLead', options: ['now', 'new'], value: 'now' },
+  { id: 'uiLobby', options: ['now', 'new'], value: 'now' },
   // movement step 2, unit collision and spacing (owner, 2026-12-13): Old is round 4's; StarCraft II is a separate
   // full version (its idle-ally rule couldn't be confirmed, so it is a switch too)
   // (owner, 2026-12-22: Pathfinding version 3 is the game's movement; the others stay to compare)

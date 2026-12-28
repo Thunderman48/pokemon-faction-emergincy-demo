@@ -6,10 +6,10 @@
 import credits from '../../CREDITS.md?raw';
 import { PACK_IDS, hasPack } from '../packs';
 import type { PackId } from '../packs/types';
+import { devChoice } from '../dev/devChoices';
 import { TEAM_COLORS } from '../views/rings';
 import type { ViewCtx } from '../views/View';
 import { el, img, shield } from './dom';
-import { writeName } from './designs';
 import { icon } from './icons';
 import { drawMap } from './mapPreview';
 import { pokeName, TEXT } from './strings';
@@ -111,8 +111,7 @@ export class Screens {
     const menuLogo = img('', 'wordmark small');
     const list = el('div', 'box menu-list');
     MENU.forEach((m, k) => {
-      const b = el('button', 'menu-item');
-      writeName(b, TEXT.mainMenu[m.id], 1);
+      const b = el('button', 'menu-item', TEXT.mainMenu[m.id]);
       b.addEventListener('pointerenter', () => this.focus(k));
       b.addEventListener('click', () => { this.focus(k); this.choose(); });
       list.appendChild(b);
@@ -223,7 +222,7 @@ export class Screens {
     this.credits.style.display = s === 'credits' ? '' : 'none';
     this.lobby.style.display = s === 'lobby' ? '' : 'none';
     this.el.style.display = s === 'game' ? 'none' : '';
-    if (s === 'lobby') this.refreshOpts();
+    if (s === 'lobby') { this.lobby.classList.toggle('clear', devChoice('uiLobby') === 'new'); this.refreshOpts(); }
   }
 
   private onKey = (e: KeyboardEvent) => {
@@ -257,7 +256,7 @@ export class Screens {
 
   private openLobby(mode: Exclude<Mode, 'dev'>) {
     this.mode = mode;
-    writeName(this.lobbyTitle, TEXT.mainMenu[mode], 1);
+    this.lobbyTitle.textContent = TEXT.mainMenu[mode];
     this.p2.innerHTML = '';
     this.me.replaceChildren(this.playerRow(0, TEXT.lobby.you));
     if (mode === 'solo') {
@@ -400,7 +399,8 @@ export class Screens {
   private playerRow(team: number, name: string) {
     const r = el('div', 'player-row');
     const sw = el('span', 'swatch');
-    sw.style.background = hex(TEAM_COLORS[team]); r.style.setProperty('--tc', hex(TEAM_COLORS[team]));
+    sw.style.background = hex(TEAM_COLORS[team]);
+    r.style.setProperty('--tc', hex(TEAM_COLORS[team]));
     r.append(sw, el('span', 'player-name', name));
     const f = el('span', 'factions');
     for (const fac of ['normal', 'fire', 'bug'] as const) {

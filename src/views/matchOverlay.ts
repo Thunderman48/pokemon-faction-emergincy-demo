@@ -7,7 +7,7 @@ import { ECON } from '../data/economy';
 import { SKILLS, type ZoneKind } from '../data/skills';
 import type { Projection } from '../geo/projection';
 import type { Struct } from '../sim/game';
-import { pixelIcon as icon } from '../ui/icons';
+import { icon } from '../ui/icons';
 import { drawHpBar } from './hpBars';
 import { drawPos, memberShown } from './picking';
 import { TEAM_COLORS } from './rings';

@@ -553,7 +553,7 @@ export const ko: Strings = {
   sb: {
     title: '샌드박스',
     devTitle: '개발 모드',
-    tabs: { units: '유닛', players: '플레이어', tools: '도구', dev: '개발', designs: '디자인', lab: '실험', lab2: '길찾기' } as Record<string, string>,
+    tabs: { units: '유닛', players: '플레이어', tools: '도구', dev: '개발', lab: '실험', lab2: '길찾기' } as Record<string, string>,
     side: '진영',
     sides: ['나', '적'],
     sideLong: '배치하고 지휘할 쪽',
@@ -578,6 +578,9 @@ export const ko: Strings = {
     testFightBtn: '모든 포켓몬 대 모든 포켓몬',
     testFightLong: '공격할 수 있는 모든 포켓몬의 부대를 하나씩, 같은 적 줄과 마주 보게 화면 가운데에 배치합니다',
     devShort: {
+      uiForces: '선택 없음: 내 부대와 커맨드 센터 표시',
+      uiLead: '여러 부대 선택: 대표 포켓몬의 그림',
+      uiLobby: '로비: 팀 색, 큰 시작 버튼 (메뉴에서 확인)',
       pingStyle: '알림이 미니맵에 표시되는 모습',
       pingSize: '미니맵 알림 크기',
       pingTime: '알림이 보이는 시간',
@@ -592,6 +595,7 @@ export const ko: Strings = {
     } as Record<string, string>,
     devNote: '주인의 선택을 기다리는 항목입니다. 하나씩 써 보세요. 이번 세션에만 유지됩니다.',
     devLabels: {
+      uiForces: '부대 한눈에', uiLead: '여러 부대 그림', uiLobby: '더 또렷한 로비',
       pingStyle: '알림 표시', pingSize: '알림 크기', pingTime: '알림 시간',
       porygonBeam: '폴리곤 빔', porygonHit: '폴리곤 피격',
       reviveWait: '부활 대기', squadSizes: '분대 크기',
@@ -602,6 +606,7 @@ export const ko: Strings = {
       sc2Range: 'SC2 사거리 기준', sc2Melee: 'SC2 근접 사거리', sc2GoRound: 'SC2 돌아가기', sc2RoundPast: 'SC2 돌아갈 때 아군', sc2GroupWalk: 'SC2 무리 걷기', lab2Version: '버전', v3Squad: '분대 안', v3Squads: '분대 사이', v3Patience: '포기 없음', v3BreakAway: '떨어져 나가기',
     } as Record<string, string>,
     devOptions: {
+      'uiForces.now': '현재', 'uiForces.new': '새 버전', 'uiLead.now': '현재', 'uiLead.new': '새 버전', 'uiLobby.now': '현재', 'uiLobby.new': '새 버전',
       'pingStyle.ringsIn': '안으로 줄어드는 고리', 'pingStyle.ringsOut': '밖으로 퍼지는 고리', 'pingStyle.dot': '깜빡이는 점',
       'pingSize.6': '작게', 'pingSize.10': '보통', 'pingSize.14': '크게',
       'pingTime.1.5': '1.5초', 'pingTime.3': '3초', 'pingTime.5': '5초',

@@ -112,7 +112,9 @@ The owner: "first revert the UIs all back to the version before the emergency de
 
 ## Twelve pixel designs on the old structure (2026-12-28)
 
-The owner: "when I meant use real RTS as reference it was for the structure, and for designs, use pixel games or pixel art. Make one of them in the style of the title." Twelve designs in three rounds of four, on the two old layouts, in the match, the menu and the lobby. To try: Dev Mode → DESIGNS, or `?design=title` in the link. Code: `src/ui/designs/`.
+**Outcome:** the owner kept the game's normal look ("please keep the retro ish? Pixel style of right now"), so the twelve were removed. They are in the history: commit `7db1a8a`, folder `src/ui/designs/`. Three small changes to what is shown came out of them and wait for the owner's pick in Dev Mode → DEV.
+
+The owner: "when I meant use real RTS as reference it was for the structure, and for designs, use pixel games or pixel art. Make one of them in the style of the title." Twelve designs in three rounds of four, on the two old layouts, in the match, the menu and the lobby. They could be tried in Dev Mode.
 
 **Ground rules from the references**
 - One art pixel is the same size everywhere (two screen pixels): frames, symbols, lettering. Mixing sizes is what makes pixel interfaces look home-made.
@@ -150,7 +152,7 @@ The owner: "when I meant use real RTS as reference it was for the structure, and
 
 **Checked for all twelve:** told apart in grey at half size; every button at least 44 px on an iPad in both layouts; a match played in each by mouse or touch.
 
-**Learned:** white marks on a coloured symbol (the bar in a stop sign) must keep their own colour when a symbol is drawn in one colour, or it becomes a blob. Lettering drawn as a picture must be kept after the first time, or it flickers when the panel is written anew.
+**Learned:** a panel that is drawn anew several times a second loses slow clicks, because the pressed button is replaced: count the press on the window instead (`tap` in `src/ui/hud.ts`). White marks on a coloured symbol (the bar in a stop sign) must keep their own colour when a symbol is drawn in one colour, or it becomes a blob. Lettering drawn as a picture must be kept after the first time, or it flickers when the panel is written anew.
 
 ## Everything the interface must hold
 

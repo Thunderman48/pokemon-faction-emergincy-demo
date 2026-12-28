@@ -13,8 +13,6 @@ import { TEAM_COLORS } from '../views/rings';
 import type { LabControl } from './labBar';
 import type { View, ViewCtx } from '../views/View';
 import type { BuildKey } from '../data/economy';
-import { applyLayout, LAYOUTS, layout } from './layouts';
-import { design, DESIGNS, useDesign } from './designs';
 import { MAP_KINDS, type MapKind, type MapSize } from '../data/mapGen';
 import { el, img, shield } from './dom';
 import { icon } from './icons';
@@ -31,13 +29,11 @@ export interface SandboxActions {
   /** Matches: the computer player for the other side, and plenty of everything. */
   ai?: { readonly on: boolean; set(on: boolean): void };
   rich?(): void;
-  /** Leaves for the menu or the lobby (to see a design there). */
-  showScreen(s: 'menu' | 'lobby'): void;
   /** The sandbox again on a new random map (a testing tool; in matches the kind is always random). */
   newMap?(size: MapSize, kind: MapKind | null): void;
 }
 
-export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'designs' | 'lab' | 'lab2';
+export type SandboxTab = 'units' | 'players' | 'tools' | 'dev' | 'lab' | 'lab2';
 type Tab = SandboxTab;
 /** The tool a click on the map uses, so its button stays marked while it is on. */
 type ToolId = `place:${string}` | `build:${string}` | `heal:${number}` | `damage:${number}` | 'blast' | null;
@@ -69,7 +65,7 @@ export class SandboxPanel {
     this.el = el('div', 'box sb-panel');
     this.el.appendChild(el('div', 'win-title', dev ? TEXT.sb.devTitle : TEXT.sb.title));
     const bar = el('div', 'tabs');
-    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'designs', 'lab', 'lab2'] : ['units', 'players', 'tools'];
+    const tabs: Tab[] = dev ? ['units', 'players', 'tools', 'dev', 'lab', 'lab2'] : ['units', 'players', 'tools'];
     for (const t of tabs) {
       const b = el('button', 'tab', TEXT.sb.tabs[t]);
       b.addEventListener('click', () => this.show(t));
@@ -89,7 +85,7 @@ export class SandboxPanel {
     this.buildUnits();
     this.buildPlayers();
     this.buildTools();
-    if (dev) { this.buildDev(); this.buildDesigns(); this.buildLab(); this.buildLab2(); }
+    if (dev) { this.buildDev(); this.buildLab(); this.buildLab2(); }
     controls.onToolEnd = () => { this.toolId = null; this.refresh(); };
     // a tap on the panel counts as touch use too, so the hints name taps, not right clicks
     this.el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.controls.touchUsed = true; }, { capture: true });
@@ -306,19 +302,6 @@ export class SandboxPanel {
   }
 
   // ---------------- DEV: the owner's open choices ----------------
-
-  /** The designs, live (owner, 2026-12-28), with the layouts and the way to the menu and the lobby. */
-  private buildDesigns() {
-    const p = this.pages.get('designs')!, D = TEXT.g.designs;
-    p.appendChild(el('div', 'sb-note', D.note));
-    const a = this.row(p, D.use);
-    this.opt(a, D.off, () => useDesign(null), () => !design());
-    for (const d of DESIGNS) this.opt(a, D.names[d.id], () => useDesign(d.id), () => design()?.id === d.id);
-    const b = this.row(p, D.layout);
-    for (const l of LAYOUTS) this.opt(b, TEXT.layouts[l], () => applyLayout(l), () => layout() === l);
-    const c = this.row(p, D.see);
-    this.opt(c, D.menu, () => this.actions.showScreen('menu')); this.opt(c, D.lobby, () => this.actions.showScreen('lobby'));
-  }
 
   private buildDev() {
     const p = this.pages.get('dev')!;
