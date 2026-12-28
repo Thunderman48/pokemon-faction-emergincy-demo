@@ -321,6 +321,9 @@ export const gameEn = {
   results: { win: 'VICTORY', lose: 'DEFEAT', winSub: 'Every enemy Command Center is gone.', loseSub: 'Your last Command Center has fallen.', winLeft: 'Your opponent gave up.', loseLeft: 'You surrendered.', time: 'Time', you: 'You', them: 'Opponent', again: 'PLAY AGAIN', title: 'TITLE', watch: 'KEEP WATCHING', rows: ['Berries gathered', 'Stones gathered', 'Mega Stones gathered', 'Squads trained', 'Squads lost', 'Pokémon defeated', 'Buildings built', 'Buildings razed'] },
   sound: 'SOUND', sounds: { off: 'Off', low: 'Low', on: 'On' } as Record<string, string>,
   // a short guide for new players, one step at a time
+  yourForces: 'Your forces', squadsN: (n: number) => `${n} squads`,
+  designs: { note: 'New looks for the interface, live. Twelve are planned, in three rounds.', use: 'DESIGN', off: 'Current', layout: 'LAYOUT', see: 'SEE IT IN', menu: 'MENU', lobby: 'LOBBY',
+    names: { title: '1 Title', firered: '2 FireRed', advance: '3 Advance Wars', moonlighter: '4 Moonlighter' } as Record<string, string> },
   sbMap: 'NEW MAP', sbMapTip: 'Starts the sandbox again on a new random map', sbAnyMap: 'Any',
   sbNote: 'Economy, skills and the enemy base work here too. Units placed for either side.', sbBuildings: 'BUILDINGS', sbRich: 'RICH', sbAi: 'ENEMY AI',
 };

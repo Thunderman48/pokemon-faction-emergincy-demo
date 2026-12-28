@@ -245,6 +245,9 @@ export const gameKo: GameStrings = {
   surrender: '항복', surrenderSure: '이 경기를 포기할까요?', yes: '예', no: '아니요', pause: '일시정지',
   results: { win: '승리', lose: '패배', winSub: '적의 커맨드 센터를 모두 파괴했습니다.', loseSub: '마지막 커맨드 센터가 무너졌습니다.', winLeft: '상대가 기권했습니다.', loseLeft: '기권했습니다.', time: '시간', you: '나', them: '상대', again: '다시 하기', title: '타이틀', watch: '계속 보기', rows: ['모은 열매', '모은 돌', '모은 메가스톤', '훈련한 부대', '잃은 부대', '쓰러뜨린 포켓몬', '지은 건물', '부순 건물'] },
   sound: '소리', sounds: { off: '끄기', low: '작게', on: '켜기' },
+  yourForces: '내 부대', squadsN: (n) => `부대 ${n}개`,
+  designs: { note: '화면의 새 디자인을 바로 볼 수 있습니다. 열두 가지를 세 번에 나누어 만듭니다.', use: '디자인', off: '현재', layout: '레이아웃', see: '다른 화면', menu: '메뉴', lobby: '로비',
+    names: { title: '1 타이틀', firered: '2 파이어레드', advance: '3 어드밴스 워즈', moonlighter: '4 문라이터' } },
   sbMap: '새 지도', sbMapTip: '새 무작위 지도에서 샌드박스를 다시 시작합니다', sbAnyMap: '아무거나',
   sbNote: '경제, 기술, 적 기지도 여기서 작동합니다. 양쪽 모두 배치할 수 있습니다.', sbBuildings: '건물', sbRich: '자원 가득', sbAi: '적 AI',
 };

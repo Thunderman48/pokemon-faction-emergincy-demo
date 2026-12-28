@@ -9,6 +9,7 @@ import type { PackId } from '../packs/types';
 import { TEAM_COLORS } from '../views/rings';
 import type { ViewCtx } from '../views/View';
 import { el, img, shield } from './dom';
+import { writeName } from './designs';
 import { icon } from './icons';
 import { drawMap } from './mapPreview';
 import { pokeName, TEXT } from './strings';
@@ -110,7 +111,8 @@ export class Screens {
     const menuLogo = img('', 'wordmark small');
     const list = el('div', 'box menu-list');
     MENU.forEach((m, k) => {
-      const b = el('button', 'menu-item', TEXT.mainMenu[m.id]);
+      const b = el('button', 'menu-item');
+      writeName(b, TEXT.mainMenu[m.id], 1);
       b.addEventListener('pointerenter', () => this.focus(k));
       b.addEventListener('click', () => { this.focus(k); this.choose(); });
       list.appendChild(b);
@@ -255,7 +257,7 @@ export class Screens {
 
   private openLobby(mode: Exclude<Mode, 'dev'>) {
     this.mode = mode;
-    this.lobbyTitle.textContent = TEXT.mainMenu[mode];
+    writeName(this.lobbyTitle, TEXT.mainMenu[mode], 1);
     this.p2.innerHTML = '';
     this.me.replaceChildren(this.playerRow(0, TEXT.lobby.you));
     if (mode === 'solo') {
@@ -398,7 +400,7 @@ export class Screens {
   private playerRow(team: number, name: string) {
     const r = el('div', 'player-row');
     const sw = el('span', 'swatch');
-    sw.style.background = hex(TEAM_COLORS[team]);
+    sw.style.background = hex(TEAM_COLORS[team]); r.style.setProperty('--tc', hex(TEAM_COLORS[team]));
     r.append(sw, el('span', 'player-name', name));
     const f = el('span', 'factions');
     for (const fac of ['normal', 'fire', 'bug'] as const) {

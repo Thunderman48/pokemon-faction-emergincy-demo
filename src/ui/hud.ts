@@ -18,6 +18,8 @@ import type { Squad } from '../sim/world';
 import type { View, ViewCtx } from '../views/View';
 import { CARD_SLOTS, cardFor, researchName, type Card, type Cmd, type Selection } from './commandCards';
 import { el, hpBar, img, shield } from './dom';
+import { design, keySymbol, writeName } from './designs';
+import { tone } from './designs/symbols';
 import { icon } from './icons';
 import { Minimap } from './minimap';
 import type { Settings } from './settings';
@@ -432,11 +434,12 @@ export class Hud {
       b.className = 'slot';
       b.disabled = !c;
       b.removeAttribute('title');
-      delete b.dataset.cmd;
+      delete b.dataset.cmd; delete b.dataset.tone; delete b.dataset.kind;
       if (!c) { b.classList.add('empty'); return; }
       const poke = c.icon.startsWith('poke:') ? this.ctx.portraits[c.icon.slice(5)] : null;
       const bpic = c.place ? this.ctx.buildingPic?.(c.place) : null;
       b.appendChild(img(bpic ?? poke ?? icon(c.icon), bpic ? 'slot-icon building-icon' : poke ? 'slot-icon portrait-icon' : 'slot-icon'));
+      if (design()) { b.dataset.tone = tone(c.id); b.dataset.kind = bpic ? 'pic' : poke ? 'face' : 'sym'; const k = !bpic && !poke && !/^(item|plate|type):/.test(c.icon) ? keySymbol(c.icon) : null; if (k) (b.firstElementChild as HTMLImageElement).src = k; }
       if (c.key && c.key.length === 1) b.appendChild(el('span', 'slot-key', c.key));
       b.appendChild(el('span', 'slot-name', c.name));
       if (c.lock) { b.classList.add('locked'); b.appendChild(img(icon('lock'), 'over-lock')); }
@@ -577,16 +580,27 @@ export class Hud {
     p.className = 'box selection';
     this.portraitBox.innerHTML = '';
     this.console.dataset.sel = sel.kind === 'squads' && sel.squads.length > 1 ? 'many' : sel.kind;
+    const foe = sel.kind === 'building' ? !sel.player : sel.kind === 'squads' && sel.squads[0].team !== this.ctx.localTeam;
+    p.classList.toggle('foe', foe); this.portraitBox.classList.toggle('foe', foe);
+    if (sel.kind === 'none' && design() && this.ctx.world.game) { this.drawForces(); return; }
     if (sel.kind === 'none') { p.appendChild(el('div', 'sel-empty', TEXT.noSelection)); return; }
     if (sel.kind === 'building') { this.drawBuilding(sel.building, sel.player); return; }
     if (sel.squads.length === 1) { this.drawSquad(sel.squads[0]); return; }
     p.classList.add('many');
     const grid = el('div', 'party');
-    const max = 12;
+    const max = design() ? 18 : 12;
+    if (design()) {
+      // the leading kind, whose commands show: its name and picture
+      const lead = sel.squads[0], head = el('div', 'sel-head'), face = this.ctx.portraits[lead.species];
+      head.append(this.nameOf(pokeName(lead.species)), el('span', 'sel-count', TEXT.g.squadsN(sel.squads.length)));
+      p.appendChild(head);
+      if (face) this.portraitBox.appendChild(img(face, 'portrait'));
+    }
     for (const s of sel.squads.slice(0, max)) {
       const face = this.ctx.portraits[s.species];
       const cell = el('button', 'party-cell');
       cell.title = `${pokeName(s.species)} (${s.members.length})`;
+      if (design() && s.species === sel.squads[0].species) cell.classList.add('lead');
       if (face) cell.appendChild(img(face, 'party-icon'));
       cell.append(el('span', 'party-count', `${s.members.length}`), hpBar(s.hp / s.maxHp, false));
       // StarCraft: click selects just that squad, Shift+click drops it from the selection
@@ -600,6 +614,35 @@ export class Hud {
     p.appendChild(grid);
   }
 
+  /** A name for the panel: plain, or in the design's lettering. */
+  private nameOf(text: string): Node { if (!design()) return document.createTextNode(text); const n = el('span', 'd-name'); writeName(n, text, 1); return n; }
+
+  /** Designs: nothing selected shows every kind you have (press: select them) and, in the picture box, your Command Center. */
+  private drawForces() {
+    const w = this.ctx.world, kinds = new Map<string, Squad[]>(), grid = el('div', 'party forces'), team = this.ctx.localTeam;
+    for (const s of w.squads) if (s.team === team && s.members.length && !s.g?.until) kinds.set(s.species, [...(kinds.get(s.species) ?? []), s]);
+    for (const [sp, l] of [...kinds].sort((a, b) => Number(isWorkerSquad(a[1][0])) - Number(isWorkerSquad(b[1][0])) || b[1].length - a[1].length)) {
+      const c = el('button', 'party-cell'), face = this.ctx.portraits[sp];
+      c.title = pokeName(sp);
+      if (face) c.appendChild(img(face, 'party-icon'));
+      c.append(el('span', 'party-count', `×${l.length}`), hpBar(l.reduce((a, s) => a + s.hp / s.maxHp, 0) / l.length, false));
+      // (pressed down, not clicked: the panel is drawn anew a few times a second)
+      c.addEventListener('pointerdown', () => this.ctx.sel.set(l));
+      grid.appendChild(c);
+    }
+    const head = el('div', 'sel-head');
+    head.append(this.nameOf(TEXT.g.yourForces));
+    this.selPanel.classList.add('many');
+    this.selPanel.append(head, kinds.size ? grid : el('div', 'sel-empty', TEXT.noSelection));
+    const cc = w.game!.structs.find((b) => b.team === team && b.kind === 'command');
+    if (!cc) return;
+    const pic = this.buildingPortrait(cc), b = el('button', 'base-btn');
+    b.title = TEXT.buildings.command;
+    b.append(img(pic ?? icon('b:command'), pic ? 'portrait building-pic' : 'portrait pixel'), el('span', 'base-tier', TEXT.tierBadge(this.ctx.tier)));
+    b.addEventListener('pointerdown', () => { this.ctx.sel.selectBuilding(cc); this.getView()?.setCenter(cc.x + cc.w / 2, cc.y + cc.h / 2); });
+    this.portraitBox.appendChild(b);
+  }
+
   private drawSquad(s: Squad) {
     const face = this.ctx.portraits[s.species], g = s.g, G = this.ctx.world.game;
     const sp0 = DATA.species[s.species];
@@ -607,7 +650,8 @@ export class Hud {
     const enemy = s.team !== this.ctx.localTeam;
     if (face) this.portraitBox.appendChild(img(face, 'portrait'));
     const info = el('div', 'sel-info');
-    const name = el('div', 'sel-name', pokeName(s.species));
+    const name = el('div', 'sel-name');
+    name.append(this.nameOf(pokeName(s.species)));
     if (enemy) name.appendChild(el('span', 'sel-tag enemy', TEXT.enemy));
     const cls = TEXT.classes[kit?.cls ?? 'none'];
     info.append(name, el('div', 'sel-sub', g ? `${cls} · ${TEXT.g.hpNums(Math.ceil(s.hp), Math.round(s.maxHp))} ${TEXT.hp}` : `${cls} · ${TEXT.squadInfo(s.members.length)}`), hpBar(s.hp / s.maxHp, true));
@@ -666,7 +710,8 @@ export class Hud {
   private drawStruct(st: Struct, player: boolean) {
     const G = this.ctx.world.game!, w = this.ctx.world, pic = this.buildingPortrait(st);
     this.portraitBox.appendChild(img(pic ?? icon(`b:${st.key}`), pic ? 'portrait building-pic' : 'portrait pixel'));
-    const info = el('div', 'sel-info'), name = el('div', 'sel-name', TEXT.buildings[st.key] ?? st.key);
+    const info = el('div', 'sel-info'), name = el('div', 'sel-name');
+    name.append(this.nameOf(TEXT.buildings[st.key] ?? st.key));
     if (!player) name.appendChild(el('span', 'sel-tag enemy', TEXT.enemy));
     const sub = [TEXT.g.hpNums(Math.ceil(st.hp), st.maxHp) + ` ${TEXT.hp}`];
     if (st.kind === 'command') sub.unshift(TEXT.tierBadge(st.tier));
@@ -712,7 +757,8 @@ export class Hud {
     const pic = this.buildingPortrait(b);
     this.portraitBox.appendChild(img(pic ?? icon(`b:${key}`), pic ? 'portrait building-pic' : 'portrait pixel'));
     const info = el('div', 'sel-info');
-    const name = el('div', 'sel-name', TEXT.buildings[key] ?? key);
+    const name = el('div', 'sel-name');
+    name.append(this.nameOf(TEXT.buildings[key] ?? key));
     if (!player) name.appendChild(el('span', 'sel-tag enemy', TEXT.enemy));
     info.appendChild(name);
     const sub = [player ? TEXT.yours : TEXT.enemy];

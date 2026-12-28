@@ -1,0 +1,25 @@
+/* 4. Moonlighter: a notebook. Flat cream pages stacked a little askew, no black outlines; emerald bookmarks on a spiral;
+   a stitched row of triangles; items on flat tan squares with the number beside them; the chosen one held by four corners. */
+body[data-design='moonlighter'] {
+  --ink: #5b4636; --soft: #6d5644; --mute: #86694f; --accent: #17936c; --line: #4a382c; --rule: #1f9e76; --hover: #e6d3b0; --head: #5b4636; --cursor: #1f9e76; --keyt: #f4e8cf; --got: #fff6e0;
+  --good: #1fa87c; --mid: #f0a03c; --bad: #e8505c; --badt: #cf3f4c; --short: #ffc9b8; --track: #d9c29c; --work: #f0a03c; --stam: #8a7fd0; --bold: 1px 0 0 currentColor;
+  --win-c: 32; --win-w: 16px; --win-b: 10px; --key-c: 20; --key-w: 10px; --priceb: #6b5443; --face: 180px;
+  & .console { background: linear-gradient(#2a211c 0 2px, #7a3d2e 2px 8px, #5d2c22 8px 10px, transparent 10px), var(--desk) 0 0 / 64px; padding-top: 18px !important; }
+  & .minimap-box { border-image: var(--page) 32 fill / 16px; } & .selection { padding: 4px 14px; } & .selection.foe { --accent: #cf3f4c; --rule: #e8505c; --good: #e8505c; }
+  & .portrait-box { border-image: var(--page) 32 fill / 16px; & .portrait { filter: none; } }
+  & .card { border: 0; border-image: var(--tabs) 32 fill / 16px; border-width: 10px; border-style: solid; border-color: transparent; }
+  & .sel-name, & .sel-head { color: #5b4636; border-bottom: 2px solid var(--rule); height: 30px; box-sizing: border-box; } & .sel-head { height: 26px; } & .sel-sub { color: var(--accent); }
+  & .selection .hpbar { background: none; padding: 0; height: 18px; border-radius: 0; gap: 0; } & .hp-label { font-size: 0; width: 22px; height: 22px; padding: 0; margin-right: -4px; z-index: 1; background: var(--heart) 0 0 / 22px; flex: none; } & .hpbar.stamina .hp-label { background-image: var(--boot); } & .selection .hp-track { height: 14px; border-radius: 0; border: 2px solid #6b5443; box-sizing: border-box; background: #d9c29c; } & .selection .hp-fill { border-radius: 0; box-shadow: inset 0 -3px 0 rgba(60, 30, 30, 0.18); }
+  & .pip { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #d9c29c; } & .pip.on { background: #1f9e76; box-shadow: inset 0 0 0 2px #1f9e76, inset 0 0 0 4px #f4e8cf; } & .foe .pip.on { background: #e8505c; box-shadow: inset 0 0 0 2px #e8505c, inset 0 0 0 4px #f4e8cf; }
+  & .slot-pill { background: #e9d7b4; padding: 5px 8px; & .slots-label { color: #17936c; } }
+  /* the chosen one sits between four emerald corners */
+  & .party-cell { overflow: visible; & .party-count { text-shadow: none; color: #5b4636; background: #f1e2c4; padding: 1px 3px; right: 0; bottom: 6px; top: auto; } & .hpbar { background: #cbb48c; } & .party-icon { mix-blend-mode: normal; } } & :is(.party-cell.lead, .party-cell:hover, .slot.active) { outline: 0; background: var(--grip) 0 0 / 100% 100%; }
+  & .slot { & .slot-key { color: #1c6e54; left: 2px; top: 1px; } & .slot-price { color: #fff6e0; } } & .slot.empty { opacity: 0.35; }
+  & :is(.menu-btn, .debug-btn, .help-btn, .btn, .deselect, .idle-btn) { border-image-source: var(--em); color: #f4e8cf; } & .btn:disabled { border-image-source: var(--key-off); color: #9a8268; } & .group-num { color: #9a8268; } & .group-count { text-shadow: none; color: #5b4636; background: #f1e2c4; padding: 0 2px; }
+  & .resources, & .top-center { border-image: var(--strip) 32 fill / 16px; border-width: 4px 12px; } & .res.extra { border-color: #c9b189; }
+  & .menu-list { padding: 26px 14px 14px; position: relative; min-width: 380px; &::before { content: ''; position: absolute; left: 14px; right: 14px; top: 8px; height: 12px; background: var(--zig) 0 0 / 24px 12px; } } & .menu-item { border-bottom: 2px solid #e2cfa8; &.active { color: #17936c; background: #ead9b6; } &:last-child { border: 0; } }
+  & .lobby-head, & .win-title { color: #f4e8cf; } & .lobby-head { border: 0; border-image: none; background: var(--awning) 0 100% / 24px 12px repeat-x, linear-gradient(#1f9e76, #1f9e76) 0 0 / 100% calc(100% - 12px) no-repeat; padding: 8px 40px 20px; min-height: 60px; } & .win-title { background: #1f9e76; margin: -4px -8px 10px; padding: 4px 10px; } & .settings .win-title, & .sb-panel .win-title { margin: 0 0 8px; }
+  & .party-strip { border-image: var(--tabs) 32 fill / 16px; border-width: 10px; padding: 0; } & .party-slot .party-slot-count { color: #17936c; } & .party-slot.locked { & .party-slot-name { color: #a08a6e; opacity: 1; } }
+  & .tab.active { color: #f4e8cf; }
+  & .base-tier { background: #1f9e76; color: #f4e8cf; padding: 4px 8px; } & .sel-count { color: #17936c; } & .menu-help { border-image: var(--strip) 32 fill / 16px; border-width: 8px 14px; } & .lobby-party img { border: 0; background: #e2cfa8; } & .map-preview { border: 4px solid #e2cfa8; } & .opt:hover { background: #ead9b6; }
+}

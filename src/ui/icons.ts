@@ -293,8 +293,20 @@ function darker(hex: string) {
 
 const cache = new Map<string, string>();
 
-/** Data URL of a pixel icon (12×12 art pixels). Unknown names show the padlock. */
-export function icon(name: keyof typeof ICONS | string): string {
+/** The drawing behind an icon name, for the designs that draw it their own way: rows of palette letters, the palette with
+ *  the icon's own tint ('c' and its shade 'd'), or null for a name without one. */
+export function iconArt(name: string): { rows: string[]; pal: Record<string, string> } | null {
+  const [rows, tint] = resolve(name);
+  return rows ? { rows, pal: { ...PAL, c: tint ?? '#a8a878', d: darker(tint ?? '#a8a878') } } : null;
+}
+let source: ((name: string) => string | null) | null = null;
+/** A design brings its own symbols; null goes back to these. */
+export const setIconSource = (f: typeof source) => { source = f; };
+/** Data URL of a symbol for the interface: the design's own, else the pixel icon. */
+export const icon = (name: string): string => source?.(name) ?? pixelIcon(name);
+
+/** The 12×12 pixel icon itself (what is drawn on the map, whatever the interface looks like). Unknown names show the padlock. */
+export function pixelIcon(name: keyof typeof ICONS | string): string {
   let url = cache.get(name);
   if (url) return url;
   const [shape, tint] = resolve(name);

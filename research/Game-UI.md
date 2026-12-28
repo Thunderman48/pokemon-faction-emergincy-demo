@@ -110,6 +110,28 @@ The owner: "Remake the UI, the base will be a pixel style, and the structure wil
 
 The owner: "first revert the UIs all back to the version before the emergency demo." None of the new styles was chosen. The game has the interface of `3bc2aa5` again (title with PRESS START, ▶ menu, lobby, StarCraft bar and Party Bar, Gen 4 and Gen 5 looks), plus only what is needed to play: prices, cooldowns, training queue, short messages, party screen, room codes, map size, results. The Build menu, income and worker counts, production strip, news list, guide and map labels went too (owner's choice). Everything removed is in the history: the three styles A to C and the eight before them at `db2674e` (`src/ui/match/`, `src/ui/theme/`).
 
+## Twelve pixel designs on the old structure (2026-12-28)
+
+The owner: "when I meant use real RTS as reference it was for the structure, and for designs, use pixel games or pixel art. Make one of them in the style of the title." Twelve designs in three rounds of four, on the two old layouts, in the match, the menu and the lobby. To try: Dev Mode → DESIGNS, or `?design=title` in the link. Code: `src/ui/designs/`.
+
+**Ground rules from the references**
+- One art pixel is the same size everywhere (two screen pixels): frames, symbols, lettering. Mixing sizes is what makes pixel interfaces look home-made.
+- A look is its construction, not its colours: how many lines an edge has, what the corners do, where the light falls, what the shadow does, how a name is written, how health is counted.
+- Symbols are the game's own drawings at twice the detail, lit and outlined each design's own way.
+
+**Round 1**
+
+| Design | Reference | What it really does, and what I took |
+|---|---|---|
+| Title | our own logo (`src/ui/wordmark.ts`) | white over light blue with a hard step, navy outline, red rim, hard shadow. Names are written with the logo's own recipe; keys, boxes and health bars are built like its letters |
+| FireRed / LeafGreen | [RPGFan gallery](https://www.rpgfan.com/gallery/pokemon-firered-leafgreen-screenshots/) | battle screen: cream data boxes with a dark outline and a shadow leaning right, orange HP tag, white bar rim, green striped ground, grass patch under a Pokémon; white menu in a violet frame; message box in navy with a gold edge; help text on plain blue |
+| Advance Wars | [Hardcore Gaming 101](https://hardcoregaming101.net/advance-wars/) | striped lilac panels (peach for the other side), black outline, hard shadow; headings in outlined capitals on the edge of their box; health as yellow cells in a team-coloured casing; coloured square badges with white symbols (here red fights, blue moves, green is the team, orange builds) |
+| Moonlighter | screenshots on its Steam page | a merchant's notebook: stacked cream pages with nibbled edges and no black outlines, emerald bookmarks, zig-zag stitching, items on flat tan squares with the number in the corner, the chosen one held by four corners, a heart badge on the health bar |
+
+**Replaced:** Eastward was planned for round 1, but its screens show almost no interface (hearts, number tags, a speech bubble): nothing to build an RTS from. Moonlighter is from the same group (rich modern pixel art) and is nearly all interface.
+
+**Learned:** white marks on a coloured symbol (the bar in a stop sign) must keep their own colour when a symbol is drawn in one colour, or it becomes a blob. Lettering drawn as a picture must be kept after the first time, or it flickers when the panel is written anew.
+
 ## Everything the interface must hold
 
 Taken from the code and the wiki. Nothing may be missing.
