@@ -5,6 +5,8 @@ import { iconArt } from '../icons';
 export interface Recipe {
   /** The outline's colour, or null to leave it out (flat designs). */
   line: string | null;
+  /** A hard shadow one pixel to the lower right. */
+  shadow?: string;
   /** How strongly the top edge is lit and the bottom edge shaded, 0 to 1, and with what colours. */
   hi: [string, number]; lo: [string, number];
   /** One colour for the whole symbol, its darker parts in the second, and white marks on a coloured shape in the third. */
@@ -46,6 +48,11 @@ export function symbol(name: string, r: Recipe, key: string): string | null {
       if (!on(i, j - 1)) col = mix(col, r.hi[0], r.hi[1]); else if (!on(i, j + 1)) col = mix(col, r.lo[0], r.lo[1]);
     }
     if (col) { g.fillStyle = col; g.fillRect(i, j, 1, 1); }
+  }
+  if (r.shadow) {
+    const d = g.getImageData(0, 0, 24, 24).data, full = (i: number, j: number) => i >= 0 && j >= 0 && d[(j * 24 + i) * 4 + 3] > 0;
+    g.fillStyle = r.shadow;
+    for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) if (!full(i, j) && (full(i - 1, j - 1) || full(i - 1, j) || full(i, j - 1))) g.fillRect(i, j, 1, 1);
   }
   const url = c.toDataURL(); cache.set(id, url);
   return url;

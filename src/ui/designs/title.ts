@@ -29,5 +29,5 @@ export const title: Design = {
   }),
   symbols: { line: NAVY, hi: ['#ffffff', 0.55], lo: ['#10141c', 0.3] },
   bars: { rim: 0xe04838, frame: 0x202838, empty: 0x10141c, green: [0xc8f8d0, 0x4fd06a], yellow: [0xfff0b0, 0xffc93c], red: [0xffc0b0, 0xff5340] },
-  letter: (text, scale) => { const px = scale > 1 ? 18 : 16, k = `${px}|${text}`; let p = names.get(k); if (!p) names.set(k, (p = wordmark(text, px))); return p; },
+  letter: (text, scale) => { const px = scale > 1 ? 18 : 16, k = `${px}|${text}`; let p = names.get(k); if (!p) names.set(k, (p = wordmark(text.replaceAll(' ', '  '), px))); return p; },
 };

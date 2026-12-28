@@ -114,5 +114,5 @@ body[data-design][data-layout='party'] {
   body[data-design][data-layout='sc1'] .console { padding: 4px; }
   body[data-design][data-layout='party'] { --pb: 54px; --map: 84px; & .party-slot { height: 40px; padding: 0; justify-content: center; & .party-slot-icon { width: 30px; height: 30px; margin: 0; } &::after { display: none; } } & .console { left: 62px; } & .selection, & .card { height: auto; } & .minimap-box { top: calc(78px + var(--safe-t)); } & .top-center { top: 42px; min-height: 30px; } }
 }
-@media (max-width: 500px) { body[data-design][data-layout='party'] { & .minimap-box { top: calc(128px + var(--safe-t)); } & .top-center { top: calc(88px + var(--safe-t)); } } }
+@media (max-width: 500px) { body[data-design][data-layout='party'] { & .party-groups { display: none; } & .minimap-box { top: calc(128px + var(--safe-t)); } & .top-center { top: calc(88px + var(--safe-t)); } } }
 @media (pointer: coarse) { body[data-design] { & .slot-key { display: none; } & .opt, & .tab, & .room summary { min-height: 44px; } & .room summary { line-height: 44px; } } }

@@ -247,7 +247,7 @@ export const gameKo: GameStrings = {
   sound: '소리', sounds: { off: '끄기', low: '작게', on: '켜기' },
   yourForces: '내 부대', squadsN: (n) => `부대 ${n}개`,
   designs: { note: '화면의 새 디자인을 바로 볼 수 있습니다. 열두 가지를 세 번에 나누어 만듭니다.', use: '디자인', off: '현재', layout: '레이아웃', see: '다른 화면', menu: '메뉴', lobby: '로비',
-    names: { title: '1 타이틀', firered: '2 파이어레드', advance: '3 어드밴스 워즈', moonlighter: '4 문라이터' } },
+    names: { title: '1 타이틀', firered: '2 파이어레드', advance: '3 어드밴스 워즈', moonlighter: '4 문라이터', emerald: '5 에메랄드', emblem: '6 파이어 엠블렘', shovel: '7 삽질기사', chained: '8 체인드 에코즈' } },
   sbMap: '새 지도', sbMapTip: '새 무작위 지도에서 샌드박스를 다시 시작합니다', sbAnyMap: '아무거나',
   sbNote: '경제, 기술, 적 기지도 여기서 작동합니다. 양쪽 모두 배치할 수 있습니다.', sbBuildings: '건물', sbRich: '자원 가득', sbAi: '적 AI',
 };

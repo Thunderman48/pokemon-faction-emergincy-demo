@@ -323,7 +323,7 @@ export const gameEn = {
   // a short guide for new players, one step at a time
   yourForces: 'Your forces', squadsN: (n: number) => `${n} squads`,
   designs: { note: 'New looks for the interface, live. Twelve are planned, in three rounds.', use: 'DESIGN', off: 'Current', layout: 'LAYOUT', see: 'SEE IT IN', menu: 'MENU', lobby: 'LOBBY',
-    names: { title: '1 Title', firered: '2 FireRed', advance: '3 Advance Wars', moonlighter: '4 Moonlighter' } as Record<string, string> },
+    names: { title: '1 Title', firered: '2 FireRed', advance: '3 Advance Wars', moonlighter: '4 Moonlighter', emerald: '5 Emerald', emblem: '6 Fire Emblem', shovel: '7 Shovel Knight', chained: '8 Chained Echoes' } as Record<string, string> },
   sbMap: 'NEW MAP', sbMapTip: 'Starts the sandbox again on a new random map', sbAnyMap: 'Any',
   sbNote: 'Economy, skills and the enemy base work here too. Units placed for either side.', sbBuildings: 'BUILDINGS', sbRich: 'RICH', sbAi: 'ENEMY AI',
 };

@@ -13,6 +13,10 @@ import { title } from './title';
 import { firered } from './firered';
 import { advance } from './advance';
 import { moonlighter } from './moonlighter';
+import { emerald } from './emerald';
+import { emblem } from './emblem';
+import { shovel } from './shovel';
+import { chained } from './chained';
 
 export interface Design {
   id: string;
@@ -24,7 +28,7 @@ export interface Design {
   /** Writes a name in the design's own lettering (a picture), or null when plain letters do. */
   letter?(text: string, scale: number): Promise<string> | null;
 }
-export const DESIGNS: Design[] = [title, firered, advance, moonlighter];
+export const DESIGNS: Design[] = [title, firered, advance, moonlighter, emerald, emblem, shovel, chained];
 
 let now: Design | null = null;
 export const design = () => now;

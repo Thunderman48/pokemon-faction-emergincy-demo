@@ -128,6 +128,15 @@ The owner: "when I meant use real RTS as reference it was for the structure, and
 | Advance Wars | [Hardcore Gaming 101](https://hardcoregaming101.net/advance-wars/) | striped lilac panels (peach for the other side), black outline, hard shadow; headings in outlined capitals on the edge of their box; health as yellow cells in a team-coloured casing; coloured square badges with white symbols (here red fights, blue moves, green is the team, orange builds) |
 | Moonlighter | screenshots on its Steam page | a merchant's notebook: stacked cream pages with nibbled edges and no black outlines, emerald bookmarks, zig-zag stitching, items on flat tan squares with the number in the corner, the chosen one held by four corners, a heart badge on the health bar |
 
+**Round 2**
+
+| Design | Reference | What it really does, and what I took |
+|---|---|---|
+| Emerald | PokéNav and contest screens ([Serebii](https://www.serebii.net/rubysapphire/pokenav.shtml)), [Emerald pictures](https://www.serebii.net/emerald/pics.shtml) | the PokéNav: orange strips with light lines, a ground of lilac dots with a dial behind it, headings and menu entries as coloured slabs that run off the edge (no outline, light line on top, dark foot), capitals with a hard shadow, cream help box; the party screen's blue bars; a Poké Ball for every member |
+| Fire Emblem (GBA) | screenshots of The Blazing Blade and The Sacred Stones | the unit sheet: blue window woven in stripes with a tan and gold edge, ‹ heading ›, yellow labels and pale numbers, picture in a wide tan frame, green marble below, health as a comb of fine teeth, red for the other side, silver wavy plates, the pointing glove |
+| Shovel Knight | screenshots on its Steam page | black panels in white filigree, eight-bit capitals, labels between dashes, key words in one hard colour, life as a row of bubbles, items in thin coloured frames |
+| Chained Echoes | screenshots on its Steam page | near-black blue panels in one thin gold line that curls at the corners, the name in gold on a red ribbon over the edge, thin bars, orange numbers, the chosen entry in brown, the order of turns in diamonds (here: the control groups) |
+
 **Replaced:** Eastward was planned for round 1, but its screens show almost no interface (hearts, number tags, a speech bubble): nothing to build an RTS from. Moonlighter is from the same group (rich modern pixel art) and is nearly all interface.
 
 **Learned:** white marks on a coloured symbol (the bar in a stop sign) must keep their own colour when a symbol is drawn in one colour, or it becomes a blob. Lettering drawn as a picture must be kept after the first time, or it flickers when the panel is written anew.
