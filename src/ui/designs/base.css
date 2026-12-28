@@ -5,6 +5,7 @@
 @font-face { font-family: 'D11'; src: url('/fonts/galmuri/Galmuri11.woff2'); }
 @font-face { font-family: 'D11B'; src: url('/fonts/galmuri/Galmuri11-Bold.woff2'); }
 @font-face { font-family: 'DSilk'; src: url('/fonts/silkscreen/Silkscreen-Regular.ttf'); }
+@font-face { font-family: 'DStart'; src: url('/fonts/pressstart/PressStart2P.woff2'); }
 @font-face { font-family: 'Pixelify Sans'; font-weight: 600; src: url('/fonts/pixelify/PixelifySans-600.woff2'); unicode-range: U+0000-00FF; }
 @keyframes d-blink { 50% { filter: brightness(1.5); } }
 
@@ -101,7 +102,7 @@ body[data-design][data-layout='party'] {
   & .console { left: calc(var(--pb) + 16px); width: auto; padding: 0 8px 8px 0; gap: 6px; align-items: flex-end; }
   & .selection { flex: 1 1 0; height: calc(var(--H) + 16px); margin: 0; } & .portrait-box { width: var(--face); height: calc(var(--H) + 16px); } & .portrait { width: 144px; height: 144px; } & .card { margin: 0; height: calc(var(--H) + 16px); align-content: center; }
   & .party-strip { width: var(--pb); padding: 2px; gap: 3px; } & .party-slot { height: 48px; padding: 0 6px 6px 0; gap: 8px; align-items: center; & .party-slot-icon { width: 40px; height: 40px; margin: 0 0 -6px; } &::after { left: 48px; right: 6px; bottom: 3px; height: 6px; border-radius: 0; background: linear-gradient(90deg, var(--good) var(--hp, 0%), var(--track) var(--hp, 0%)); } & .party-slot-kind { display: none; } & .over-lock { right: 6px; top: 50%; } }
-  & .party-groups .group-btn { width: auto; height: 40px; } & .minimap-box { top: calc(98px + var(--safe-t)); } & .top-center { top: calc(54px + var(--safe-t)); min-height: 38px; }
+  & .party-groups .group-btn { width: auto; height: 44px; } & .minimap-box { top: calc(98px + var(--safe-t)); } & .top-center { top: calc(54px + var(--safe-t)); min-height: 38px; }
 }
 
 /* ================= other screens ================= */

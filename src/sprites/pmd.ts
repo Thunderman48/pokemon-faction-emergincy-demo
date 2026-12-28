@@ -48,7 +48,15 @@ function withTimeout<T>(p: Promise<T>, what: string): Promise<T> {
   });
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+/** A download that fails for a moment (the server is busy, the signal drops) is tried again before the game gives up. */
+const RETRY_MS = [400, 1200, 3000];
+async function again<T>(load: () => Promise<T>): Promise<T> {
+  for (const wait of RETRY_MS) { try { return await load(); } catch { await new Promise((r) => setTimeout(r, wait)); } }
+  return load();
+}
+
+const loadImage = (src: string) => again(() => loadImageOnce(src));
+function loadImageOnce(src: string): Promise<HTMLImageElement> {
   return withTimeout(new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => res(img);
@@ -67,9 +75,11 @@ export class SpriteBank {
   constructor(private base = 'sprites/') {}
 
   async init() {
-    const res = await withTimeout(fetch(`${this.base}manifest.json`), `${this.base}manifest.json`);
-    if (!res.ok) throw new Error(TEXT.loadError(`${this.base}manifest.json (${res.status})`));
-    this.manifest = await res.json();
+    this.manifest = await again(async () => {
+      const res = await withTimeout(fetch(`${this.base}manifest.json`), `${this.base}manifest.json`);
+      if (!res.ok) throw new Error(TEXT.loadError(`${this.base}manifest.json (${res.status})`));
+      return res.json();
+    });
     // (Mega Audino has no PMD Collab sprite yet: it borrows Audino's)
     if (this.manifest.audino && !this.manifest.audinoMega) this.manifest.audinoMega = this.manifest.audino;
     for (const [k, e] of Object.entries(this.manifest)) if (e.portrait) this.portraits[k] = `${this.base}${this.dir(k)}/${e.portrait}`;

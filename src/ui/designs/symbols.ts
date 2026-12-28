@@ -11,6 +11,8 @@ export interface Recipe {
   hi: [string, number]; lo: [string, number];
   /** One colour for the whole symbol, its darker parts in the second, and white marks on a coloured shape in the third. */
   ink?: [string, string, string];
+  /** Only these colours, from dark to light, whatever the drawing had. */
+  shades?: string[];
   /** Turns every colour a little towards one (0 to 1), so the symbols belong to the design. */
   tint?: [string, number];
 }
@@ -47,6 +49,7 @@ export function symbol(name: string, r: Recipe, key: string): string | null {
       if (r.tint && !r.ink) col = mix(col, r.tint[0], r.tint[1]);
       if (!on(i, j - 1)) col = mix(col, r.hi[0], r.hi[1]); else if (!on(i, j + 1)) col = mix(col, r.lo[0], r.lo[1]);
     }
+    if (col && r.shades && q !== 'K') { const [a, b, d] = rgb(col), l = (a * 0.3 + b * 0.59 + d * 0.11) / 256; col = r.shades[Math.floor(l * r.shades.length)]; }
     if (col) { g.fillStyle = col; g.fillRect(i, j, 1, 1); }
   }
   if (r.shadow) {

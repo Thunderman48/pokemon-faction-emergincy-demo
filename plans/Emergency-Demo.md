@@ -128,6 +128,7 @@ Your answers I built from: start with no workers, 100 Berries and 60 Stones; mak
 ## Waiting for you
 
 - **The interface (2026-12-27):** back to the version before the demo, with only what is needed to play added in the old look (owner's choice). The new styles are gone from the game; `research/Game-UI.md` says where they are in the history. What comes next is the owner's call.
+- **Pick a design (2026-12-28):** twelve pixel designs on the old structure, in Dev Mode → DESIGNS (or `?design=title` in the link): Title, FireRed, Advance Wars, Moonlighter, Emerald, Fire Emblem, Shovel Knight, Chained Echoes, Ranger, PokéRogue, Loop Hero, Game Boy. Mixing is possible (the frame of one, the keys of another). After the pick the remaining screens are finished in it and the others are removed.
 - **Economy (2026-12-26):** growing first is too safe. Healers, Ursaluna, Exploud, Porygon-Z and Lopunny were changed in strength (owner allowed it); what is still open is at the end of `research/Economy.md`.
 - **No workers and fewer than 50 Berries:** apart from Covet and the Amulet Coin, only workers bring in Berries. A player who loses all workers while poor usually can't recover, and the match goes on until the other side finishes it. StarCraft leaves it like that. Other ways: a free worker squad after a while, or the Command Center giving a few Berries by itself.
 

@@ -44,3 +44,15 @@ export function edge(e: Edge, C: number): string {
 export function plate(name: string, H: number, L: number, R: number, at: (x: number, y: number, side: 'l' | 'm' | 'r') => string): Record<string, string> {
   return { [`--${name}-l`]: paint(L, H, (i, j) => at(i, j, 'l')), [`--${name}-m`]: paint(2, H, (_, j) => at(0, j, 'm')), [`--${name}-r`]: paint(R, H, (i, j) => at(i, j, 'r')) };
 }
+
+/** A word in hard pixels (nothing blurred): the font drawn small, every pixel on or off, with a shadow below it. */
+export async function snapText(text: string, font: string, px: number, top: string, low: string, shadow: string): Promise<string> {
+  await Promise.race([document.fonts.load(font), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+  const m = document.createElement('canvas').getContext('2d')!; m.font = font;
+  const c = document.createElement('canvas'), w = c.width = Math.ceil(m.measureText(text).width) + 6, h = c.height = Math.ceil(px * 1.3) + 4;
+  const g = c.getContext('2d', { willReadFrequently: true })!; g.font = font; g.textBaseline = 'top'; g.fillText(text, 2, 2);
+  const a = g.getImageData(0, 0, w, h).data, on = (i: number, j: number) => i >= 0 && j >= 0 && a[(j * w + i) * 4 + 3] > 110;
+  g.clearRect(0, 0, w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = on(i, j) ? (j < px * 0.62 ? top : low) : on(i - 1, j - 1) || on(i, j - 1) || on(i - 1, j) ? shadow : ''; if (q) { g.fillStyle = q; g.fillRect(i, j, 1, 1); } }
+  return c.toDataURL();
+}

@@ -137,7 +137,18 @@ The owner: "when I meant use real RTS as reference it was for the structure, and
 | Shovel Knight | screenshots on its Steam page | black panels in white filigree, eight-bit capitals, labels between dashes, key words in one hard colour, life as a row of bubbles, items in thin coloured frames |
 | Chained Echoes | screenshots on its Steam page | near-black blue panels in one thin gold line that curls at the corners, the name in gold on a red ribbon over the edge, thin bars, orange numbers, the chosen entry in brown, the order of turns in diamonds (here: the control groups) |
 
-**Replaced:** Eastward was planned for round 1, but its screens show almost no interface (hearts, number tags, a speech bubble): nothing to build an RTS from. Moonlighter is from the same group (rich modern pixel art) and is nearly all interface.
+**Round 3**
+
+| Design | Reference | What it really does, and what I took |
+|---|---|---|
+| Ranger | [Serebii pictures](https://www.serebii.net/ranger/pics.shtml) | the Styler: red plastic, a glass eye in a gold ring beside cells of energy, white cards in grey metal, names in white capsules with metal clips, the green striped list, the orange clock |
+| PokéRogue | screenshots in [Retro Dodo's article](https://retrododo.com/pokerogue-is-an-unmissable-pokemon-roguelite-and-its-free-to-play-in-your-browser) | plum-dark windows in a red frame that glows inwards, names on slanted grey tabs, six-sided battle plates, a white strip with HP in green letters, symbols free on a grey dotted board (locked: only their shadow), black squared ground with teal wires |
+| Loop Hero | screenshots on its Steam page | cracked grey stone with rust round dark red cloth, a knotted line under headings, items on flat blue, orange and sand squares, wide bars in black grooves, heavy capitals |
+| Game Boy | Pokémon Red and Blue ([Cubed3](https://www.cubed3.com/games/reviews/game-boy/pokemon-red-blue)) | four shades and nothing else, pictures included; double-lined text box with a knob in each corner, the rail of little squares, the bracket with an arrow under the HP bar, 8 × 8 letters. The enemy's box is reversed. The minimap keeps its colours, because team colours are needed there |
+
+**Replaced:** Eastward (round 1) and Owlboy (round 3): their screens show almost no interface (hearts, a speech bubble), so there is nothing to build an RTS from. Moonlighter and Loop Hero are from the same group (rich modern pixel art) and are nearly all interface.
+
+**Checked for all twelve:** told apart in grey at half size; every button at least 44 px on an iPad in both layouts; a match played in each by mouse or touch.
 
 **Learned:** white marks on a coloured symbol (the bar in a stop sign) must keep their own colour when a symbol is drawn in one colour, or it becomes a blob. Lettering drawn as a picture must be kept after the first time, or it flickers when the panel is written anew.
 
@@ -161,4 +172,4 @@ Taken from the code and the wiki. Nothing may be missing.
 
 ## Couldn't be read
 
-Refused or empty: Liquipedia (StarCraft II, Warcraft), TL.net's compact UI thread, Medium articles (AAA UI art direction, HUD dissection), Game UI Database, Apple's games guidelines, Strategyturk's Company of Heroes 3 article, the Chalmers thesis. Searches found **no** talk by Blizzard or Relic about how the StarCraft II command console was designed, so nothing here claims to know their reasons beyond the interviews above.
+Refused or empty: the PokéRogue wiki, StrategyWiki, Bulbapedia, RPGFan (later on), Liquipedia (StarCraft II, Warcraft), TL.net's compact UI thread, Medium articles (AAA UI art direction, HUD dissection), Game UI Database, Apple's games guidelines, Strategyturk's Company of Heroes 3 article, the Chalmers thesis. Searches found **no** talk by Blizzard or Relic about how the StarCraft II command console was designed, so nothing here claims to know their reasons beyond the interviews above.
