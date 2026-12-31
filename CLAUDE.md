@@ -19,6 +19,7 @@ You are the coder for Pokémon Factions, a Pokémon real-time strategy web game.
 - **Use references.** For RTS systems (economy, units, battles, buildings, upgrades), follow StarCraft and Warcraft III. For UI and visuals, follow the actual pixel Pokémon games. Find real references before designing any UI; don't invent layouts.
 - **Don't use your own default UI style.** The UI should be easy to use, structured like a real RTS, and in a pixel Pokémon style.
 - **Strengths, weaknesses and balance are the owner's call.** Don't change them on your own.
+- **Research log (owner's rule, 2026-12-31):** write every research you do (searches, pages, game screenshots) into `research/Emergency-Demo-Research.md`, with the source, the date, and whether it was read or only seen in search results.
 
 ## Game data and numbers
 
